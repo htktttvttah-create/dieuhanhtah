@@ -220,7 +220,7 @@
       <div class="top-actions">
         <div class="connection"><span class="dot" id="connectionDot"></span><span id="connectionText">Chưa kết nối dữ liệu</span></div>
         <button class="btn secondary" id="refreshButton" type="button" title="Đọc dữ liệu mới nhất từ Google Sheets">⟳ Làm mới</button>
-        <button class="btn" id="settingsButton" type="button">⚙ Kết nối Google Sheet</button>
+        <button class="btn" id="settingsButton" type="button">⚙ Cấu hình Apps Script</button>
       </div>
     </header>
 
@@ -237,7 +237,7 @@
     </section>
 
     <div class="setup-banner" id="setupBanner">
-      <div><strong>Cần hoàn tất kết nối để dùng dữ liệu thật</strong><span id="setupMessage">Nhập API key để đọc Sheet. Cài Apps Script URL để bật nút ghi nhận lý do.</span></div>
+      <div><strong>Cần hoàn tất kết nối để dùng dữ liệu thật</strong><span id="setupMessage">Đang kết nối Apps Script...</span></div>
       <button class="btn small" id="bannerSettings" type="button">Thiết lập</button>
     </div>
 
@@ -353,7 +353,7 @@
     </main>
 
     <footer>
-      <span>Điều hành thu hồi thiết bị · dữ liệu được đọc trực tiếp từ Google Sheets trong trình duyệt.</span>
+      <span>Điều hành thu hồi thiết bị · dữ liệu được đọc trực tiếp qua Apps Script.</span>
       <span id="footerStatus">Chưa đồng bộ</span>
     </footer>
   </div>
@@ -364,19 +364,16 @@
   <div class="modal-backdrop" id="settingsModal">
     <section class="modal" role="dialog" aria-modal="true" aria-labelledby="settingsTitle">
       <div class="modal-head">
-        <div><h3 id="settingsTitle">Kết nối Google Sheets</h3><p>API key chỉ được dùng trong trình duyệt để đọc dữ liệu. Apps Script URL bật chức năng ghi trạng thái.</p></div>
+        <div><h3 id="settingsTitle">Kết nối Apps Script</h3><p>Trang đọc báo cáo và ghi trạng thái qua cùng một Apps Script Web App.</p></div>
         <button class="close-btn" data-close="settingsModal" type="button" aria-label="Đóng">×</button>
       </div>
       <form id="settingsForm">
         <div class="settings-grid">
-          <div class="field wide"><label for="apiKeyInput">Google Sheets API key</label><input id="apiKeyInput" type="password" autocomplete="off" placeholder="Nhập API key của bạn" required><small class="muted">API key dùng để đọc dữ liệu công khai qua Sheets API. Giới hạn key chỉ dùng Google Sheets API; không dán key vào nơi công khai.</small></div>
-          <div class="field wide"><label for="spreadsheetIdInput">Spreadsheet ID</label><input id="spreadsheetIdInput" type="text" required></div>
+          <div class="field wide"><label for="scriptUrlInput">Apps Script Web App URL</label><input id="scriptUrlInput" type="url" required><small class="muted">Đã điền URL Apps Script bạn cung cấp. Cùng endpoint này phục vụ dữ liệu và nhận cập nhật.</small></div>
           <div class="field"><label for="recoverySheetInput">Tab thu hồi</label><input id="recoverySheetInput" type="text" required></div>
           <div class="field"><label for="reuseSheetInput">Tab tái sử dụng</label><input id="reuseSheetInput" type="text" required></div>
-          <div class="field wide"><label for="scriptUrlInput">Apps Script Web App URL</label><input id="scriptUrlInput" type="url" placeholder="https://script.google.com/macros/s/.../exec"><small class="muted">Cần có URL này để ghi lý do không thu được và cập nhật trạng thái đã thu.</small></div>
           <div class="field wide"><label for="updaterInput">Tên người cập nhật (ghi vào nhật ký)</label><input id="updaterInput" type="text" placeholder="Ví dụ: Nguyễn Văn A"></div>
         </div>
-        <label class="checkline"><input id="rememberKeyInput" type="checkbox"><span>Lưu API key trên thiết bị này để lần sau không phải nhập lại. Nếu bỏ chọn, key chỉ tồn tại trong phiên trình duyệt hiện tại.</span></label>
         <div class="form-error" id="settingsError"></div>
         <div class="modal-actions"><button class="btn secondary" data-close="settingsModal" type="button">Đóng</button><button class="btn" type="submit">Lưu và kết nối</button></div>
       </form>
@@ -401,10 +398,8 @@
   <script>
     (function () {
       "use strict";
-      const SPREADSHEET_DEFAULT = "1D22f32c2dPZwXyhZ2SRE_YniHWuDkmLtf4C8bsZ9Aes";
+      const DEFAULT_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx-LtjWB-aRAtPYSV9jV7Jdpchvv-D1A8US3dXHmtrjiDJTQPtN-7Rpt6W_Xe-Q9KUI/exec";
       const CONFIG_KEY = "recoveryDashboardConfigV1";
-      const API_SESSION_KEY = "recoveryDashboardApiKeyV1";
-      const API_SAVED_KEY = "recoveryDashboardApiKeyRememberedV1";
       const DEVICE_TYPES = [
         { key: "TH_ONT", name: "ONT" },
         { key: "TH_XGSPON", name: "XGSPON" },
@@ -421,8 +416,12 @@
         updatedBy: "NGUOI_CAP_NHAT"
       };
       const state = {
-        cfg: loadConfig(),
-        apiKey: sessionStorage.getItem(API_SESSION_KEY) || localStorage.getItem(API_SAVED_KEY) || "",
+        cfg: Object.assign({
+          scriptUrl: DEFAULT_SCRIPT_URL,
+          recoverySheet: "DS THU HỒI",
+          reuseSheet: "TÁI SỬ DỤNG",
+          updatedBy: ""
+        }, loadConfig()),
         recoveryRows: [],
         reuseRows: [],
         pendingRows: [],
@@ -433,6 +432,11 @@
         toastTimer: null
       };
       const $ = function (id) { return document.getElementById(id); };
+      if (!state.cfg.scriptUrl) state.cfg.scriptUrl = DEFAULT_SCRIPT_URL;
+      if (!state.cfg.recoverySheet) state.cfg.recoverySheet = "DS THU HỒI";
+      if (!state.cfg.reuseSheet) state.cfg.reuseSheet = "TÁI SỬ DỤNG";
+      sessionStorage.removeItem("recoveryDashboardApiKeyV1");
+      localStorage.removeItem("recoveryDashboardApiKeyRememberedV1");
 
       function loadConfig() {
         try {
@@ -480,42 +484,21 @@
         $("connectionDot").className = "dot" + (status ? " " + status : "");
       }
       function sleep(ms) { return new Promise(function (resolve) { window.setTimeout(resolve, ms); }); }
-      function sheetRange(sheetName) {
-        return "'" + String(sheetName).replace(/'/g, "''") + "'!A:AZ";
-      }
-      function apiUrl(path, params) {
-        const suffix = path ? "/" + path : "";
-        const url = new URL("https://sheets.googleapis.com/v4/spreadsheets/" + encodeURIComponent(state.cfg.spreadsheetId) + suffix);
-        Object.keys(params || {}).forEach(function (key) { url.searchParams.set(key, params[key]); });
-        url.searchParams.set("key", state.apiKey);
-        return url.toString();
-      }
-      async function googleGet(path, params) {
-        const response = await fetch(apiUrl(path, params), { method: "GET" });
+      async function readDashboardData() {
+        const url = new URL(state.cfg.scriptUrl);
+        url.searchParams.set("action", "dashboard");
+        url.searchParams.set("recoverySheet", state.cfg.recoverySheet);
+        url.searchParams.set("reuseSheet", state.cfg.reuseSheet);
+        url.searchParams.set("_", String(Date.now()));
+        const response = await fetch(url.toString(), { method: "GET", mode: "cors", cache: "no-store" });
         const body = await response.json().catch(function () { return {}; });
-        if (!response.ok) {
-          const detail = body && body.error && body.error.message ? body.error.message : ("HTTP " + response.status);
-          throw new Error(detail);
+        if (!response.ok || !body.ok) {
+          throw new Error(body.error || ("Apps Script trả về HTTP " + response.status));
+        }
+        if (!Array.isArray(body.recoveryRows) || !Array.isArray(body.reuseRows)) {
+          throw new Error("Apps Script đang chỉ trả trạng thái dịch vụ. Cập nhật phiên bản script có hàm đọc dữ liệu rồi thử lại.");
         }
         return body;
-      }
-      async function readTab(tabName) {
-        const body = await googleGet("values/" + encodeURIComponent(sheetRange(tabName)), { valueRenderOption: "FORMATTED_VALUE", majorDimension: "ROWS" });
-        const values = body.values || [];
-        if (!values.length) return [];
-        const headers = values[0].map(clean);
-        return values.slice(1).map(function (valuesRow, index) {
-          const record = { __row: index + 2 };
-          headers.forEach(function (header, col) {
-            if (header) record[header] = valuesRow[col] === undefined ? "" : valuesRow[col];
-          });
-          return record;
-        }).filter(function (record) {
-          return Object.keys(record).some(function (key) { return key !== "__row" && !isBlank(record[key]); });
-        });
-      }
-      async function readMetadata() {
-        return googleGet("", { fields: "sheets.properties(sheetId,title,index)" });
       }
       function demandCount(row) {
         return DEVICE_TYPES.reduce(function (total, type) { return total + (isOne(row[type.key]) ? 1 : 0); }, 0);
@@ -569,13 +552,10 @@
       }
       function setText(id, value) { $(id).textContent = value; }
       function setBanner() {
-        const missingKey = !state.apiKey;
-        const missingBridge = !state.cfg.scriptUrl;
-        $("setupBanner").classList.toggle("show", missingKey || missingBridge);
-        if (missingKey && missingBridge) setText("setupMessage", "Nhập API key để đọc Sheet và cài Apps Script URL để bật nút ghi nhận lý do.");
-        else if (missingKey) setText("setupMessage", "Nhập API key để đọc dữ liệu. Nút ghi trạng thái sẽ hoạt động sau khi đồng bộ.");
-        else if (missingBridge) setText("setupMessage", "Đã có API key đọc dữ liệu. Cài Apps Script Web App URL để bật ghi lý do và trạng thái.");
-        else setText("setupMessage", "Kết nối đã được cấu hình. Bấm làm mới để đọc dữ liệu mới nhất.");
+        const missingScript = !state.cfg.scriptUrl;
+        $("setupBanner").classList.toggle("show", missingScript);
+        if (missingScript) setText("setupMessage", "Nhập Apps Script Web App URL để đọc dữ liệu và cập nhật trạng thái.");
+        else setText("setupMessage", "Kết nối Apps Script đã được cấu hình. Bấm làm mới để đọc dữ liệu mới nhất.");
       }
       function renderStats() {
         const index = makeReuseIndex(state.reuseRows);
@@ -761,63 +741,39 @@
       function openModal(id) { $(id).classList.add("show"); }
       function closeModal(id) { $(id).classList.remove("show"); }
       function populateSettings() {
-        $("apiKeyInput").value = state.apiKey || "";
-        $("spreadsheetIdInput").value = state.cfg.spreadsheetId || SPREADSHEET_DEFAULT;
         $("recoverySheetInput").value = state.cfg.recoverySheet || "DS THU HỒI";
         $("reuseSheetInput").value = state.cfg.reuseSheet || "TÁI SỬ DỤNG";
-        $("scriptUrlInput").value = state.cfg.scriptUrl || "";
+        $("scriptUrlInput").value = state.cfg.scriptUrl || DEFAULT_SCRIPT_URL;
         $("updaterInput").value = state.cfg.updatedBy || "";
-        $("rememberKeyInput").checked = !!localStorage.getItem(API_SAVED_KEY);
       }
       async function connectAndLoad(quiet) {
-        if (!state.apiKey) {
-          setConnection("Thiếu API key", "");
+        if (!state.cfg.scriptUrl) {
+          setConnection("Thiếu Apps Script URL", "");
           setBanner();
           if (!quiet) openSettings();
           return;
         }
-        if (!state.cfg.spreadsheetId) state.cfg.spreadsheetId = SPREADSHEET_DEFAULT;
         setConnection("Đang đồng bộ", "busy");
-        if (!quiet) setLoading(true, "Đang kết nối và đọc Google Sheets...");
+        if (!quiet) setLoading(true, "Đang đọc dữ liệu từ Apps Script...");
         try {
-          const metadata = await readMetadata();
-          const titles = (metadata.sheets || []).map(function (sheet) { return sheet.properties && sheet.properties.title; }).filter(Boolean);
-          if (!titles.length) throw new Error("Không tìm thấy tab trong Spreadsheet.");
-          if (titles.indexOf(state.cfg.recoverySheet) < 0) {
-            const match = titles.find(function (title) { return normalized(title) === normalized(state.cfg.recoverySheet); });
-            if (match) state.cfg.recoverySheet = match;
-          }
-          if (titles.indexOf(state.cfg.reuseSheet) < 0) {
-            const matchReuse = titles.find(function (title) { return normalized(title) === normalized(state.cfg.reuseSheet); });
-            if (matchReuse) state.cfg.reuseSheet = matchReuse;
-          }
-          if (titles.indexOf(state.cfg.recoverySheet) < 0 || titles.indexOf(state.cfg.reuseSheet) < 0) {
-            throw new Error("Không khớp tên tab. Các tab hiện có: " + titles.join(", "));
-          }
-          const results = await Promise.all([readTab(state.cfg.recoverySheet), readTab(state.cfg.reuseSheet)]);
-          state.recoveryRows = results[0];
-          state.reuseRows = results[1];
-          if (state.cfg.scriptUrl) {
-            try {
-              await postBridge({ action: "sync", sheetName: state.cfg.recoverySheet });
-              await sleep(900);
-              state.recoveryRows = await readTab(state.cfg.recoverySheet);
-            } catch (_) {
-              showToast("Đã đọc dữ liệu, nhưng Apps Script chưa đồng bộ trạng thái. Kiểm tra URL hoặc quyền truy cập.", true);
-            }
-          }
+          await postBridge({ action: "sync", sheetName: state.cfg.recoverySheet });
+          const data = await readDashboardData();
+          state.recoveryRows = data.recoveryRows;
+          state.reuseRows = data.reuseRows;
           saveConfig();
           renderAll();
           state.lastSync = new Date();
           const stamp = state.lastSync.toLocaleString("vi-VN", { dateStyle: "short", timeStyle: "short" });
           setText("updatedAt", "Cập nhật lúc " + stamp);
           setText("footerStatus", "Đã đồng bộ " + stamp + " · " + formatNumber(state.recoveryRows.length) + " dòng thu hồi");
-          setConnection("Đã kết nối Google Sheets", "ok");
+          setConnection("Đã kết nối Apps Script", "ok");
           if (!quiet) showToast("Đã tải " + formatNumber(state.recoveryRows.length) + " dòng thu hồi và " + formatNumber(state.reuseRows.length) + " dòng tái sử dụng.");
         } catch (error) {
           setConnection("Không kết nối được", "");
           setBanner();
-          if (!quiet) showToast("Không tải được Google Sheet: " + error.message, true);
+          $("setupMessage").textContent = error.message;
+          $("setupBanner").classList.add("show");
+          if (!quiet) showToast("Không tải được dữ liệu Apps Script: " + error.message, true);
         } finally {
           if (!quiet) setLoading(false);
         }
@@ -829,13 +785,18 @@
       }
       async function postBridge(payload) {
         if (!state.cfg.scriptUrl) throw new Error("Chưa cài Apps Script Web App URL.");
-        return fetch(state.cfg.scriptUrl, {
+        const response = await fetch(state.cfg.scriptUrl, {
           method: "POST",
-          mode: "no-cors",
+          mode: "cors",
           redirect: "follow",
           headers: { "Content-Type": "text/plain;charset=UTF-8" },
           body: JSON.stringify(payload)
         });
+        const result = await response.json().catch(function () { return {}; });
+        if (!response.ok || !result.ok) {
+          throw new Error(result.error || ("Apps Script trả về HTTP " + response.status));
+        }
+        return result;
       }
       function openReason(row) {
         state.reasonRecord = row;
@@ -953,22 +914,15 @@
       $("settingsForm").addEventListener("submit", async function (event) {
         event.preventDefault();
         $("settingsError").textContent = "";
-        const key = $("apiKeyInput").value.trim();
-        const id = $("spreadsheetIdInput").value.trim();
-        if (!key || !id) {
-          $("settingsError").textContent = "Cần nhập API key và Spreadsheet ID.";
+        const scriptUrl = $("scriptUrlInput").value.trim() || DEFAULT_SCRIPT_URL;
+        if (!/^https:\/\/script\.google\.com\/macros\/s\/.+\/exec$/.test(scriptUrl)) {
+          $("settingsError").textContent = "Nhập URL Apps Script Web App kết thúc bằng /exec.";
           return;
         }
-        const remember = $("rememberKeyInput").checked;
-        state.apiKey = key;
-        sessionStorage.setItem(API_SESSION_KEY, key);
-        if (remember) localStorage.setItem(API_SAVED_KEY, key);
-        else localStorage.removeItem(API_SAVED_KEY);
         state.cfg = {
-          spreadsheetId: id,
           recoverySheet: $("recoverySheetInput").value.trim(),
           reuseSheet: $("reuseSheetInput").value.trim(),
-          scriptUrl: $("scriptUrlInput").value.trim(),
+          scriptUrl: scriptUrl,
           updatedBy: $("updaterInput").value.trim()
         };
         saveConfig();
@@ -1009,8 +963,9 @@
             reason: reason,
             updatedBy: state.cfg.updatedBy || ""
           });
-          await sleep(1300);
-          state.recoveryRows = await readTab(state.cfg.recoverySheet);
+          const data = await readDashboardData();
+          state.recoveryRows = data.recoveryRows;
+          state.reuseRows = data.reuseRows;
           const saved = state.recoveryRows.find(function (record) {
             return record.__row === row.__row && statusOf(record) === "khong_thu_duoc";
           }) || state.recoveryRows.find(function (record) {
@@ -1030,10 +985,10 @@
 
       setBanner();
       populateSettings();
-      if (state.apiKey) connectAndLoad(true);
+      if (state.cfg.scriptUrl) connectAndLoad(true);
       else {
         setConnection("Chưa kết nối dữ liệu", "");
-        setText("footerStatus", "Nhập API key để bắt đầu");
+        setText("footerStatus", "Cấu hình Apps Script để bắt đầu");
       }
     })();
   </script>
