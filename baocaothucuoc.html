@@ -58,6 +58,15 @@
     .service-caption { margin-top:5px; color:#8491a1; font-size:10px; }
     .service-count { color:#102d50; font-size:25px; font-weight:850; letter-spacing:-.4px; font-variant-numeric:tabular-nums; }
     .service-debt { margin-top:3px; color:#7c8999; font-size:10px; text-align:right; }
+    .rate-legend { margin:0 0 18px; padding:11px 14px; display:flex; align-items:center; justify-content:space-between; gap:12px; flex-wrap:wrap; }
+    .rate-legend-title { color:#42556d; font-size:10px; font-weight:800; }
+    .rate-legend-items { display:flex; align-items:center; gap:7px; flex-wrap:wrap; }
+    .rate-legend-item { padding:5px 8px; border-radius:7px; font-size:9px; font-weight:800; white-space:nowrap; }
+    .rate-legend-item.good { color:var(--green); background:var(--green-bg); }
+    .rate-legend-item.near { color:#205d93; background:var(--blue-bg); }
+    .rate-legend-item.watch { color:var(--amber); background:var(--amber-bg); }
+    .rate-legend-item.risk { color:var(--orange); background:var(--orange-bg); }
+    .rate-legend-item.critical { color:var(--red); background:var(--red-bg); }
     .grid { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:15px; }
     .panel { grid-column:span 12; padding:17px 18px 14px; min-width:0; }
     .panel.half { grid-column:span 6; }
@@ -92,7 +101,7 @@
     .data-check.warn { color:#91412c; background:#fff2e9; }
     footer { padding:19px 5px 0; color:#8994a2; text-align:center; font-size:10px; line-height:1.7; }
     @media(max-width:1050px) { .kpis{grid-template-columns:repeat(2,minmax(0,1fr))} .panel.half{grid-column:span 12} .insights{grid-template-columns:1fr 1fr} }
-    @media(max-width:650px) { .hero-inner{padding:18px 16px;align-items:flex-start}.brand-mark{width:40px;height:40px}.hero-meta{display:none} h1{font-size:18px}.wrap{padding:13px 12px 23px}.kpis{gap:8px}.kpi{padding:14px 13px;min-height:122px}.kpi-value{font-size:20px}.service-kpis{gap:8px}.service-card{padding:12px;align-items:flex-start;flex-direction:column}.service-count{font-size:22px}.service-debt{text-align:left}.toolbar{gap:8px}.toolbar-spacer{display:none}.sync{width:100%;order:5}.search{min-width:155px;flex:1}.insights{grid-template-columns:1fr}.panel{padding:14px 12px}.panel-title{font-size:12px} }
+    @media(max-width:650px) { .hero-inner{padding:18px 16px;align-items:flex-start}.brand-mark{width:40px;height:40px}.hero-meta{display:none} h1{font-size:18px}.wrap{padding:13px 12px 23px}.kpis{gap:8px}.kpi{padding:14px 13px;min-height:122px}.kpi-value{font-size:20px}.service-kpis{gap:8px}.service-card{padding:12px;align-items:flex-start;flex-direction:column}.service-count{font-size:22px}.service-debt{text-align:left}.rate-legend{align-items:flex-start}.rate-legend-items{gap:5px}.toolbar{gap:8px}.toolbar-spacer{display:none}.sync{width:100%;order:5}.search{min-width:155px;flex:1}.insights{grid-template-columns:1fr}.panel{padding:14px 12px}.panel-title{font-size:12px} }
   </style>
 </head>
 <body>
@@ -147,6 +156,16 @@
     </section>
 
     <section id="serviceCards" class="service-kpis" aria-label="Thuê bao Fiber và MyTV còn nợ"></section>
+    <section class="card rate-legend" aria-label="Chú giải màu tỷ lệ thu">
+      <div id="rateLegendTitle" class="rate-legend-title">Màu tỷ lệ thu so với bình quân các khu vực</div>
+      <div class="rate-legend-items">
+        <span class="rate-legend-item good">Tốt · ≥ +5 điểm %</span>
+        <span class="rate-legend-item near">Khá · +2 đến &lt;+5</span>
+        <span class="rate-legend-item watch">Xấp xỉ · −2 đến &lt;+2</span>
+        <span class="rate-legend-item risk">Thấp · −5 đến &lt;−2</span>
+        <span class="rate-legend-item critical">Yếu · &lt;−5 điểm %</span>
+      </div>
+    </section>
 
     <div class="grid">
       <section class="card panel">
@@ -230,10 +249,13 @@
 
     function tier(rate) {
       if (rate == null || !Number.isFinite(Number(rate))) return {css:'unknown', fill:'E9EEF3', text:'58697D'};
-      if (rate >= TARGET) return {css:'good', fill:'DFF5E9', text:'117B51'};
-      if (rate >= 0.98) return {css:'near', fill:'E2F0FF', text:'205D93'};
-      if (rate >= 0.95) return {css:'watch', fill:'FFF1D2', text:'9A5A00'};
-      if (rate >= 0.90) return {css:'risk', fill:'FFEADF', text:'A84624'};
+      const average = DATA && DATA.areaAverageRate != null && Number.isFinite(Number(DATA.areaAverageRate)) ? Number(DATA.areaAverageRate) : null;
+      if (average == null) return {css:'unknown', fill:'E9EEF3', text:'58697D'};
+      const difference = Number(rate) - average;
+      if (difference >= 0.05) return {css:'good', fill:'DFF5E9', text:'117B51'};
+      if (difference >= 0.02) return {css:'near', fill:'E2F0FF', text:'205D93'};
+      if (difference >= -0.02) return {css:'watch', fill:'FFF1D2', text:'9A5A00'};
+      if (difference >= -0.05) return {css:'risk', fill:'FFEADF', text:'A84624'};
       return {css:'critical', fill:'FFE3E6', text:'A82030'};
     }
 
@@ -321,6 +343,7 @@
       document.getElementById('sourceRows').textContent = fmtCount(DATA.sourceRows) + ' dòng · ' + fmtCount(DATA.employeeCount) + ' nhân viên · ' + fmtCount(DATA.teamCount) + ' tổ';
 
       renderServiceCards();
+      renderRateLegend();
       renderCenter();
       renderTeams();
       updateTeamOptions();
@@ -338,6 +361,13 @@
         const note = fmtCount(item.unpaidSubscribers) + ' còn nợ · ' + fmtCount(item.totalSubscribers) + ' mã thuê bao trong dữ liệu';
         return '<article class="card service-card' + css + '"><div><div class="service-title">THUÊ BAO ' + esc(item.name.toUpperCase()) + ' CÒN NỢ</div><div class="service-caption">' + note + '</div></div><div><div class="service-count">' + fmtCount(item.unpaidSubscribers) + '</div><div class="service-debt">Dư nợ: ' + fmtMoney(item.currentDebt) + '</div></div></article>';
       }).join('');
+    }
+
+    function renderRateLegend() {
+      const average = DATA.areaAverageRate;
+      const count = DATA.areaBenchmarkCount || 0;
+      document.getElementById('rateLegendTitle').textContent =
+        'Màu tỷ lệ thu so với bình quân ' + fmtPercent(average) + ' của ' + fmtCount(count) + ' khu vực';
     }
 
     function updateTeamOptions() {
@@ -534,7 +564,7 @@
       sheet.getCell(1,1).alignment = {vertical:'middle',horizontal:'left'};
       sheet.getRow(1).height = 29;
       sheet.mergeCells(2,1,2,count);
-      sheet.getCell(2,1).value = 'Mục tiêu ' + fmtPercent(DATA.target) + ' · Cập nhật ' + new Date(DATA.updatedAt).toLocaleString('vi-VN');
+      sheet.getCell(2,1).value = 'Bình quân ' + fmtPercent(DATA.areaAverageRate) + ' của ' + fmtCount(DATA.areaBenchmarkCount) + ' khu vực · Màu theo chênh lệch: ≥ +5 điểm % (tốt), +2 đến <+5 (khá), −2 đến <+2 (xấp xỉ), −5 đến <−2 (thấp), <−5 (yếu) · Mục tiêu ' + fmtPercent(DATA.target) + ' · Cập nhật ' + new Date(DATA.updatedAt).toLocaleString('vi-VN');
       sheet.getCell(2,1).font = {name:'Aptos',size:10,italic:true,color:{argb:'FF66768A'}};
       sheet.getRow(2).height = 21;
       sheet.addRow([]);
