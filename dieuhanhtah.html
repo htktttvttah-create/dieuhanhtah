@@ -817,7 +817,7 @@ to {
                     </div>
 
                     <!-- Nút Báo cáo Thu Cước -->
-                   <div onclick="window.location.href='https://htktttvttah-create.github.io/dieuhanhtah/baocaothucuoc.html'" class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:border-yellow-400 hover:shadow-md transition-all cursor-pointer group flex items-start flex-col sm:flex-row border-l-4 border-l-yellow-400">
+                   <div onclick="switchView('view-thu-cuoc-iframe')" class="bg-white p-6 rounded-xl shadow-sm border border-gray-200 hover:border-yellow-400 hover:shadow-md transition-all cursor-pointer group flex items-start flex-col sm:flex-row border-l-4 border-l-yellow-400">
                         <div class="w-14 h-14 bg-yellow-50 text-yellow-600 rounded-full flex items-center justify-center text-2xl mb-4 sm:mb-0 sm:mr-4 shrink-0 group-hover:bg-yellow-500 group-hover:text-white transition-colors">
                             <i class="fa-solid fa-money-bill-wave"></i>
                         </div>
@@ -1783,6 +1783,27 @@ to {
                 </div>
             </div>
 
+<!-- VIEW BÁO CÁO THU CƯỚC NHÚNG -->
+<div id="view-thu-cuoc-iframe"
+     class="hidden w-full h-full animate-fade-in">
+
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 p-3 mb-3">
+        <button onclick="switchView('view-dashboard')"
+                class="text-blue-600 font-semibold text-sm">
+            <i class="fa-solid fa-arrow-left mr-2"></i>
+            Quay lại Tổng hợp báo cáo
+        </button>
+        <h2 class="text-xl font-bold mt-2">Báo cáo Thu Cước</h2>
+    </div>
+
+    <iframe
+        src="https://htktttvttah-create.github.io/dieuhanhtah/baocaothucuoc.html"
+        class="w-full bg-white rounded-xl border border-gray-200"
+        style="height: calc(100vh - 190px);"
+        frameborder="0">
+    </iframe>
+
+</div>
             <!-- ================= VIEW 0.5: BÁO CÁO THU CƯỚC ================= -->
             <div id="view-thu-cuoc" class="max-w-7xl mx-auto space-y-6 hidden animate-fade-in pb-10">
                 <!-- Header -->
@@ -5916,8 +5937,8 @@ const fallbackMockData = {
         }
         function switchView(viewId) {
             const views = [
-    'view-dashboard', 'view-dpsc-file1', 'view-dpsc', 'view-bao-cao', 'view-gia-han', 
-    'view-tyle-dpsc', 'view-npsc', 'view-tyle-npsc', 'view-thu-cuoc', 'view-tiep-thi',
+    'view-dashboard', 'view-dpsc-file1', 'view-dpsc', 'view-bao-cao', 'view-gia-han', 'view-tyle-dpsc', 'view-npsc', 'view-tyle-npsc',
+'view-thu-cuoc', 'view-thu-cuoc-iframe', 'view-tiep-thi',
     'view-cstc', 'view-ds-thu-cuoc', 'view-ds-gia-han', 'view-thu-hoi', 'view-thay-modem', 'view-bc-modem', 'view-tra-cuu', 'view-giao-viec', 'view-nmk-tong-luc', 'view-giao-san-luong',
     'view-cham-modem'
 ];
@@ -5929,7 +5950,7 @@ const fallbackMockData = {
             if(targetView) targetView.classList.remove('hidden');
             
             // Xử lý Active Menu & Lazy Loading cho từng View
-            if(['view-dashboard', 'view-dpsc-file1', 'view-gia-han', 'view-tyle-dpsc', 'view-npsc', 'view-tyle-npsc', 'view-thu-cuoc', 'view-tiep-thi'].includes(viewId)) {
+            if(['view-dashboard', 'view-dpsc-file1', 'view-gia-han', 'view-tyle-dpsc', 'view-npsc', 'view-tyle-npsc', 'view-thu-cuoc', 'view-thu-cuoc-iframe', 'view-tiep-thi'].includes(viewId)) {
                 if (document.getElementById('nav-dashboard')) document.getElementById('nav-dashboard').classList.add('active');
                 
                 if(viewId === 'view-dpsc-file1' && file1NormalizedData.length === 0) fetchFile1Data();
