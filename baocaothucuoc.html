@@ -74,13 +74,13 @@
     .num { text-align:right; }
     .name { color:#18395e; font-weight:750; }
     .rate-cell { font-weight:850; }
-    .badge { display:inline-block; padding:4px 7px; border-radius:20px; font-size:9px; font-weight:850; letter-spacing:.15px; }
-    .badge.good { color:var(--green); background:var(--green-bg); }
-    .badge.near { color:#205d93; background:var(--blue-bg); }
-    .badge.watch { color:var(--amber); background:var(--amber-bg); }
-    .badge.risk { color:var(--orange); background:var(--orange-bg); }
-    .badge.critical { color:var(--red); background:var(--red-bg); }
-    .badge.unknown { color:#627185; background:#edf1f5; }
+    .rate-pill { display:inline-block; min-width:72px; padding:4px 7px; border-radius:7px; text-align:center; font-size:10px; font-weight:900; font-variant-numeric:tabular-nums; }
+    .rate-pill.good { color:var(--green); background:var(--green-bg); }
+    .rate-pill.near { color:#205d93; background:var(--blue-bg); }
+    .rate-pill.watch { color:var(--amber); background:var(--amber-bg); }
+    .rate-pill.risk { color:var(--orange); background:var(--orange-bg); }
+    .rate-pill.critical { color:var(--red); background:var(--red-bg); }
+    .rate-pill.unknown { color:#627185; background:#edf1f5; }
     .rank { display:inline-grid; place-items:center; min-width:23px; height:23px; border-radius:7px; color:#47627e; background:#eef3f8; font-size:10px; font-weight:850; }
     .rank.top { color:#855900; background:#fff1c8; }
     .empty { padding:23px; text-align:center; color:#94a0ae; }
@@ -155,7 +155,7 @@
           <button class="btn excel" onclick="exportTable('center')">↓ Xuất Excel</button>
         </div>
         <div class="table-scroll"><table id="centerTable"><thead><tr>
-          <th>Đơn vị</th><th class="num">Số hồ sơ</th><th class="num">Phải thu</th><th class="num">Đã thu</th><th class="num">Nợ hiện tại</th><th class="num">Tỷ lệ thu</th><th class="num">Cần thu thêm</th><th>Cảnh báo</th>
+          <th>Đơn vị</th><th class="num">Số hồ sơ</th><th class="num">Phải thu</th><th class="num">Đã thu</th><th class="num">Nợ hiện tại</th><th class="num">Tỷ lệ thu</th><th class="num">Cần thu thêm</th>
         </tr></thead><tbody id="centerBody"></tbody></table></div>
       </section>
 
@@ -165,7 +165,7 @@
           <button class="btn excel" onclick="exportTable('teams')">↓ Xuất Excel tổ</button>
         </div>
         <div class="table-scroll"><table id="teamTable"><thead><tr>
-          <th>Hạng</th><th>Tổ</th><th class="num">Nhân viên</th><th class="num">Số hồ sơ</th><th class="num">Phải thu</th><th class="num">Đã thu</th><th class="num">Nợ hiện tại</th><th class="num">Tỷ lệ thu</th><th class="num">Cần thu thêm</th><th>Cảnh báo</th>
+          <th>Hạng</th><th>Tổ</th><th class="num">Nhân viên</th><th class="num">Số hồ sơ</th><th class="num">Phải thu</th><th class="num">Đã thu</th><th class="num">Nợ hiện tại</th><th class="num">Tỷ lệ thu</th><th class="num">Cần thu thêm</th>
         </tr></thead><tbody id="teamBody"></tbody></table></div>
       </section>
 
@@ -175,7 +175,7 @@
           <button class="btn excel" onclick="exportTable('employees')">↓ Xuất Excel nhân viên</button>
         </div>
         <div class="table-scroll"><table id="employeeTable"><thead><tr>
-          <th>Hạng</th><th>Nhân viên</th><th>Tổ</th><th class="num">Số hồ sơ</th><th class="num">Phải thu</th><th class="num">Đã thu</th><th class="num">Nợ hiện tại</th><th class="num">Tỷ lệ thu</th><th class="num">Cần thu thêm</th><th>Cảnh báo</th>
+          <th>Hạng</th><th>Nhân viên</th><th>Tổ</th><th>Mã khu vực</th><th class="num">Số hồ sơ</th><th class="num">Phải thu</th><th class="num">Đã thu</th><th class="num">Nợ hiện tại</th><th class="num">Tỷ lệ thu</th><th class="num">Cần thu thêm</th>
         </tr></thead><tbody id="employeeBody"></tbody></table></div>
       </section>
 
@@ -184,7 +184,7 @@
           <div><h2 class="panel-title"><span class="icon">★</span>TOP 5 TỶ LỆ CAO NHẤT</h2><div class="panel-note">Trong các nhân viên có tổng phải thu lớn hơn 0.</div></div>
           <button class="btn excel" onclick="exportTable('best')">↓ Excel</button>
         </div>
-        <div class="table-scroll"><table id="bestTable"><thead><tr><th>Hạng</th><th>Nhân viên</th><th>Tổ</th><th class="num">Tỷ lệ</th><th class="num">Cần thu thêm</th><th>Cảnh báo</th></tr></thead><tbody id="bestBody"></tbody></table></div>
+        <div class="table-scroll"><table id="bestTable"><thead><tr><th>Hạng</th><th>Nhân viên</th><th>Tổ</th><th>Mã khu vực</th><th class="num">Tỷ lệ thu</th><th class="num">Cần thu thêm</th></tr></thead><tbody id="bestBody"></tbody></table></div>
       </section>
 
       <section class="card panel half">
@@ -192,7 +192,7 @@
           <div><h2 class="panel-title"><span class="icon">!</span>TOP 5 TỶ LỆ THẤP NHẤT</h2><div class="panel-note">Danh sách ưu tiên để quản lý hỗ trợ, không phải đánh giá nguyên nhân.</div></div>
           <button class="btn excel" onclick="exportTable('worst')">↓ Excel</button>
         </div>
-        <div class="table-scroll"><table id="worstTable"><thead><tr><th>Hạng</th><th>Nhân viên</th><th>Tổ</th><th class="num">Tỷ lệ</th><th class="num">Cần thu thêm</th><th>Cảnh báo</th></tr></thead><tbody id="worstBody"></tbody></table></div>
+        <div class="table-scroll"><table id="worstTable"><thead><tr><th>Hạng</th><th>Nhân viên</th><th>Tổ</th><th>Mã khu vực</th><th class="num">Tỷ lệ thu</th><th class="num">Cần thu thêm</th></tr></thead><tbody id="worstBody"></tbody></table></div>
       </section>
 
       <section class="card panel">
@@ -200,7 +200,7 @@
           <div><h2 class="panel-title"><span class="icon">⌖</span>KHU VỰC CẦN ƯU TIÊN</h2><div class="panel-note">10 mã khu vực có số tiền cần thu thêm lớn nhất để đạt mục tiêu 99,5%.</div></div>
           <button class="btn excel" onclick="exportTable('regions')">↓ Xuất Excel khu vực</button>
         </div>
-        <div class="table-scroll"><table id="regionTable"><thead><tr><th>Hạng ưu tiên</th><th>Mã khu vực</th><th class="num">Số hồ sơ</th><th class="num">Phải thu</th><th class="num">Đã thu</th><th class="num">Nợ hiện tại</th><th class="num">Tỷ lệ</th><th class="num">Cần thu thêm</th><th>Cảnh báo</th></tr></thead><tbody id="regionBody"></tbody></table></div>
+        <div class="table-scroll"><table id="regionTable"><thead><tr><th>Hạng ưu tiên</th><th>Mã khu vực</th><th class="num">Số hồ sơ</th><th class="num">Phải thu</th><th class="num">Đã thu</th><th class="num">Nợ hiện tại</th><th class="num">Tỷ lệ thu</th><th class="num">Cần thu thêm</th></tr></thead><tbody id="regionBody"></tbody></table></div>
       </section>
 
       <section class="card panel">
@@ -229,17 +229,17 @@
     const key = value => String(value == null ? '' : value).normalize('NFC').trim().toLocaleLowerCase('vi');
 
     function tier(rate) {
-      if (rate == null || !Number.isFinite(Number(rate))) return {label:'Chưa có mẫu số', css:'unknown', fill:'E9EEF3', text:'58697D'};
-      if (rate >= TARGET) return {label:'ĐẠT CHỈ TIÊU', css:'good', fill:'DFF5E9', text:'117B51'};
-      if (rate >= 0.98) return {label:'GẦN ĐẠT', css:'near', fill:'E2F0FF', text:'205D93'};
-      if (rate >= 0.95) return {label:'CẦN CHÚ Ý', css:'watch', fill:'FFF1D2', text:'9A5A00'};
-      if (rate >= 0.90) return {label:'NGUY CƠ', css:'risk', fill:'FFEADF', text:'A84624'};
-      return {label:'BÁO ĐỘNG', css:'critical', fill:'FFE3E6', text:'A82030'};
+      if (rate == null || !Number.isFinite(Number(rate))) return {css:'unknown', fill:'E9EEF3', text:'58697D'};
+      if (rate >= TARGET) return {css:'good', fill:'DFF5E9', text:'117B51'};
+      if (rate >= 0.98) return {css:'near', fill:'E2F0FF', text:'205D93'};
+      if (rate >= 0.95) return {css:'watch', fill:'FFF1D2', text:'9A5A00'};
+      if (rate >= 0.90) return {css:'risk', fill:'FFEADF', text:'A84624'};
+      return {css:'critical', fill:'FFE3E6', text:'A82030'};
     }
 
-    function badge(rate) {
+    function ratePill(rate) {
       const state = tier(rate);
-      return '<span class="badge ' + state.css + '">' + state.label + '</span>';
+      return '<span class="rate-pill ' + state.css + '">' + fmtPercent(rate) + '</span>';
     }
 
     function loadData(force) {
@@ -309,9 +309,10 @@
 
     function renderAll() {
       const s = DATA.summary;
-      document.getElementById('centerRate').textContent = fmtPercent(s.rate);
       const centerTier = tier(s.rate);
-      document.getElementById('centerStatus').innerHTML = badge(s.rate) + ' <span style="margin-left:6px">Mục tiêu ' + fmtPercent(DATA.target) + '</span>';
+      document.getElementById('centerRate').textContent = fmtPercent(s.rate);
+      document.getElementById('centerRate').style.color = '#' + centerTier.text;
+      document.getElementById('centerStatus').textContent = 'Mục tiêu ' + fmtPercent(DATA.target);
       document.getElementById('centerMeter').style.width = Math.min(100, Math.max(0, (s.rate || 0) / DATA.target * 100)) + '%';
       document.getElementById('centerMeter').style.background = 'linear-gradient(90deg,#31b4ce,#' + centerTier.text + ')';
       document.getElementById('totalDue').textContent = fmtMoney(s.due);
@@ -354,9 +355,8 @@
         '<td class="num">' + fmtMoney(x.due) + '</td>' +
         '<td class="num">' + fmtMoney(x.collected) + '</td>' +
         '<td class="num">' + fmtMoney(x.debt) + '</td>' +
-        '<td class="num rate-cell">' + fmtPercent(x.rate) + '</td>' +
-        '<td class="num">' + fmtMoney(x.remainingTarget) + '</td>' +
-        '<td>' + badge(x.rate) + '</td></tr>';
+        '<td class="num rate-cell">' + ratePill(x.rate) + '</td>' +
+        '<td class="num">' + fmtMoney(x.remainingTarget) + '</td></tr>';
     }
 
     function renderTeams() {
@@ -368,9 +368,8 @@
         '<td class="num">' + fmtMoney(x.due) + '</td>' +
         '<td class="num">' + fmtMoney(x.collected) + '</td>' +
         '<td class="num">' + fmtMoney(x.debt) + '</td>' +
-        '<td class="num rate-cell">' + fmtPercent(x.rate) + '</td>' +
-        '<td class="num">' + fmtMoney(x.remainingTarget) + '</td>' +
-        '<td>' + badge(x.rate) + '</td></tr>').join('');
+        '<td class="num rate-cell">' + ratePill(x.rate) + '</td>' +
+        '<td class="num">' + fmtMoney(x.remainingTarget) + '</td></tr>').join('');
     }
 
     function renderEmployees() {
@@ -389,13 +388,13 @@
           '<td><span class="rank ' + (i < 3 ? 'top' : '') + '">' + (i + 1) + '</span></td>' +
           '<td class="name">' + esc(x.name) + '</td>' +
           '<td>' + esc(x.team) + '</td>' +
+          '<td>' + esc(x.areaCode || '—') + '</td>' +
           '<td class="num">' + fmtCount(x.records) + '</td>' +
           '<td class="num">' + fmtMoney(x.due) + '</td>' +
           '<td class="num">' + fmtMoney(x.collected) + '</td>' +
           '<td class="num">' + fmtMoney(x.debt) + '</td>' +
-          '<td class="num rate-cell">' + fmtPercent(x.rate) + '</td>' +
-          '<td class="num">' + fmtMoney(x.remainingTarget) + '</td>' +
-          '<td>' + badge(x.rate) + '</td></tr>').join('');
+          '<td class="num rate-cell">' + ratePill(x.rate) + '</td>' +
+          '<td class="num">' + fmtMoney(x.remainingTarget) + '</td></tr>').join('');
       }
       document.getElementById('employeeCaption').textContent = fmtCount(VISIBLE_EMPLOYEES.length) + ' / ' + fmtCount(DATA.employees.length) + ' nhân viên · Có thể xuất danh sách đang lọc ra Excel.';
     }
@@ -412,9 +411,9 @@
         '<td><span class="rank ' + (best && i === 0 ? 'top' : '') + '">' + (i + 1) + '</span></td>' +
         '<td class="name">' + esc(x.name) + '</td>' +
         '<td>' + esc(x.team) + '</td>' +
-        '<td class="num rate-cell">' + fmtPercent(x.rate) + '</td>' +
-        '<td class="num">' + fmtMoney(x.remainingTarget) + '</td>' +
-        '<td>' + badge(x.rate) + '</td></tr>').join('');
+        '<td>' + esc(x.areaCode || '—') + '</td>' +
+        '<td class="num rate-cell">' + ratePill(x.rate) + '</td>' +
+        '<td class="num">' + fmtMoney(x.remainingTarget) + '</td></tr>').join('');
     }
 
     function renderRegions() {
@@ -426,9 +425,8 @@
         '<td class="num">' + fmtMoney(x.due) + '</td>' +
         '<td class="num">' + fmtMoney(x.collected) + '</td>' +
         '<td class="num">' + fmtMoney(x.debt) + '</td>' +
-        '<td class="num rate-cell">' + fmtPercent(x.rate) + '</td>' +
-        '<td class="num">' + fmtMoney(x.remainingTarget) + '</td>' +
-        '<td>' + badge(x.rate) + '</td></tr>').join('') : '<tr><td colspan="9" class="empty">Chưa có dữ liệu khu vực.</td></tr>';
+        '<td class="num rate-cell">' + ratePill(x.rate) + '</td>' +
+        '<td class="num">' + fmtMoney(x.remainingTarget) + '</td></tr>').join('') : '<tr><td colspan="8" class="empty">Chưa có dữ liệu khu vực.</td></tr>';
     }
 
     function renderInsights() {
@@ -476,22 +474,22 @@
     function exportRows(kind) {
       const columns = {
         center: [
-          ['name','Đơn vị','text',28],['records','Số hồ sơ','count',14],['due','Phải thu','money',19],['collected','Đã thu','money',19],['debt','Nợ hiện tại','money',19],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu thêm','money',20],['alert','Cảnh báo','alert',18]
+          ['name','Đơn vị','text',28],['records','Số hồ sơ','count',14],['due','Phải thu','money',19],['collected','Đã thu','money',19],['debt','Nợ hiện tại','money',19],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu thêm','money',20]
         ],
         teams: [
-          ['rank','Hạng','count',10],['name','Tổ','text',45],['employeeCount','Nhân viên','count',13],['records','Số hồ sơ','count',14],['due','Phải thu','money',19],['collected','Đã thu','money',19],['debt','Nợ hiện tại','money',19],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu thêm','money',20],['alert','Cảnh báo','alert',18]
+          ['rank','Hạng','count',10],['name','Tổ','text',45],['employeeCount','Nhân viên','count',13],['records','Số hồ sơ','count',14],['due','Phải thu','money',19],['collected','Đã thu','money',19],['debt','Nợ hiện tại','money',19],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu thêm','money',20]
         ],
         employees: [
-          ['rank','Hạng','count',10],['name','Nhân viên','text',25],['team','Tổ','text',38],['records','Số hồ sơ','count',14],['due','Phải thu','money',19],['collected','Đã thu','money',19],['debt','Nợ hiện tại','money',19],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu thêm','money',20],['alert','Cảnh báo','alert',18]
+          ['rank','Hạng','count',10],['name','Nhân viên','text',25],['team','Tổ','text',38],['areaCode','Mã khu vực','text',20],['records','Số hồ sơ','count',14],['due','Phải thu','money',19],['collected','Đã thu','money',19],['debt','Nợ hiện tại','money',19],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu thêm','money',20]
         ],
         best: [
-          ['rank','Hạng','count',10],['name','Nhân viên','text',25],['team','Tổ','text',38],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu thêm','money',20],['alert','Cảnh báo','alert',18]
+          ['rank','Hạng','count',10],['name','Nhân viên','text',25],['team','Tổ','text',38],['areaCode','Mã khu vực','text',20],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu thêm','money',20]
         ],
         worst: [
-          ['rank','Hạng','count',10],['name','Nhân viên','text',25],['team','Tổ','text',38],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu thêm','money',20],['alert','Cảnh báo','alert',18]
+          ['rank','Hạng','count',10],['name','Nhân viên','text',25],['team','Tổ','text',38],['areaCode','Mã khu vực','text',20],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu thêm','money',20]
         ],
         regions: [
-          ['rank','Hạng ưu tiên','count',14],['name','Mã khu vực','text',20],['records','Số hồ sơ','count',14],['due','Phải thu','money',19],['collected','Đã thu','money',19],['debt','Nợ hiện tại','money',19],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu thêm','money',20],['alert','Cảnh báo','alert',18]
+          ['rank','Hạng ưu tiên','count',14],['name','Mã khu vực','text',20],['records','Số hồ sơ','count',14],['due','Phải thu','money',19],['collected','Đã thu','money',19],['debt','Nợ hiện tại','money',19],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu thêm','money',20]
         ]
       }[kind];
 
@@ -505,7 +503,7 @@
       else return null;
 
       return {columns, rows:items.map((item, index) => {
-        const row = Object.assign({}, item, {rank:index + 1, alert:tier(item.rate).label});
+        const row = Object.assign({}, item, {rank:index + 1});
         return columns.map(column => row[column[0]] == null ? '' : row[column[0]]);
       })};
     }
@@ -556,7 +554,7 @@
           if (type === 'rate') cell.numFmt = '0.00%';
           if (type === 'count') cell.numFmt = '#,##0';
           if (type === 'text') cell.alignment = {vertical:'middle',horizontal:'left'};
-          if (type === 'alert' || type === 'rate') {
+          if (type === 'rate') {
             const rateIndex = content.columns.findIndex(c => c[0] === 'rate');
             const rateValue = rateIndex >= 0 ? values[rateIndex] : null;
             const state = tier(rateValue);
