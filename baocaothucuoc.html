@@ -376,9 +376,13 @@
       if (!DATA) return;
       const selectedTeam = document.getElementById('teamFilter').value;
       const search = key(document.getElementById('searchInput').value);
-      VISIBLE_EMPLOYEES = DATA.employees.filter(x =>
+      const employeeRows = DATA.employeeAreas || DATA.employees;
+      VISIBLE_EMPLOYEES = employeeRows.filter(x =>
         (!selectedTeam || (x.teams || [x.team]).includes(selectedTeam)) &&
         (!search || key(x.name).includes(search))
+      ).sort((a, b) =>
+        key(a.areaCode).localeCompare(key(b.areaCode), 'vi') ||
+        key(a.name).localeCompare(key(b.name), 'vi')
       );
       const body = document.getElementById('employeeBody');
       if (!VISIBLE_EMPLOYEES.length) {
@@ -396,7 +400,7 @@
           '<td class="num rate-cell">' + ratePill(x.rate) + '</td>' +
           '<td class="num">' + fmtMoney(x.remainingTarget) + '</td></tr>').join('');
       }
-      document.getElementById('employeeCaption').textContent = fmtCount(VISIBLE_EMPLOYEES.length) + ' / ' + fmtCount(DATA.employees.length) + ' nhân viên · Có thể xuất danh sách đang lọc ra Excel.';
+      document.getElementById('employeeCaption').textContent = fmtCount(VISIBLE_EMPLOYEES.length) + ' dòng nhân viên–khu vực / ' + fmtCount(DATA.employeeCount) + ' nhân viên · Sắp xếp mã khu vực tăng dần.';
     }
 
     function renderTop(which) {
