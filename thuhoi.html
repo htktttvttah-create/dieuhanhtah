@@ -552,7 +552,7 @@
           }
         });
         result.recoveryRate = percent(result.recovered, result.delivered);
-        result.reuseRate = percent(result.reused, result.recovered);
+        result.reuseRate = result.recovered > 0 ? (result.reused / result.recovered) * 100 : 0;
         return result;
       }
       function setText(id, value) { $(id).textContent = value; }
@@ -886,7 +886,7 @@
         sheet.getRow(1).height = 28;
         sheet.getRow(1).eachCell(function (cell) {
           cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
-          cell.fill = { type: "pattern", pattern: "solid", bgColor: { argb: "FF173B58" } };
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF173B58" } };
           cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
         });
         for (let rowNumber = 2; rowNumber <= rowCount; rowNumber += 1) {
@@ -895,7 +895,7 @@
           row.eachCell(function (cell) {
             cell.alignment = { vertical: "middle", wrapText: true };
             cell.border = { bottom: { style: "thin", color: { argb: "FFE5ECF1" } } };
-            if (rowNumber % 2 === 0) cell.fill = { type: "pattern", pattern: "solid", bgColor: { argb: "FFF5F8FB" } };
+            if (rowNumber % 2 === 0) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF5F8FB" } };
           });
         }
       }
@@ -922,17 +922,17 @@
             ["Còn cần xử lý", total.pending],
             ["Tỷ lệ thu hồi", total.recoveryRate === null ? null : total.recoveryRate / 100],
             ["Số thiết bị tái sử dụng", total.reused],
-            ["Tỷ lệ tái sử dụng", total.reuseRate === null ? null : total.reuseRate / 100],
+            ["Tỷ lệ tái sử dụng", total.reuseRate / 100],
             [],
             ["Ghi chú", "Thu hồi dưới 100%: đỏ; đạt 100%: xanh. Tái sử dụng dưới 20%: đỏ; 20–49,9%: vàng; từ 50%: xanh."]
           ].forEach(function (row) { summary.addRow(row); });
           summary.mergeCells("A1:B1");
           summary.getCell("A1").font = { bold: true, size: 16, color: { argb: "FFFFFFFF" } };
-          summary.getCell("A1").fill = { type: "pattern", pattern: "solid", bgColor: { argb: "FF173B58" } };
+          summary.getCell("A1").fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF173B58" } };
           summary.getRow(1).height = 30;
           summary.getRow(5).eachCell(function (cell) {
             cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
-            cell.fill = { type: "pattern", pattern: "solid", bgColor: { argb: "FF087E8B" } };
+            cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF087E8B" } };
           });
           summary.getCell("B10").numFmt = "0.0%";
           summary.getCell("B12").numFmt = "0.0%";
@@ -956,7 +956,7 @@
               m.pending,
               m.recoveryRate === null ? null : m.recoveryRate / 100,
               m.reused,
-              m.reuseRate === null ? null : m.reuseRate / 100
+              m.reuseRate / 100
             ]));
           });
           styleTableSheet(reportSheet, report.length + 1, reportHeaders.length);
