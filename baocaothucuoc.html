@@ -184,7 +184,7 @@
           <button class="btn excel" onclick="exportTable('teams')">↓ Xuất Excel tổ</button>
         </div>
         <div class="table-scroll"><table id="teamTable"><thead><tr>
-          <th>Hạng</th><th>Tổ</th><th class="num">Nhân viên</th><th class="num">Số hồ sơ</th><th class="num">Phải thu</th><th class="num">Đã thu</th><th class="num">Nợ hiện tại</th><th class="num">Tỷ lệ thu</th><th class="num">Cần thu thêm</th>
+          <th>Hạng</th><th>Tổ</th><th class="num">Nhân viên</th><th class="num">Phải thu</th><th class="num">Đã thu</th><th class="num">Nợ hiện tại</th><th class="num">Tỷ lệ thu</th><th class="num">Cần thu thêm</th>
         </tr></thead><tbody id="teamBody"></tbody></table></div>
       </section>
 
@@ -394,7 +394,6 @@
         '<td><span class="rank ' + (i < 3 ? 'top' : '') + '">' + (i + 1) + '</span></td>' +
         '<td class="name">' + esc(x.name) + '</td>' +
         '<td class="num">' + fmtCount(x.employeeCount) + '</td>' +
-        '<td class="num">' + fmtCount(x.records) + '</td>' +
         '<td class="num">' + fmtMoney(x.due) + '</td>' +
         '<td class="num">' + fmtMoney(x.collected) + '</td>' +
         '<td class="num">' + fmtMoney(x.debt) + '</td>' +
@@ -510,7 +509,7 @@
           ['name','Đơn vị','text',28],['records','Số hồ sơ','count',14],['due','Phải thu','money',19],['collected','Đã thu','money',19],['debt','Nợ hiện tại','money',19],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu thêm','money',20]
         ],
         teams: [
-          ['rank','Hạng','count',10],['name','Tổ','text',45],['employeeCount','Nhân viên','count',13],['records','Số hồ sơ','count',14],['due','Phải thu','money',19],['collected','Đã thu','money',19],['debt','Nợ hiện tại','money',19],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu thêm','money',20]
+          ['rank','Hạng','count',10],['name','Tổ','text',45],['employeeCount','Nhân viên','count',13],['due','Phải thu','money',19],['collected','Đã thu','money',19],['debt','Nợ hiện tại','money',19],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu thêm','money',20]
         ],
         employees: [
           ['rank','Hạng','count',10],['name','Nhân viên','text',25],['team','Tổ','text',38],['areaCode','Mã khu vực','text',20],['due','Phải thu','money',19],['collected','Đã thu','money',19],['debt','Nợ hiện tại','money',19],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu đạt 99,5%','money',24]
