@@ -68,6 +68,22 @@
     .kpi-icon { display: grid; place-items: center; flex: 0 0 28px; height: 28px; border-radius: 9px; background: var(--blue-soft); color: var(--blue); font-size: 14px; }
     .kpi .value { margin-top: 8px; color: var(--navy); font-size: clamp(22px, 2.5vw, 29px); line-height: 1; font-weight: 750; letter-spacing: -.7px; }
     .kpi .sub { margin-top: 7px; color: var(--muted); font-size: 11px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .kpi .sub.reuse-sub { white-space: normal; overflow: visible; text-overflow: clip; }
+    .kpi.reuse-level-low .value, .kpi.recovery-card-critical .value { color: #b42318; }
+    .kpi.reuse-level-mid .value, .kpi.recovery-card-low .value { color: #c2410c; }
+    .kpi.reuse-level-high .value, .kpi.recovery-card-target .value { color: #146c43; }
+    .kpi.recovery-card-moderate .value { color: #925b00; }
+    .kpi.recovery-card-watch .value { color: #236579; }
+    .kpi.recovery-card-near .value { color: #4f772d; }
+    .kpi.reuse-level-low .kpi-icon, .kpi.recovery-card-critical .kpi-icon { background: #fde8e8; color: #b42318; }
+    .kpi.reuse-level-mid .kpi-icon, .kpi.recovery-card-low .kpi-icon { background: #ffedd5; color: #c2410c; }
+    .kpi.reuse-level-high .kpi-icon, .kpi.recovery-card-target .kpi-icon { background: #dff3e4; color: #146c43; }
+    .kpi.reuse-level-low { border-color: #f3b4b7; background: linear-gradient(180deg, #fff6f6, #fff 72%); }
+    .kpi.reuse-level-mid { border-color: #f0d58b; background: linear-gradient(180deg, #fffbef, #fff 72%); }
+    .kpi.reuse-level-high { border-color: #a9dcbc; background: linear-gradient(180deg, #f2fbf5, #fff 72%); }
+    .kpi.recovery-card-moderate .kpi-icon { background: #fff4cc; color: #925b00; }
+    .kpi.recovery-card-watch .kpi-icon { background: #e0f2fe; color: #236579; }
+    .kpi.recovery-card-near .kpi-icon { background: #ecf7dd; color: #4f772d; }
     .kpi.green .kpi-icon { background: var(--green-soft); color: var(--green); }
     .kpi.amber .kpi-icon { background: var(--amber-soft); color: var(--amber); }
     .kpi.red .kpi-icon { background: var(--red-soft); color: var(--red); }
@@ -131,16 +147,38 @@
     .chip { display: inline-flex; padding: 3px 7px; border-radius: 99px; background: #edf5fb; color: #286087; font-size: 10px; font-weight: 700; white-space: nowrap; }
     .chip.fail { background: var(--amber-soft); color: #955600; }
     .rate-cell { min-width: 104px; }
-    .rate-cell strong { display: block; margin-bottom: 4px; }
+    .rate-cell strong { display: inline-block; margin-bottom: 5px; padding: 3px 7px; border-radius: 6px; font-weight: 800; }
+    .recovery-critical { color: #b42318; background: #fde8e8; }
+    .recovery-low { color: #c2410c; background: #ffedd5; }
+    .recovery-moderate { color: #925b00; background: #fff4cc; }
+    .recovery-watch { color: #236579; background: #e0f2fe; }
+    .recovery-near { color: #4f772d; background: #ecf7dd; }
+    .recovery-target { color: #146c43; background: #dff3e4; }
+    .recovery-unknown { color: var(--muted); background: #f1f4f7; }
     .reuse-rate-cell { min-width: 128px; }
-    .reuse-rate-cell strong { display: block; margin-bottom: 5px; font-size: 16px; line-height: 1.1; font-weight: 800; letter-spacing: -.25px; }
-    .reuse-rate-cell .reuse-high { color: var(--green); }
-    .reuse-rate-cell .reuse-mid { color: var(--amber); }
-    .reuse-rate-cell .reuse-low { color: var(--red); }
+    .reuse-rate-cell strong { display: inline-block; margin-bottom: 5px; padding: 5px 9px; border-radius: 7px; font-size: 19px; line-height: 1.1; font-weight: 850; letter-spacing: -.25px; }
+    .report-legend { display: flex; flex-wrap: wrap; gap: 7px; margin: -4px 0 13px; }
+    .report-legend span { display: inline-flex; align-items: center; gap: 5px; padding: 4px 7px; border: 1px solid #e8edf1; border-radius: 999px; background: #fff; color: #526677; font-size: 10px; white-space: nowrap; }
+    .report-legend i { width: 9px; height: 9px; border-radius: 3px; }
+    .report-legend .legend-critical { background: #d14343; }
+    .report-legend .legend-low { background: #e6772e; }
+    .report-legend .legend-moderate { background: #d4a017; }
+    .report-legend .legend-watch { background: #3691b5; }
+    .report-legend .legend-near { background: #83a93a; }
+    .report-legend .legend-target { background: #21845b; }
+    .reuse-rate-cell .reuse-high { color: #146c43; background: #dff3e4; }
+    .reuse-rate-cell .reuse-mid { color: #925b00; background: #fff4cc; }
+    .reuse-rate-cell .reuse-low { color: #b42318; background: #fde8e8; }
     .mini-track { height: 5px; overflow: hidden; border-radius: 99px; background: #edf1f4; }
     .mini-fill { height: 100%; border-radius: inherit; background: var(--green); }
     .mini-fill.low { background: #dc7b35; }
     .mini-fill.zero { background: var(--red); }
+    .mini-fill.rate-bar-critical { background: #d14343; }
+    .mini-fill.rate-bar-low { background: #e6772e; }
+    .mini-fill.rate-bar-moderate { background: #d4a017; }
+    .mini-fill.rate-bar-watch { background: #3691b5; }
+    .mini-fill.rate-bar-near { background: #83a93a; }
+    .mini-fill.rate-bar-target { background: #21845b; }
     .table-empty { padding: 32px 15px; color: var(--muted); text-align: center; }
     .report-switch { display: flex; gap: 6px; padding: 4px; border: 1px solid var(--line); border-radius: 10px; background: #f7f9fb; }
     .report-switch button { border: 0; padding: 7px 11px; border-radius: 7px; background: transparent; color: var(--muted); font-size: 11px; font-weight: 650; }
@@ -263,13 +301,13 @@
         <div class="kpi-top"><span>Còn cần xử lý</span><span class="kpi-icon">◷</span></div>
         <div class="value" id="kpiPending">—</div><div class="sub">Không gồm trường hợp đã xác nhận không thu được</div>
       </article>
-      <article class="kpi rate-low" id="rateCard">
+      <article class="kpi" id="rateCard">
         <div class="kpi-top"><span>Tỷ lệ thu hồi</span><span class="kpi-icon">％</span></div>
         <div class="value" id="kpiRate">—</div><div class="sub" id="kpiRateSub">Chỉ tiêu 100%</div>
       </article>
-      <article class="kpi green">
-        <div class="kpi-top"><span>Đã tái sử dụng</span><span class="kpi-icon">↻</span></div>
-        <div class="value" id="kpiReuse">—</div><div class="sub" id="kpiReuseSub">Tỷ lệ trên số đã thu</div>
+      <article class="kpi" id="reuseRateCard">
+        <div class="kpi-top"><span>Tỷ lệ tái sử dụng</span><span class="kpi-icon">↻</span></div>
+        <div class="value" id="kpiReuseRate">—</div><div class="sub" id="kpiReuseSub">Thiết bị đã tái sử dụng</div>
       </article>
     </section>
 
@@ -316,6 +354,11 @@
             <button data-report="team" type="button">Đội viễn thông</button>
             <button data-report="staff" type="button">Nhân viên</button>
           </div>
+        </div>
+        <div class="report-legend" aria-label="Các mốc màu tỷ lệ thu hồi">
+          <span><i class="legend-critical"></i>Dưới 20%</span><span><i class="legend-low"></i>20% đến dưới 40%</span>
+          <span><i class="legend-moderate"></i>40% đến dưới 60%</span><span><i class="legend-watch"></i>60% đến dưới 80%</span>
+          <span><i class="legend-near"></i>80% đến dưới 100%</span><span><i class="legend-target"></i>100% đạt chỉ tiêu</span>
         </div>
         <div class="table-tools">
           <div class="result-count" id="reportCount">—</div>
@@ -472,6 +515,20 @@
       function formatPercent(value) {
         return value === null ? "—" : value.toLocaleString("vi-VN", { maximumFractionDigits: 1 }) + "%";
       }
+      function recoveryBand(value) {
+        if (value === null) return "unknown";
+        if (value < 20) return "critical";
+        if (value < 40) return "low";
+        if (value < 60) return "moderate";
+        if (value < 80) return "watch";
+        if (value < 100) return "near";
+        return "target";
+      }
+      function reuseBand(value) {
+        if (value < 20) return "low";
+        if (value < 50) return "mid";
+        return "high";
+      }
       function showToast(message, error) {
         const toast = $("toast");
         toast.textContent = message;
@@ -570,11 +627,18 @@
         setText("kpiFailed", formatNumber(total.failed));
         setText("kpiPending", formatNumber(total.pending));
         setText("kpiRate", formatPercent(total.recoveryRate));
-        setText("kpiReuse", formatNumber(total.reused));
         setText("kpiRateSub", "Chỉ tiêu 100% · còn " + formatNumber(total.pending) + " thiết bị mở");
-        setText("kpiReuseSub", formatPercent(total.reuseRate) + " trên số đã thu");
-        $("rateCard").classList.toggle("rate-low", total.recoveryRate !== null && total.recoveryRate < 100);
-        $("rateCard").classList.toggle("rate-high", total.recoveryRate !== null && total.recoveryRate >= 100);
+        const rateCard = $("rateCard");
+        ["critical", "low", "moderate", "watch", "near", "target", "unknown"].forEach(function (band) {
+          rateCard.classList.remove("recovery-card-" + band);
+        });
+        rateCard.classList.add("recovery-card-" + recoveryBand(total.recoveryRate));
+        setText("kpiReuseRate", formatPercent(total.reuseRate));
+        setText("kpiReuseSub", formatNumber(total.reused) + " thiết bị / " + formatNumber(total.recovered) + " đã thu");
+        $("kpiReuseSub").classList.add("reuse-sub");
+        const reuseRateCard = $("reuseRateCard");
+        ["low", "mid", "high"].forEach(function (band) { reuseRateCard.classList.remove("reuse-level-" + band); });
+        reuseRateCard.classList.add("reuse-level-" + reuseBand(total.reuseRate));
         setText("overallCaption", formatNumber(total.delivered) + " thiết bị được giao theo các cờ TH_* = 1.");
         setText("sourceCaption", state.cfg.recoverySheet + " · " + state.cfg.reuseSheet);
       }
@@ -642,15 +706,16 @@
           const m = group.metrics;
           const pct = m.recoveryRate;
           const fill = pct === null ? 0 : Math.max(0, Math.min(100, pct));
-          const fillClass = pct === null || pct === 0 ? "zero" : pct < 100 ? "low" : "";
+          const recoveryClass = recoveryBand(pct);
+          const fillClass = "rate-bar-" + recoveryClass;
           const reusePct = m.reuseRate;
           const reuseFill = reusePct === null ? 0 : Math.max(0, Math.min(100, reusePct));
-          const reuseClass = reusePct === null || reusePct < 20 ? "reuse-low" : reusePct < 50 ? "reuse-mid" : "reuse-high";
+          const reuseClass = "reuse-" + reuseBand(reusePct);
           const reuseBarClass = reusePct === null || reusePct < 20 ? "zero" : reusePct < 50 ? "low" : "";
           const labels = group.values.map(function (value) { return '<td><span class="cell-primary">' + escapeHtml(value) + '</span></td>'; }).join("");
           return "<tr>" + labels +
             "<td>" + formatNumber(m.delivered) + "</td><td>" + formatNumber(m.recovered) + "</td><td><span class=\"chip fail\">" + formatNumber(m.failed) + "</span></td><td>" + formatNumber(m.pending) + "</td>" +
-            '<td class="rate-cell"><strong style="color:' + (pct !== null && pct < 100 ? "var(--red)" : "var(--green)") + '">' + formatPercent(pct) + '</strong><div class="mini-track"><div class="mini-fill ' + fillClass + '" style="width:' + fill + '%"></div></div></td>' +
+            '<td class="rate-cell"><strong class="recovery-rate recovery-' + recoveryClass + '">' + formatPercent(pct) + '</strong><div class="mini-track"><div class="mini-fill ' + fillClass + '" style="width:' + fill + '%"></div></div></td>' +
             "<td>" + formatNumber(m.reused) + "</td>" +
             '<td class="reuse-rate-cell"><strong class="' + reuseClass + '">' + formatPercent(reusePct) + '</strong><div class="mini-track"><div class="mini-fill ' + reuseBarClass + '" style="width:' + reuseFill + '%"></div></div></td></tr>';
         }).join("");
@@ -855,24 +920,28 @@
         const column = excelColumnLetter(columnNumber);
         const firstCell = column + firstRow;
         const range = firstCell + ":" + column + lastRow;
-        const redStyle = {
-          font: { bold: true, color: { argb: "FF9C0006" } },
-          fill: { type: "pattern", pattern: "solid", bgColor: { argb: "FFFFC7CE" } }
+        const rateStyle = function (fontColor, fillColor) {
+          return {
+            font: { bold: true, color: { argb: fontColor } },
+            fill: { type: "pattern", pattern: "solid", bgColor: { argb: fillColor } }
+          };
         };
-        const amberStyle = {
-          font: { bold: true, color: { argb: "FF9C6500" } },
-          fill: { type: "pattern", pattern: "solid", bgColor: { argb: "FFFFEB9C" } }
-        };
-        const greenStyle = {
-          font: { bold: true, color: { argb: "FF006100" } },
-          fill: { type: "pattern", pattern: "solid", bgColor: { argb: "FFC6EFCE" } }
-        };
+        const redStyle = rateStyle("FF9C0006", "FFFFC7CE");
+        const orangeStyle = rateStyle("FF9C3D10", "FFFCE4D6");
+        const amberStyle = rateStyle("FF9C6500", "FFFFEB9C");
+        const blueStyle = rateStyle("FF1F4E78", "FFDDEBF7");
+        const nearStyle = rateStyle("FF548235", "FFE2F0D9");
+        const greenStyle = rateStyle("FF006100", "FFC6EFCE");
         const formula = function (expression) {
           return "AND(ISNUMBER(" + firstCell + ")," + firstCell + expression + ")";
         };
         const rules = kind === "recovery" ? [
-          { type: "expression", priority: 1, formulae: [formula("<1")], style: redStyle },
-          { type: "expression", priority: 2, formulae: [formula(">=1")], style: greenStyle }
+          { type: "expression", priority: 1, formulae: [formula("<0.2")], style: redStyle },
+          { type: "expression", priority: 2, formulae: ["AND(ISNUMBER(" + firstCell + ")," + firstCell + ">=0.2," + firstCell + "<0.4)"], style: orangeStyle },
+          { type: "expression", priority: 3, formulae: ["AND(ISNUMBER(" + firstCell + ")," + firstCell + ">=0.4," + firstCell + "<0.6)"], style: amberStyle },
+          { type: "expression", priority: 4, formulae: ["AND(ISNUMBER(" + firstCell + ")," + firstCell + ">=0.6," + firstCell + "<0.8)"], style: blueStyle },
+          { type: "expression", priority: 5, formulae: ["AND(ISNUMBER(" + firstCell + ")," + firstCell + ">=0.8," + firstCell + "<1)"], style: nearStyle },
+          { type: "expression", priority: 6, formulae: [formula(">=1")], style: greenStyle }
         ] : [
           { type: "expression", priority: 1, formulae: [formula("<0.2")], style: redStyle },
           { type: "expression", priority: 2, formulae: ["AND(ISNUMBER(" + firstCell + ")," + firstCell + ">=0.2," + firstCell + "<0.5)"], style: amberStyle },
@@ -924,7 +993,7 @@
             ["Số thiết bị tái sử dụng", total.reused],
             ["Tỷ lệ tái sử dụng", total.reuseRate / 100],
             [],
-            ["Ghi chú", "Thu hồi dưới 100%: đỏ; đạt 100%: xanh. Tái sử dụng dưới 20%: đỏ; 20–49,9%: vàng; từ 50%: xanh."]
+            ["Ghi chú", "Màu % thu hồi: dưới 20% đỏ; 20% đến dưới 40% cam; 40% đến dưới 60% vàng; 60% đến dưới 80% xanh dương; 80% đến dưới 100% xanh nhạt; đạt 100% xanh lá. Màu % tái sử dụng: dưới 20% đỏ; 20% đến dưới 50% vàng; từ 50% xanh lá."]
           ].forEach(function (row) { summary.addRow(row); });
           summary.mergeCells("A1:B1");
           summary.getCell("A1").font = { bold: true, size: 16, color: { argb: "FFFFFFFF" } };
