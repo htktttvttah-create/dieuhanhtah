@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#102a43">
   <title>Điều hành thu hồi thiết bị</title>
-  <script src="https://cdn.sheetjs.com/xlsx-0.20.3/package/dist/xlsx.full.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
   <style>
     :root {
       --navy: #102a43;
@@ -132,6 +132,11 @@
     .chip.fail { background: var(--amber-soft); color: #955600; }
     .rate-cell { min-width: 104px; }
     .rate-cell strong { display: block; margin-bottom: 4px; }
+    .reuse-rate-cell { min-width: 128px; }
+    .reuse-rate-cell strong { display: block; margin-bottom: 5px; font-size: 16px; line-height: 1.1; font-weight: 800; letter-spacing: -.25px; }
+    .reuse-rate-cell .reuse-high { color: var(--green); }
+    .reuse-rate-cell .reuse-mid { color: var(--amber); }
+    .reuse-rate-cell .reuse-low { color: var(--red); }
     .mini-track { height: 5px; overflow: hidden; border-radius: 99px; background: #edf1f4; }
     .mini-fill { height: 100%; border-radius: inherit; background: var(--green); }
     .mini-fill.low { background: #dc7b35; }
@@ -271,16 +276,16 @@
     <main class="workspace">
       <div class="nav-row">
         <nav class="nav-tabs" aria-label="Các màn hình">
-          <button class="nav-tab active" data-view="overview" type="button">Tổng quan</button>
+          <button class="nav-tab active" data-view="pending" type="button">DS thu hồi</button>
+          <button class="nav-tab" data-view="overview" type="button">Tổng quan</button>
           <button class="nav-tab" data-view="reports" type="button">Báo cáo theo nhóm</button>
-          <button class="nav-tab" data-view="pending" type="button">Danh sách cần thu hồi</button>
         </nav>
         <div class="nav-actions">
           <button class="btn secondary small" id="exportAllButton" type="button">⇩ Xuất báo cáo Excel</button>
         </div>
       </div>
 
-      <section class="view active" id="view-overview">
+      <section class="view" id="view-overview">
         <div class="section-head">
           <div><h3>Toàn cảnh thu hồi và tái sử dụng</h3><p id="overallCaption">Kết quả được tính trực tiếp từ các tab nguồn đã kết nối.</p></div>
           <span class="muted" id="sourceCaption"></span>
@@ -324,7 +329,7 @@
         </div>
       </section>
 
-      <section class="view" id="view-pending">
+      <section class="view active" id="view-pending">
         <div class="section-head">
           <div><h3>Danh sách thiết bị cần thu hồi</h3><p>Thiết bị có cờ TH_* = 1, chưa có NGAY_TH và chưa được xác nhận không thu được.</p></div>
           <button class="btn secondary" id="exportFilteredButton" type="button">⇩ Xuất danh sách đang lọc</button>
@@ -426,7 +431,7 @@
         reuseRows: [],
         pendingRows: [],
         reportMode: "area",
-        activeView: "overview",
+        activeView: "pending",
         reasonRecord: null,
         lastSync: null,
         toastTimer: null
@@ -606,12 +611,24 @@
       }
       function reportSpec() {
         if (state.reportMode === "team") return { keys: ["TEN_DOIVT"], labels: ["Đội viễn thông"] };
-        if (state.reportMode === "staff") return { keys: ["TEN_NV", "MA_KV"], labels: ["Nhân viên", "MA_KV"] };
-        return { keys: ["MA_KV", "TEN_NV"], labels: ["MA_KV", "Nhân viên"] };
+        if (state.reportMode === "staff") return { keys: ["TEN_NV", "MA_KV", "TEN_DOIVT"], labels: ["Nhân viên", "MA_KV", "Tổ kỹ thuật"] };
+        return { keys: ["MA_KV", "TEN_NV", "TEN_DOIVT"], labels: ["MA_KV", "Nhân viên", "Tổ kỹ thuật"] };
+      }
+      function reportGroups(spec, reuseIndex) {
+        const rows = groupRows(state.recoveryRows, spec.keys, reuseIndex);
+        if (state.reportMode === "area") {
+          rows.sort(function (a, b) {
+            const area = a.values[0].localeCompare(b.values[0], "vi", { numeric: true, sensitivity: "base" });
+            if (area) return area;
+            const staff = a.values[1].localeCompare(b.values[1], "vi", { sensitivity: "base" });
+            return staff || a.values[2].localeCompare(b.values[2], "vi", { sensitivity: "base" });
+          });
+        }
+        return rows;
       }
       function renderReports() {
         const spec = reportSpec();
-        const rows = groupRows(state.recoveryRows, spec.keys, makeReuseIndex(state.reuseRows));
+        const rows = reportGroups(spec, makeReuseIndex(state.reuseRows));
         const query = normalized($("reportSearch").value);
         const filtered = rows.filter(function (group) { return !query || normalized(group.values.join(" ")).includes(query); });
         $("reportHead").innerHTML = "<tr>" + spec.labels.map(function (label) { return "<th>" + escapeHtml(label) + "</th>"; }).join("") +
@@ -626,11 +643,16 @@
           const pct = m.recoveryRate;
           const fill = pct === null ? 0 : Math.max(0, Math.min(100, pct));
           const fillClass = pct === null || pct === 0 ? "zero" : pct < 100 ? "low" : "";
+          const reusePct = m.reuseRate;
+          const reuseFill = reusePct === null ? 0 : Math.max(0, Math.min(100, reusePct));
+          const reuseClass = reusePct === null || reusePct < 20 ? "reuse-low" : reusePct < 50 ? "reuse-mid" : "reuse-high";
+          const reuseBarClass = reusePct === null || reusePct < 20 ? "zero" : reusePct < 50 ? "low" : "";
           const labels = group.values.map(function (value) { return '<td><span class="cell-primary">' + escapeHtml(value) + '</span></td>'; }).join("");
           return "<tr>" + labels +
             "<td>" + formatNumber(m.delivered) + "</td><td>" + formatNumber(m.recovered) + "</td><td><span class=\"chip fail\">" + formatNumber(m.failed) + "</span></td><td>" + formatNumber(m.pending) + "</td>" +
             '<td class="rate-cell"><strong style="color:' + (pct !== null && pct < 100 ? "var(--red)" : "var(--green)") + '">' + formatPercent(pct) + '</strong><div class="mini-track"><div class="mini-fill ' + fillClass + '" style="width:' + fill + '%"></div></div></td>' +
-            "<td>" + formatNumber(m.reused) + "</td><td>" + formatPercent(m.reuseRate) + "</td></tr>";
+            "<td>" + formatNumber(m.reused) + "</td>" +
+            '<td class="reuse-rate-cell"><strong class="' + reuseClass + '">' + formatPercent(reusePct) + '</strong><div class="mini-track"><div class="mini-fill ' + reuseBarClass + '" style="width:' + reuseFill + '%"></div></div></td></tr>';
         }).join("");
       }
       function renderInsights() {
@@ -818,19 +840,77 @@
           return record;
         }) };
       }
+      function excelColumnLetter(number) {
+        let value = number;
+        let result = "";
+        while (value > 0) {
+          const remainder = (value - 1) % 26;
+          result = String.fromCharCode(65 + remainder) + result;
+          value = Math.floor((value - 1) / 26);
+        }
+        return result;
+      }
+      function addRateConditionalFormatting(sheet, columnNumber, firstRow, lastRow, kind) {
+        if (lastRow < firstRow) return;
+        const column = excelColumnLetter(columnNumber);
+        const firstCell = column + firstRow;
+        const range = firstCell + ":" + column + lastRow;
+        const redStyle = {
+          font: { bold: true, color: { argb: "FF9C0006" } },
+          fill: { type: "pattern", pattern: "solid", bgColor: { argb: "FFFFC7CE" } }
+        };
+        const amberStyle = {
+          font: { bold: true, color: { argb: "FF9C6500" } },
+          fill: { type: "pattern", pattern: "solid", bgColor: { argb: "FFFFEB9C" } }
+        };
+        const greenStyle = {
+          font: { bold: true, color: { argb: "FF006100" } },
+          fill: { type: "pattern", pattern: "solid", bgColor: { argb: "FFC6EFCE" } }
+        };
+        const formula = function (expression) {
+          return "AND(ISNUMBER(" + firstCell + ")," + firstCell + expression + ")";
+        };
+        const rules = kind === "recovery" ? [
+          { type: "expression", priority: 1, formulae: [formula("<1")], style: redStyle },
+          { type: "expression", priority: 2, formulae: [formula(">=1")], style: greenStyle }
+        ] : [
+          { type: "expression", priority: 1, formulae: [formula("<0.2")], style: redStyle },
+          { type: "expression", priority: 2, formulae: ["AND(ISNUMBER(" + firstCell + ")," + firstCell + ">=0.2," + firstCell + "<0.5)"], style: amberStyle },
+          { type: "expression", priority: 3, formulae: [formula(">=0.5")], style: greenStyle }
+        ];
+        sheet.addConditionalFormatting({ ref: range, rules: rules });
+      }
+      function styleTableSheet(sheet, rowCount, columnCount) {
+        sheet.views = [{ state: "frozen", ySplit: 1 }];
+        sheet.autoFilter = { from: { row: 1, column: 1 }, to: { row: Math.max(1, rowCount), column: columnCount } };
+        sheet.getRow(1).height = 28;
+        sheet.getRow(1).eachCell(function (cell) {
+          cell.font = { bold: true, color: { argb: "FFFFFFFF" }, size: 10 };
+          cell.fill = { type: "pattern", pattern: "solid", bgColor: { argb: "FF173B58" } };
+          cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+        });
+        for (let rowNumber = 2; rowNumber <= rowCount; rowNumber += 1) {
+          const row = sheet.getRow(rowNumber);
+          row.height = 21;
+          row.eachCell(function (cell) {
+            cell.alignment = { vertical: "middle", wrapText: true };
+            cell.border = { bottom: { style: "thin", color: { argb: "FFE5ECF1" } } };
+            if (rowNumber % 2 === 0) cell.fill = { type: "pattern", pattern: "solid", bgColor: { argb: "FFF5F8FB" } };
+          });
+        }
+      }
       function makeExportWorkbook(includeSummary, onlyFiltered) {
-        if (!window.XLSX) throw new Error("Không tải được thư viện Excel. Kết nối Internet rồi mở lại trang.");
-        const workbook = XLSX.utils.book_new();
+        if (!window.ExcelJS) throw new Error("Không tải được thư viện Excel. Kết nối Internet rồi mở lại trang.");
+        const workbook = new ExcelJS.Workbook();
+        workbook.creator = "Điều hành thu hồi thiết bị";
+        workbook.created = new Date();
         const reuseIndex = makeReuseIndex(state.reuseRows);
         const total = measure(state.recoveryRows, reuseIndex);
-        const addSheet = function (name, matrix, widths) {
-          const sheet = XLSX.utils.aoa_to_sheet(matrix);
-          sheet["!cols"] = widths.map(function (width) { return { wch: width }; });
-          if (matrix.length > 1) sheet["!autofilter"] = { ref: "A1:" + XLSX.utils.encode_col(matrix[0].length - 1) + matrix.length };
-          XLSX.utils.book_append_sheet(workbook, sheet, name);
-        };
+
         if (includeSummary) {
-          const summary = [
+          const summary = workbook.addWorksheet("Tong quan");
+          summary.columns = [{ width: 34 }, { width: 76 }];
+          [
             ["BÁO CÁO THU HỒI THIẾT BỊ"],
             ["Thời điểm xuất", new Date().toLocaleString("vi-VN")],
             ["Tab nguồn", state.cfg.recoverySheet],
@@ -840,36 +920,81 @@
             ["Đã thu được", total.recovered],
             ["Không thu được", total.failed],
             ["Còn cần xử lý", total.pending],
-            ["Tỷ lệ thu hồi", formatPercent(total.recoveryRate)],
+            ["Tỷ lệ thu hồi", total.recoveryRate === null ? null : total.recoveryRate / 100],
             ["Số thiết bị tái sử dụng", total.reused],
-            ["Tỷ lệ tái sử dụng", formatPercent(total.reuseRate)],
+            ["Tỷ lệ tái sử dụng", total.reuseRate === null ? null : total.reuseRate / 100],
             [],
-            ["Ghi chú", "Không thu được làm giảm số còn cần xử lý; không làm tăng tỷ lệ thu hồi."]
-          ];
-          addSheet("Tong quan", summary, [32, 76]);
+            ["Ghi chú", "Thu hồi dưới 100%: đỏ; đạt 100%: xanh. Tái sử dụng dưới 20%: đỏ; 20–49,9%: vàng; từ 50%: xanh."]
+          ].forEach(function (row) { summary.addRow(row); });
+          summary.mergeCells("A1:B1");
+          summary.getCell("A1").font = { bold: true, size: 16, color: { argb: "FFFFFFFF" } };
+          summary.getCell("A1").fill = { type: "pattern", pattern: "solid", bgColor: { argb: "FF173B58" } };
+          summary.getRow(1).height = 30;
+          summary.getRow(5).eachCell(function (cell) {
+            cell.font = { bold: true, color: { argb: "FFFFFFFF" } };
+            cell.fill = { type: "pattern", pattern: "solid", bgColor: { argb: "FF087E8B" } };
+          });
+          summary.getCell("B10").numFmt = "0.0%";
+          summary.getCell("B12").numFmt = "0.0%";
+          addRateConditionalFormatting(summary, 2, 10, 10, "recovery");
+          addRateConditionalFormatting(summary, 2, 12, 12, "reuse");
+          summary.views = [{ state: "frozen", ySplit: 5 }];
+
           const spec = reportSpec();
-          const report = groupRows(state.recoveryRows, spec.keys, reuseIndex);
-          const reportMatrix = [spec.labels.concat(["Giao", "Đã thu", "Không thu", "Còn xử lý", "% thu hồi", "Tái sử dụng", "% tái sử dụng"])];
+          const report = reportGroups(spec, reuseIndex);
+          const reportHeaders = spec.labels.concat(["Giao", "Đã thu", "Không thu", "Còn xử lý", "% thu hồi", "Tái sử dụng", "% tái sử dụng"]);
+          const reportSheet = workbook.addWorksheet("Bao cao nhom");
+          const reportWidths = spec.labels.map(function (label) { return label === "Tổ kỹ thuật" ? 32 : 24; }).concat([12, 12, 13, 13, 15, 15, 17]);
+          reportSheet.columns = reportWidths.map(function (width) { return { width: width }; });
+          reportSheet.addRow(reportHeaders);
           report.forEach(function (group) {
             const m = group.metrics;
-            reportMatrix.push(group.values.concat([m.delivered, m.recovered, m.failed, m.pending, formatPercent(m.recoveryRate), m.reused, formatPercent(m.reuseRate)]));
+            reportSheet.addRow(group.values.concat([
+              m.delivered,
+              m.recovered,
+              m.failed,
+              m.pending,
+              m.recoveryRate === null ? null : m.recoveryRate / 100,
+              m.reused,
+              m.reuseRate === null ? null : m.reuseRate / 100
+            ]));
           });
-          addSheet("Bao cao nhom", reportMatrix, [28, 28, 13, 13, 13, 13, 15, 14, 17]);
+          styleTableSheet(reportSheet, report.length + 1, reportHeaders.length);
+          const recoveryColumn = reportHeaders.indexOf("% thu hồi") + 1;
+          const reuseColumn = reportHeaders.indexOf("% tái sử dụng") + 1;
+          for (let rowNumber = 2; rowNumber <= report.length + 1; rowNumber += 1) {
+            reportSheet.getCell(rowNumber, recoveryColumn).numFmt = "0.0%";
+            reportSheet.getCell(rowNumber, reuseColumn).numFmt = "0.0%";
+          }
+          addRateConditionalFormatting(reportSheet, recoveryColumn, 2, report.length + 1, "recovery");
+          addRateConditionalFormatting(reportSheet, reuseColumn, 2, report.length + 1, "reuse");
         }
+
         const rows = onlyFiltered ? filteredPending() : state.recoveryRows.filter(isPending);
-        const header = ["MA_TB", "TEN_TB", "MA_KV", "TEN_NV", "TEN_DOIVT", "LOAI_THIET_BI", "DIACHI_LD", "SERIAL", "MA_GD", "MA_VT", "TEN_VT", "NGAYGIAO"];
-        const matrix = [header];
+        const listHeaders = ["MA_TB", "TEN_TB", "MA_KV", "TEN_NV", "TEN_DOIVT", "LOAI_THIET_BI", "DIACHI_LD", "SERIAL", "MA_GD", "MA_VT", "TEN_VT", "NGAYGIAO"];
+        const listWidths = [18, 30, 14, 24, 32, 19, 48, 22, 20, 18, 40, 17];
+        const listSheet = workbook.addWorksheet(onlyFiltered ? "DS dang loc" : "DS can thu");
+        listSheet.columns = listWidths.map(function (width) { return { width: width }; });
+        listSheet.addRow(listHeaders);
         rows.forEach(function (row) {
-          matrix.push([row.MA_TB, row.TEN_TB, row.MA_KV, row.TEN_NV, row.TEN_DOIVT, rowTypes(row).join(", "), row.DIACHI_LD, row.SERIAL, row.MA_GD, row.MA_VT, row.TEN_VT, row.NGAYGIAO].map(function (value) { return clean(value); }));
+          listSheet.addRow([row.MA_TB, row.TEN_TB, row.MA_KV, row.TEN_NV, row.TEN_DOIVT, rowTypes(row).join(", "), row.DIACHI_LD, row.SERIAL, row.MA_GD, row.MA_VT, row.TEN_VT, row.NGAYGIAO].map(function (value) { return clean(value); }));
         });
-        addSheet(onlyFiltered ? "DS dang loc" : "DS can thu", matrix, [18, 30, 14, 24, 28, 19, 48, 22, 20, 18, 40, 17]);
+        styleTableSheet(listSheet, rows.length + 1, listHeaders.length);
         return workbook;
       }
-      function exportExcel(onlyFiltered) {
+      async function exportExcel(onlyFiltered) {
         try {
           const workbook = makeExportWorkbook(!onlyFiltered, onlyFiltered);
-          const date = new Date().toISOString().slice(0, 10);
-          XLSX.writeFile(workbook, "Bao_cao_thu_hoi_" + date + ".xlsx", { compression: true });
+          const buffer = await workbook.xlsx.writeBuffer();
+          const blob = new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" });
+          const url = URL.createObjectURL(blob);
+          const link = document.createElement("a");
+          link.href = url;
+          link.download = "Bao_cao_thu_hoi_" + new Date().toISOString().slice(0, 10) + ".xlsx";
+          document.body.appendChild(link);
+          link.click();
+          link.remove();
+          window.setTimeout(function () { URL.revokeObjectURL(url); }, 1500);
           showToast(onlyFiltered ? "Đã xuất danh sách thiết bị đang lọc." : "Đã xuất báo cáo tổng quan, nhóm và danh sách còn cần xử lý.");
         } catch (error) {
           showToast(error.message, true);
