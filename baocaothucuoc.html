@@ -194,13 +194,13 @@
           <button class="btn excel" onclick="exportTable('employees')">↓ Xuất Excel nhân viên</button>
         </div>
         <div class="table-scroll"><table id="employeeTable"><thead><tr>
-          <th>Hạng</th><th>Nhân viên</th><th>Tổ</th><th>Mã khu vực</th><th class="num">Số hồ sơ</th><th class="num">Phải thu</th><th class="num">Đã thu</th><th class="num">Nợ hiện tại</th><th class="num">Tỷ lệ thu</th><th class="num">Cần thu thêm</th>
+          <th>Hạng</th><th>Nhân viên</th><th>Tổ</th><th>Mã khu vực</th><th class="num">Phải thu</th><th class="num">Đã thu</th><th class="num">Nợ hiện tại</th><th class="num">Tỷ lệ thu</th><th class="num">Cần thu đạt 99,5%</th>
         </tr></thead><tbody id="employeeBody"></tbody></table></div>
       </section>
 
       <section class="card panel half">
         <div class="panel-head">
-          <div><h2 class="panel-title"><span class="icon">★</span>TOP 5 TỶ LỆ CAO NHẤT</h2><div class="panel-note">Trong các nhân viên có tổng phải thu lớn hơn 0.</div></div>
+          <div><h2 class="panel-title"><span class="icon">★</span>TOP 5 TỶ LỆ CAO NHẤT</h2><div class="panel-note">Xếp riêng theo từng nhân viên–mã khu vực có phải thu.</div></div>
           <button class="btn excel" onclick="exportTable('best')">↓ Excel</button>
         </div>
         <div class="table-scroll"><table id="bestTable"><thead><tr><th>Hạng</th><th>Nhân viên</th><th>Tổ</th><th>Mã khu vực</th><th class="num">Tỷ lệ thu</th><th class="num">Cần thu thêm</th></tr></thead><tbody id="bestBody"></tbody></table></div>
@@ -208,7 +208,7 @@
 
       <section class="card panel half">
         <div class="panel-head">
-          <div><h2 class="panel-title"><span class="icon">!</span>TOP 5 TỶ LỆ THẤP NHẤT</h2><div class="panel-note">Danh sách ưu tiên để quản lý hỗ trợ, không phải đánh giá nguyên nhân.</div></div>
+          <div><h2 class="panel-title"><span class="icon">!</span>TOP 5 TỶ LỆ THẤP NHẤT</h2><div class="panel-note">Xếp riêng theo từng nhân viên–mã khu vực; hỗ trợ rà soát tiến độ.</div></div>
           <button class="btn excel" onclick="exportTable('worst')">↓ Excel</button>
         </div>
         <div class="table-scroll"><table id="worstTable"><thead><tr><th>Hạng</th><th>Nhân viên</th><th>Tổ</th><th>Mã khu vực</th><th class="num">Tỷ lệ thu</th><th class="num">Cần thu thêm</th></tr></thead><tbody id="worstBody"></tbody></table></div>
@@ -416,14 +416,13 @@
       );
       const body = document.getElementById('employeeBody');
       if (!VISIBLE_EMPLOYEES.length) {
-        body.innerHTML = '<tr><td colspan="10" class="empty">Không tìm thấy nhân viên phù hợp.</td></tr>';
+        body.innerHTML = '<tr><td colspan="9" class="empty">Không tìm thấy nhân viên phù hợp.</td></tr>';
       } else {
         body.innerHTML = VISIBLE_EMPLOYEES.map((x, i) => '<tr>' +
           '<td><span class="rank ' + (i < 3 ? 'top' : '') + '">' + (i + 1) + '</span></td>' +
           '<td class="name">' + esc(x.name) + '</td>' +
           '<td>' + esc(x.team) + '</td>' +
           '<td>' + esc(x.areaCode || '—') + '</td>' +
-          '<td class="num">' + fmtCount(x.records) + '</td>' +
           '<td class="num">' + fmtMoney(x.due) + '</td>' +
           '<td class="num">' + fmtMoney(x.collected) + '</td>' +
           '<td class="num">' + fmtMoney(x.debt) + '</td>' +
@@ -514,7 +513,7 @@
           ['rank','Hạng','count',10],['name','Tổ','text',45],['employeeCount','Nhân viên','count',13],['records','Số hồ sơ','count',14],['due','Phải thu','money',19],['collected','Đã thu','money',19],['debt','Nợ hiện tại','money',19],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu thêm','money',20]
         ],
         employees: [
-          ['rank','Hạng','count',10],['name','Nhân viên','text',25],['team','Tổ','text',38],['areaCode','Mã khu vực','text',20],['records','Số hồ sơ','count',14],['due','Phải thu','money',19],['collected','Đã thu','money',19],['debt','Nợ hiện tại','money',19],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu thêm','money',20]
+          ['rank','Hạng','count',10],['name','Nhân viên','text',25],['team','Tổ','text',38],['areaCode','Mã khu vực','text',20],['due','Phải thu','money',19],['collected','Đã thu','money',19],['debt','Nợ hiện tại','money',19],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu đạt 99,5%','money',24]
         ],
         best: [
           ['rank','Hạng','count',10],['name','Nhân viên','text',25],['team','Tổ','text',38],['areaCode','Mã khu vực','text',20],['rate','Tỷ lệ thu','rate',14],['remainingTarget','Cần thu thêm','money',20]
