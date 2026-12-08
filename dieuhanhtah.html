@@ -741,7 +741,7 @@ to {
                         </li>
                         <!-- MENU DANH SÁCH THU HỒI -->
                         <li>
-                            <a href="https://htktttvttah-create.github.io/dieuhanhtah/thuhoi.html" id="nav-ds-thu-hoi" class="sidebar-item flex items-start p-2.5 rounded-lg transition-all duration-200 group">
+                            <a href="#" onclick="switchView('view-thu-hoi'); return false;" id="nav-ds-thu-hoi" class="sidebar-item flex items-start p-2.5 rounded-lg transition-all duration-200 group">
                                 <div class="icon-box w-8 h-8 rounded-md flex items-center justify-center mr-3 shrink-0 border border-transparent transition-all">
                                     <i class="fa-solid fa-rotate-left"></i>
                                 </div>
@@ -1283,6 +1283,15 @@ to {
                         </table>
                     </div>
                 </div>
+            </div>
+            <!-- VIEW: DANH SÁCH THU HỒI -->
+            <div id="view-thu-hoi" class="hidden animate-fade-in pb-10">
+                <iframe
+                    src="https://htktttvttah-create.github.io/dieuhanhtah/thuhoi.html"
+                    title="Danh sách thu hồi"
+                    class="w-full rounded-xl border-0 bg-white"
+                    style="height: calc(100vh - 120px); min-height: 500px;">
+                </iframe>
             </div>
 <!-- ================= NEW VIEW: DANH SÁCH THAY MODEM ================= -->
             <div id="view-thay-modem" class="max-w-7xl mx-auto space-y-6 hidden animate-fade-in pb-10">
@@ -5909,7 +5918,7 @@ const fallbackMockData = {
             const views = [
     'view-dashboard', 'view-dpsc-file1', 'view-dpsc', 'view-bao-cao', 'view-gia-han', 
     'view-tyle-dpsc', 'view-npsc', 'view-tyle-npsc', 'view-thu-cuoc', 'view-tiep-thi',
-    'view-cstc', 'view-ds-thu-cuoc', 'view-ds-gia-han', 'view-thay-modem', 'view-bc-modem', 'view-tra-cuu', 'view-giao-viec', 'view-nmk-tong-luc', 'view-giao-san-luong',
+    'view-cstc', 'view-ds-thu-cuoc', 'view-ds-gia-han', 'view-thu-hoi', 'view-thay-modem', 'view-bc-modem', 'view-tra-cuu', 'view-giao-viec', 'view-nmk-tong-luc', 'view-giao-san-luong',
     'view-cham-modem'
 ];
             
@@ -5945,6 +5954,10 @@ const fallbackMockData = {
             } else if (viewId === 'view-ds-gia-han') {
                 if (document.getElementById('nav-ds-gia-han')) document.getElementById('nav-ds-gia-han').classList.add('active');
                 if(!isDsGiaHanLoaded) loadDsGiaHanData();
+} else if (viewId === 'view-thu-hoi') {
+                if (document.getElementById('nav-ds-thu-hoi')) {
+                    document.getElementById('nav-ds-thu-hoi').classList.add('active');
+                }
             } else if (viewId === 'view-bc-modem') {
                 if (document.getElementById('nav-bc-modem')) document.getElementById('nav-bc-modem').classList.add('active');
             } else if (viewId === 'view-thay-modem') {
