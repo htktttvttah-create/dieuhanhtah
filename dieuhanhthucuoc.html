@@ -1,16 +1,30 @@
 <!DOCTYPE html>
 <html lang="vi">
 <head>
-  <base target="_top">
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
   <title>Điều hành thu cước trước ngày khóa</title>
+  <script src="./config.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root{--navy:#0b3b57;--blue:#087eaf;--cyan:#11a9b5;--green:#15966b;--red:#c64242;--amber:#bd7a12;--ink:#183447;--muted:#6c8291;--line:#dce6ec;--bg:#f3f7fa;--card:#fff;--shadow:0 8px 24px rgba(14,55,78,.07)}
     *{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font-family:Inter,Arial,sans-serif;font-size:14px}button,input,select,textarea{font:inherit}button{cursor:pointer}.app{max-width:1440px;margin:0 auto;padding:22px 24px 48px}
     .hero{background:linear-gradient(120deg,#0b3b57,#087eaf 62%,#11a9b5);color:#fff;border-radius:20px;padding:24px 26px;box-shadow:var(--shadow);display:flex;justify-content:space-between;align-items:center;gap:18px;flex-wrap:wrap}
     .eyebrow{font-size:11px;letter-spacing:1.4px;text-transform:uppercase;opacity:.78;font-weight:700}.hero h1{font-size:25px;margin:8px 0 6px;letter-spacing:-.4px}.hero p{margin:0;color:rgba(255,255,255,.82);font-size:13px}.hero-meta{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.hero-chip{padding:9px 12px;border:1px solid rgba(255,255,255,.23);background:rgba(255,255,255,.12);border-radius:11px;font-weight:600;font-size:12px}
     .nav{display:flex;gap:8px;margin:18px 0 16px;border-bottom:1px solid var(--line)}.tab{border:0;background:transparent;color:var(--muted);padding:12px 18px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-1px}.tab.active{color:var(--blue);border-bottom-color:var(--cyan)}
+    .date-range-export{display:flex;justify-content:space-between;align-items:center;gap:16px;flex-wrap:wrap;margin:0 0 16px;padding:15px 17px;border:1px solid #c9dce7;border-radius:14px;background:linear-gradient(115deg,#f2f8fb,#f8fbfd);box-shadow:0 4px 14px rgba(14,55,78,.04)}
+    .date-range-export-copy{display:flex;flex-direction:column;gap:4px;min-width:240px;flex:1}
+    .date-range-export-copy strong{font-size:15px;color:#153f58}
+    .date-range-export-copy span{font-size:13px;line-height:1.45;color:#496477}
+    .date-range-export-controls{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .date-range-export-controls .field-inline{min-height:40px}
+    .date-range-export-controls input{font-size:14px;min-width:135px}
+    .date-range-export-note{width:100%;font-size:12px;color:#526d7f;line-height:1.45}
+    .month-reset-panel{display:flex;justify-content:space-between;align-items:center;gap:14px;flex-wrap:wrap;margin:0 0 16px;padding:14px 17px;border:1px solid #efd5bd;border-radius:14px;background:#fff9f3}
+    .month-reset-copy{display:flex;flex-direction:column;gap:4px;min-width:240px;flex:1}.month-reset-copy strong{font-size:15px;color:#75431e}.month-reset-copy span{font-size:13px;color:#684e3b}.month-reset-copy small{font-size:12px;line-height:1.45;color:#725f50}.month-reset-panel .btn{white-space:nowrap}
+    @media(max-width:760px){.month-reset-panel{align-items:stretch}.month-reset-panel .btn{width:100%}}
+    @media(max-width:760px){.date-range-export{align-items:stretch}.date-range-export-copy{min-width:100%}.date-range-export-controls{width:100%}.date-range-export-controls .field-inline{flex:1;min-width:180px}.date-range-export-controls input{width:100%;min-width:0}.date-range-export-controls .btn{width:100%}}
     .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:16px}.toolbar-left,.toolbar-right{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.field-inline{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--line);border-radius:10px;padding:7px 10px}.field-inline label{font-size:12px;color:var(--muted);font-weight:700}.field-inline input{border:0;outline:0;color:var(--ink);font-weight:700;background:transparent}
     .btn{border:0;border-radius:10px;padding:10px 14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:7px;transition:.15s;min-height:38px}.btn:disabled{opacity:.45;cursor:not-allowed}.btn-primary{background:var(--blue);color:#fff}.btn-primary:hover{background:#066b95}.btn-soft{background:#e8f4f8;color:#126d8f}.btn-outline{border:1px solid var(--line);background:#fff;color:var(--ink)}.btn-danger{background:#fff0f0;color:var(--red)}.btn-green{background:#e6f6ef;color:#117b58}.btn-small{padding:8px 11px;min-height:34px;font-size:12px}
     .panel{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow);padding:18px;margin-bottom:16px}.panel-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.panel-title{margin:0;font-size:15px;font-weight:800;letter-spacing:-.1px}.panel-sub{margin:4px 0 0;color:var(--muted);font-size:12px}
@@ -20,13 +34,145 @@
     .progress{height:7px;background:#edf2f5;border-radius:20px;overflow:hidden;min-width:76px}.progress>span{display:block;height:100%;border-radius:20px;background:linear-gradient(90deg,#087eaf,#11a9b5)}
     .reason-layout{display:grid;grid-template-columns:minmax(300px,.8fr) minmax(0,1.2fr);gap:16px}.form-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.form-field{display:flex;flex-direction:column;gap:6px}.form-field.full{grid-column:1/-1}.form-field label{font-size:12px;font-weight:800;color:#536d7e}.form-field input,.form-field select,.form-field textarea{width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 11px;background:#fff;outline:0;color:var(--ink)}.form-field textarea{min-height:95px;resize:vertical}.form-field input:focus,.form-field select:focus,.form-field textarea:focus{border-color:#5db5ce;box-shadow:0 0 0 3px rgba(17,169,181,.1)}.subscriber-info{padding:12px;border-radius:11px;background:#f1f8fa;border:1px solid #d8edf2;font-size:12px;line-height:1.7}.subscriber-info b{color:var(--navy)}.form-actions{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
     .statusbar{display:flex;align-items:center;gap:8px;color:var(--muted);font-size:11px;margin-top:12px}.dot{width:8px;height:8px;border-radius:50%;background:#17a36f;display:inline-block}.dot.warn{background:#d99820}.toast{position:fixed;right:20px;bottom:20px;z-index:20;max-width:min(420px,calc(100vw - 40px));padding:13px 16px;border-radius:12px;background:#123e56;color:#fff;box-shadow:0 10px 30px rgba(0,0,0,.2);opacity:0;transform:translateY(10px);pointer-events:none;transition:.2s}.toast.show{opacity:1;transform:translateY(0)}.toast.error{background:#9e3030}.loading{opacity:.58;pointer-events:none}.hidden{display:none!important}.section-caption{color:var(--muted);font-size:11px;line-height:1.6}.footer{color:#8ba0ad;text-align:center;font-size:11px;padding:12px}
+    .auth-gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;background:linear-gradient(140deg,#eaf3f8,#f3f7fa)}.auth-card{width:min(460px,100%);background:#fff;border:1px solid var(--line);border-radius:20px;padding:30px;box-shadow:var(--shadow);text-align:center}.auth-mark{width:56px;height:56px;border-radius:16px;margin:0 auto 16px;display:flex;align-items:center;justify-content:center;background:#e7f5f8;color:var(--blue);font-size:27px;font-weight:900}.auth-card h1{font-size:22px;margin:0 0 8px}.auth-card p{color:var(--muted);font-size:13px;line-height:1.65}.auth-google{display:flex;justify-content:center;margin:22px 0 12px;min-height:44px}.auth-message{min-height:20px;color:var(--red);font-size:12px}.auth-note{border-top:1px solid var(--line);padding-top:14px;margin-top:16px;font-size:11px!important}.user-chip{padding:8px 10px;border:1px solid rgba(255,255,255,.25);border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:11px;font-weight:700;max-width:240px;overflow-wrap:anywhere}.hero-logout{border:1px solid rgba(255,255,255,.25);background:rgba(255,255,255,.12);color:#fff;border-radius:10px;padding:8px 10px;font-weight:700;font-size:11px}.api-frame{display:none;width:0;height:0;border:0}
+    /* Readability refresh: stronger contrast, larger labels and natural capitalization. */
+    body{font-size:16px;line-height:1.5;color:#132f43}
+    .eyebrow{font-size:12px;letter-spacing:.7px;text-transform:none;opacity:1;color:rgba(255,255,255,.94)}
+    .hero h1{font-size:27px;line-height:1.25}
+    .hero p{font-size:15px;color:#f1f8fb;line-height:1.5}
+    .hero-chip{font-size:13px}
+    .tab{font-size:15px;color:#405a6c;padding:13px 18px}
+    .tab.active{color:#075f86}
+    .field-inline label{font-size:13px;color:#344f62}
+    .btn-small{font-size:13px}
+    .panel-title{font-size:17px}
+    .panel-sub{font-size:14px;color:#4d6577;line-height:1.5}
+    .snapshot-label{font-size:14px;color:#173f58}
+    .snapshot-status{font-size:12px;color:#455f71}
+    .snapshot-count{font-size:30px}
+    .snapshot-note{font-size:13px;color:#4e6678;line-height:1.45}
+    .kpi-label{font-size:13px;text-transform:none;letter-spacing:0;color:#425b6d;line-height:1.4}
+    .kpi-value{font-size:30px}
+    .kpi-foot{font-size:13px;color:#4e6678;line-height:1.4}
+    .kpi.highlight .kpi-label,.kpi.highlight .kpi-foot{color:#fff}
+    th{font-size:12px;text-transform:none;letter-spacing:0;color:#344f62;background:#edf3f7}
+    td{font-size:13px;color:#1b374a}
+    .pill{font-size:12px}
+    .muted{color:#4d6577}
+    .empty{font-size:13px;color:#4d6577}
+    .form-field label{font-size:13px;color:#344f62}
+    .subscriber-info{font-size:13px;color:#29475a;line-height:1.7}
+    .statusbar{font-size:13px;color:#4d6577}
+    .section-caption{font-size:13px;color:#4d6577;line-height:1.55}
+    .footer{font-size:12px;color:#526b7c;line-height:1.5}
+    .user-chip,.hero-logout{font-size:12px}
+    .lock-control-row{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:14px;padding:14px 15px;border:1px solid #cbdce6;border-radius:13px;background:#f4f9fc}
+    .lock-control-copy{display:flex;flex-direction:column;gap:4px;min-width:220px;flex:1}
+    .lock-control-copy strong{font-size:15px;color:#173e56}
+    .lock-control-copy span{font-size:13px;color:#465f71;line-height:1.45}
+    .lock-control-actions{display:flex;align-items:center;justify-content:flex-end;gap:8px;flex-wrap:wrap}
+    .lock-date-field{padding:8px 10px;min-width:245px}
+    .lock-date-field input{font-size:14px;min-width:138px}
+    .lock-date-field input:focus{outline:2px solid #65b8d2;outline-offset:2px}
+
+    .outstanding-filter-grid{display:grid;grid-template-columns:minmax(150px,.8fr) minmax(150px,.8fr) minmax(180px,1fr) minmax(230px,1.35fr) auto;gap:10px;align-items:end;margin:4px 0 8px;padding:13px;background:#f4f9fc;border:1px solid #d8e6ee;border-radius:12px}
+    .outstanding-filter-field{display:flex;flex-direction:column;gap:6px;min-width:0}
+    .outstanding-filter-field label{font-size:13px;font-weight:800;color:#24475d}
+    .outstanding-filter-field select,.outstanding-filter-field input{width:100%;min-height:42px;border:1px solid #b9cbd7;border-radius:9px;padding:9px 11px;background:#fff;color:#17384e;font-size:14px;font-weight:600;outline:0}
+    .outstanding-filter-field select:focus,.outstanding-filter-field input:focus{border-color:#0785b4;box-shadow:0 0 0 3px rgba(8,126,175,.13)}
+    .outstanding-filter-actions{display:flex;align-items:end}
+    .outstanding-filter-actions .btn{min-height:42px;white-space:nowrap}
+    .outstanding-filter-summary{font-size:13px;color:#37566a;font-weight:700;margin:6px 2px 10px}
+    .outstanding-pagination{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:12px 2px 2px;margin-top:8px;border-top:1px solid #e6edf2}
+    .outstanding-page-info{font-size:13px;font-weight:700;color:#36566b}
+    .outstanding-page-actions{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+    .outstanding-page-actions .btn{min-width:40px;min-height:38px;padding:8px 11px}
+    .outstanding-page-current{min-width:92px;text-align:center;font-size:13px;font-weight:800;color:#173f58;padding:8px 10px;background:#edf5f8;border-radius:9px}
+    @media(max-width:600px){.outstanding-pagination{align-items:stretch}.outstanding-page-info{width:100%}.outstanding-page-actions{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));width:100%}.outstanding-page-actions .btn{width:100%;min-width:0}}
+    @media(max-width:1000px){.outstanding-filter-grid{grid-template-columns:1fr 1fr}.outstanding-filter-grid .outstanding-filter-field:nth-child(4){grid-column:1/-1}}
+    @media(max-width:600px){.outstanding-filter-grid{grid-template-columns:1fr;padding:11px}.outstanding-filter-grid .outstanding-filter-field:nth-child(4){grid-column:auto}.outstanding-filter-actions .btn{width:100%}}
     @media(max-width:1100px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}}
     @media(max-width:900px){.content-grid,.reason-layout{grid-template-columns:1fr}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
-    @media(max-width:600px){.app{padding:12px 12px 32px}.hero{padding:18px;border-radius:15px}.hero h1{font-size:20px}.nav{margin-top:12px}.tab{padding:11px 12px;font-size:12px}.snapshot-grid{grid-template-columns:1fr}.snapshot-card{padding:12px}.kpis{gap:8px}.kpi{padding:12px}.kpi-value{font-size:23px}.toolbar{align-items:stretch}.toolbar-left,.toolbar-right{width:100%}.toolbar-right .btn{flex:1}.field-inline{flex:1}.field-inline input{min-width:0;width:100%}.panel{padding:14px}.form-grid{grid-template-columns:1fr}.form-field.full{grid-column:auto}th,td{padding:9px 8px}.hero-meta{width:100%}}
+    @media(max-width:600px){.app{padding:12px 12px 32px}.hero{padding:18px;border-radius:15px}.hero h1{font-size:21px}.hero p{font-size:14px}.nav{margin-top:12px}.tab{padding:11px 12px;font-size:14px}.snapshot-grid{grid-template-columns:1fr}.snapshot-card{padding:12px}.kpis{gap:8px}.kpi{padding:12px}.kpi-value{font-size:24px}.toolbar{align-items:stretch}.toolbar-left,.toolbar-right{width:100%}.toolbar-right .btn{flex:1}.field-inline{flex:1}.field-inline input{min-width:0;width:100%}.panel{padding:14px}.form-grid{grid-template-columns:1fr}.form-field.full{grid-column:auto}th,td{padding:9px 8px}.hero-meta{width:100%}.lock-control-row{align-items:stretch;flex-direction:column}.lock-control-actions{justify-content:stretch}.lock-control-actions>*{width:100%}.lock-date-field{min-width:0}.lock-date-field input{width:100%}}
+
+    /* Fiber matrix report: one complete, shareable report block. */
+    .fiber-matrix-panel{padding:22px;background:#fff;margin-top:16px}
+    .fiber-matrix-tools{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+    .fiber-matrix-tools .btn{min-height:40px;font-size:13px}
+    .fiber-matrix-filter{display:grid;grid-template-columns:repeat(2,minmax(180px,230px)) auto;gap:10px;align-items:end;padding:14px;border:1px solid #cfdee8;background:#f5f9fc;border-radius:13px;margin:12px 0}
+    .fiber-matrix-filter label{display:block;font-size:13px;color:#203f55;font-weight:800;margin-bottom:5px}
+    .fiber-matrix-filter input{height:42px;width:100%;border:1px solid #b9cbd8;border-radius:9px;padding:8px 10px;background:#fff;color:#183447;font-weight:600}
+    .fiber-matrix-status{font-size:13px;color:#40596b;margin:7px 0 10px;font-weight:650}
+    .fiber-matrix-table-wrap{max-height:580px;overflow:auto;border:1px solid #cbd9e2;border-radius:10px}
+    .fiber-matrix-table{width:max-content;min-width:100%;border-collapse:separate;border-spacing:0;font-size:13px}
+    .fiber-matrix-table th{position:sticky;top:0;z-index:3;background:#087E8B;color:#fff;padding:10px 11px;text-align:center;white-space:nowrap;border-bottom:1px solid #d7e2e9}
+    .fiber-matrix-table thead tr:first-child th{top:0;z-index:4;background:#075f78}
+    .fiber-matrix-table thead tr:nth-child(2) th{top:38px;z-index:3;background:#087E8B}
+    .fiber-matrix-table td{padding:9px 11px;border-bottom:1px solid #e5edf2;white-space:nowrap;text-align:right;font-variant-numeric:tabular-nums}
+    .fiber-matrix-table td:nth-child(-n+3){text-align:left}
+    .fiber-matrix-table tbody tr:nth-child(even) td{background-color:#f8fbfd}
+    .fiber-matrix-table .matrix-delta{font-weight:900;color:#16834b}
+    .fiber-matrix-table .matrix-decrease{font-weight:900;color:#16834b;background:#F0F8F2}
+    .fiber-matrix-table .matrix-inline-decrease{display:inline-block;margin-left:6px;color:#16834b;font-weight:900;font-size:12px}
+    .fiber-matrix-table .matrix-deferred{font-weight:800;color:#a16207}
+    .fiber-matrix-table tfoot td{background:#e6f3f8;font-weight:900;color:#0b3b57;border-top:2px solid #9fc2d2}
+    .fiber-matrix-note{font-size:12px;color:#40596b;line-height:1.5;margin-top:10px}
+    @media(max-width:800px){.fiber-matrix-filter{grid-template-columns:1fr 1fr}.fiber-matrix-filter .btn{grid-column:1/-1;width:100%}.fiber-matrix-tools{width:100%}.fiber-matrix-tools .btn{flex:1}}
+    @media(max-width:560px){.fiber-matrix-filter{grid-template-columns:1fr}.fiber-matrix-filter .btn{grid-column:auto}}
+
+    /* Employee report: clear hierarchy, readable controls and comfortable spacing. */
+    .employee-report-panel{padding:22px;background:#fff}
+    .employee-filter-box{padding:16px;border:1px solid #cfdee8;background:#f5f9fc;border-radius:14px;margin-bottom:16px}
+    .employee-filter-grid{display:grid;grid-template-columns:repeat(3,minmax(190px,1fr));gap:14px}
+    .employee-filter-grid .form-field label{font-size:14px;color:#203f55;font-weight:800}
+    .employee-filter-grid select{min-height:46px;font-size:15px;font-weight:600;color:#183447;border:1px solid #b9cbd8;border-radius:10px;background:#fff;padding:10px 12px}
+    .employee-filter-actions{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:13px}
+    .employee-filter-actions .btn{min-height:42px;font-size:14px;padding:10px 16px}
+    .employee-filter-hint{font-size:13px;color:#405d70;font-weight:600;margin-left:auto}
+    .employee-kpi-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:14px 0 18px}
+    .employee-kpi{min-height:94px;border:1px solid #d6e2e9;border-radius:13px;background:#fff;padding:14px 16px;display:flex;flex-direction:column;justify-content:space-between;gap:8px}
+    .employee-kpi span{font-size:13px;line-height:1.4;font-weight:700;color:#40596b}
+    .employee-kpi strong{font-size:27px;line-height:1.1;color:#123c56;font-variant-numeric:tabular-nums}
+    .employee-kpi-accent{background:#eaf5fa;border-color:#b8d8e7}
+    .employee-kpi-accent strong{color:#006b93}
+    .employee-report-tabs{display:flex;gap:8px;border-bottom:1px solid #d7e2e9;margin:4px 0 14px;padding-bottom:8px}
+    .employee-report-tab{border:1px solid #cbd9e2;background:#fff;color:#345267;border-radius:10px;padding:10px 15px;font-weight:800;font-size:14px}
+    .employee-report-tab.active{background:#0b6f98;border-color:#0b6f98;color:#fff}
+    .employee-report-table-wrap{border-color:#cbd9e2;max-height:540px}
+    .employee-report-table{min-width:1260px}
+    .employee-session-deltas{display:flex;align-items:stretch;gap:6px;flex-wrap:wrap;min-width:185px}
+    .employee-session-delta{display:inline-flex;flex-direction:column;gap:1px;min-width:82px;padding:5px 7px;border:1px solid #cfe8d8;border-radius:8px;background:#f2fbf5;line-height:1.25}
+    .employee-session-delta .session-delta-count{font-size:16px;font-weight:900;color:#16834b;white-space:nowrap;font-variant-numeric:tabular-nums}
+    .employee-session-delta .session-delta-count.zero{font-size:14px;color:#718096}
+    .employee-session-delta .session-delta-label{font-size:11px;color:#456453;white-space:nowrap}
+    .employee-session-delta .session-delta-deferred{font-size:10px;color:#a16207;font-weight:800;white-space:nowrap}
+    .employee-session-delta.no-data{border-color:#dce6ec;background:#f7fafc;color:#65798a;min-width:90px;justify-content:center;font-size:12px}
+    .employee-report-table th{position:sticky;top:0;z-index:1;background:#eaf1f5;color:#203f55;font-size:13px;padding:13px 12px}
+    .employee-report-table td{font-size:14px;color:#20394b;padding:12px;line-height:1.45}
+    .employee-report-table tbody tr:nth-child(even){background:#f8fbfd}
+    .employee-report-table tbody tr:hover{background:#edf7fb}
+    .employee-report-table .rate-cell{font-weight:850;color:#075f86;white-space:nowrap}
+    .employee-report-table .rate-low{color:#9a5b08}
+    .employee-report-note{margin-top:12px;color:#40596b;font-size:13px}
+    .employee-report-tools{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+    .employee-report-tools .btn{font-size:13px;min-height:40px}
+    @media(max-width:900px){.employee-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+    @media(max-width:600px){.employee-filter-grid{grid-template-columns:1fr}.employee-report-tools{width:100%}.employee-report-tools .btn{flex:1}.employee-filter-actions{align-items:stretch}.employee-filter-actions .btn{width:100%}.employee-filter-hint{width:100%;margin:2px 0 0}.employee-kpi-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.employee-kpi{padding:12px;min-height:88px}.employee-kpi strong{font-size:23px}.employee-report-tabs{display:grid;grid-template-columns:1fr 1fr}.employee-report-tab{padding:10px 8px;font-size:13px}}
   </style>
 </head>
 <body>
-  <div class="app" id="appRoot">
+  <section class="auth-gate" id="loginGate">
+    <div class="auth-card">
+      <div class="auth-mark">VN</div>
+      <h1>Đăng nhập hệ thống thu cước</h1>
+      <p>Chỉ tài khoản Google đã được người quản trị cấp quyền mới xem được dữ liệu thuê bao.</p>
+      <div class="auth-google" id="googleSignInButton"></div>
+      <div class="auth-message" id="authMessage">Đang khởi tạo xác thực Google…</div>
+      <p class="auth-note">Dữ liệu khách hàng được truy xuất từ Google Sheets sau khi xác thực ở máy chủ. Không lưu mã thuê bao hoặc thông tin khách hàng trên GitHub Pages.</p>
+    </div>
+  </section>
+  <iframe class="api-frame" id="apiTransportFrame" name="apiTransportFrame" title="Kênh gửi yêu cầu bảo mật"></iframe>
+  <div class="app hidden" id="appRoot">
     <header class="hero">
       <div>
         <div class="eyebrow">Trung tâm Viễn thông Tân An Hội</div>
@@ -36,12 +182,14 @@
       <div class="hero-meta">
         <div class="hero-chip" id="heroDate">Đang tải ngày…</div>
         <div class="hero-chip" id="heroState">Đang kết nối dữ liệu</div>
+        <span class="user-chip" id="userEmailChip"></span>
+        <button class="hero-logout" id="logoutButton" onclick="logoutApp()">Đăng xuất</button>
       </div>
     </header>
 
     <nav class="nav" aria-label="Các phân hệ">
-      <button class="tab active" id="tabDashboard" onclick="switchTab('dashboard')">TỔNG QUAN THU CƯỚC</button>
-      <button class="tab" id="tabReasons" onclick="switchTab('reasons')">LÝ DO TỒN</button>
+      <button class="tab active" id="tabDashboard" onclick="switchTab('dashboard')">Tổng quan thu cước</button>
+      <button class="tab" id="tabReasons" onclick="switchTab('reasons')">Lý do tồn</button>
     </nav>
 
     <main id="dashboardView">
@@ -52,29 +200,62 @@
         </div>
         <div class="toolbar-right">
           <button class="btn btn-green btn-small" onclick="exportImage()">▧ Xuất hình ảnh</button>
-          <button class="btn btn-soft btn-small" onclick="exportThreeDayExcel()">⇩ Excel chêm 3 ngày</button>
         </div>
       </div>
+
+      <section class="month-reset-panel admin-only" id="monthResetPanel" aria-label="Chốt tháng và mở kỳ mới">
+        <div class="month-reset-copy">
+          <strong>Chốt kỳ báo cáo và mở tháng mới</strong>
+          <span id="monthResetStatus">Đang kiểm tra kỳ báo cáo...</span>
+          <small>Chỉ chốt sau khi đã khóa tất cả ngày có dữ liệu. Kỳ cũ được lưu trữ, không xóa lịch sử chụp, ngày khóa hay lý do tồn.</small>
+        </div>
+        <button class="btn btn-danger btn-small admin-only" id="startNewMonthButton" type="button" onclick="startNewReportingMonth()">↻ Reset kỳ mới (chốt tháng cũ)</button>
+      </section>
+
+      <section class="date-range-export admin-only" id="dueDateExportPanel" aria-label="Xuất danh sách theo khoảng ngày khóa">
+        <div class="date-range-export-copy">
+          <strong>Xuất danh sách thuê bao theo khoảng ngày khóa</strong>
+          <span>Chủ động chọn ngày bắt đầu và ngày kết thúc; Excel sẽ gom thuê bao có ngày khóa nằm trong khoảng đã chọn.</span>
+        </div>
+        <div class="date-range-export-controls">
+          <div class="field-inline"><label for="dueExportFrom">Từ ngày</label><input id="dueExportFrom" type="date" aria-label="Ngày bắt đầu xuất danh sách"></div>
+          <div class="field-inline"><label for="dueExportTo">Đến ngày</label><input id="dueExportTo" type="date" aria-label="Ngày kết thúc xuất danh sách"></div>
+          <button class="btn btn-primary btn-small" id="exportDueRangeButton" type="button" onclick="exportDueDateRangeExcel()">⇩ Tải Excel theo khoảng ngày</button>
+        </div>
+        <div class="date-range-export-note">Gợi ý: có thể chọn một ngày hoặc nhiều ngày liên tiếp. Mỗi thuê bao chỉ được đưa vào một ngày phù hợp đầu tiên trong khoảng đã chọn.</div>
+      </section>
 
       <section class="panel">
         <div class="panel-head">
           <div><h2 class="panel-title">Ghi nhận dữ liệu trong ngày</h2><p class="panel-sub">Mỗi lần bấm sẽ lưu một bản chụp danh sách thuê bao còn phải thu tại thời điểm đó.</p></div>
-          <div id="lockBadge" class="pill pill-amber">CHƯA KHÓA</div>
+          <div id="lockBadge" class="pill pill-amber">Chưa khóa</div>
         </div>
         <div class="snapshot-grid" id="snapshotCards">
-          <div class="snapshot-card"><div class="snapshot-label">SÁNG</div><div class="snapshot-count">—</div><div class="snapshot-note">Chưa có dữ liệu</div></div>
-          <div class="snapshot-card"><div class="snapshot-label">TRƯA</div><div class="snapshot-count">—</div><div class="snapshot-note">Chưa có dữ liệu</div></div>
-          <div class="snapshot-card"><div class="snapshot-label">CHIỀU</div><div class="snapshot-count">—</div><div class="snapshot-note">Chưa có dữ liệu</div></div>
+          <div class="snapshot-card"><div class="snapshot-label">Sáng</div><div class="snapshot-count">—</div><div class="snapshot-note">Chưa có dữ liệu</div></div>
+          <div class="snapshot-card"><div class="snapshot-label">Trưa</div><div class="snapshot-count">—</div><div class="snapshot-note">Chưa có dữ liệu</div></div>
+          <div class="snapshot-card"><div class="snapshot-label">Chiều</div><div class="snapshot-count">—</div><div class="snapshot-note">Chưa có dữ liệu</div></div>
         </div>
-        <div class="toolbar" style="margin:14px 0 0">
+        <div class="toolbar capture-toolbar" style="margin:14px 0 0">
           <div class="toolbar-left">
-            <button class="btn btn-primary btn-small" id="captureMorning" onclick="capture('SÁNG')">＋ Chụp mốc sáng</button>
-            <button class="btn btn-primary btn-small" id="captureNoon" onclick="capture('TRƯA')">＋ Chụp mốc trưa</button>
-            <button class="btn btn-primary btn-small" id="captureEvening" onclick="capture('CHIỀU')">＋ Chụp mốc chiều</button>
+            <button class="btn btn-primary btn-small admin-only" id="captureMorning" onclick="capture('SÁNG')">＋ Chụp mốc sáng</button>
+            <button class="btn btn-primary btn-small admin-only" id="captureNoon" onclick="capture('TRƯA')">＋ Chụp mốc trưa</button>
+            <button class="btn btn-primary btn-small admin-only" id="captureEvening" onclick="capture('CHIỀU')">＋ Chụp mốc chiều</button>
           </div>
-          <div class="toolbar-right">
-            <button class="btn btn-danger btn-small" id="lockButton" onclick="changeLock(true)">▣ Khóa dữ liệu ngày</button>
-            <button class="btn btn-outline btn-small hidden" id="unlockButton" onclick="changeLock(false)">↻ Mở khóa để tính lại</button>
+        </div>
+        <div class="lock-control-row admin-only" id="lockControls">
+          <div class="lock-control-copy">
+            <strong>Chốt dữ liệu theo ngày</strong>
+            <span>Sang ngày mới, chọn ngày hôm trước để khóa kết quả đã chốt. Có thể mở khóa riêng hoặc mở tất cả. Mở khóa không làm mất bản chốt cũ; báo cáo vẫn dùng bản chốt đó cho đến khi bạn chụp lại. Ngày chụp lại sẽ ở trạng thái chờ chốt và tạm ra khỏi báo cáo tổng đến khi khóa lại.</span>
+          </div>
+          <div class="lock-control-actions">
+            <div class="field-inline lock-date-field">
+              <label for="lockDate">Ngày cần khóa / mở</label>
+              <input id="lockDate" type="date" aria-label="Chọn ngày cần khóa hoặc mở khóa">
+            </div>
+            <button class="btn btn-danger btn-small admin-only" id="lockButton" onclick="changeLock(true)">▣ Khóa ngày đã chọn</button>
+            <button class="btn btn-danger btn-small admin-only" id="lockAllDaysButton" type="button" onclick="lockAllDaysThroughSelectedDate()">▣ Khóa tất cả ngày đến ngày đã chọn</button>
+            <button class="btn btn-outline btn-small hidden admin-only" id="unlockButton" onclick="changeLock(false)">↻ Mở khóa ngày đã chọn</button>
+            <button class="btn btn-outline btn-small admin-only" id="unlockAllDaysButton" type="button" onclick="unlockAllDaysThroughSelectedDate()">↻ Mở khóa tất cả ngày đến ngày đã chọn</button>
           </div>
         </div>
         <div class="statusbar"><span class="dot" id="sourceDot"></span><span id="sourceStatus">Đang đọc dữ liệu nguồn…</span></div>
@@ -85,13 +266,13 @@
         <div class="kpi"><div class="kpi-label">Đã xử lý</div><div class="kpi-value" id="kpiDone">—</div><div class="kpi-foot">Thuê bao đầu ngày không còn trong danh sách tồn</div></div>
         <div class="kpi"><div class="kpi-label">Còn phải thu</div><div class="kpi-value" id="kpiRemain">—</div><div class="kpi-foot">Theo lần chụp gần nhất trong ngày</div></div>
         <div class="kpi highlight"><div class="kpi-label">Tỷ lệ xử lý trong ngày</div><div class="kpi-value" id="kpiRate">—</div><div class="kpi-foot" id="kpiRateFoot">Đã xử lý / đầu ngày</div></div>
-        <div class="kpi"><div class="kpi-label">Tỷ lệ tổng toàn kỳ</div><div class="kpi-value" id="kpiOverallRate">—</div><div class="kpi-foot" id="kpiOverallFoot">Từ lần chụp đầu kỳ đến hiện tại</div></div>
+        <div class="kpi"><div class="kpi-label">Tỷ lệ tổng các ngày đã chốt</div><div class="kpi-value" id="kpiOverallRate">—</div><div class="kpi-foot" id="kpiOverallFoot">Chỉ tính các ngày có bản chốt hợp lệ</div></div>
       </section>
 
       <section class="panel">
-        <div class="panel-head"><div><h2 class="panel-title">Tổng hợp tỷ lệ theo từng ngày</h2><p class="panel-sub">Tỷ lệ từng ngày và tỷ lệ tổng toàn kỳ trong tháng được tính trên danh sách thuê bao đã ghi nhận.</p></div><span class="pill" id="monthLabel">—</span></div>
+        <div class="panel-head"><div><h2 class="panel-title">Tổng hợp tỷ lệ theo từng ngày</h2><p class="panel-sub">Tỷ lệ ngày được đóng băng khi chốt. Báo cáo tổng chỉ cộng các ngày đã có bản chốt hợp lệ.</p></div><span class="pill" id="monthLabel">—</span></div>
         <div class="table-wrap"><table><thead><tr><th>Ngày</th><th class="num">Đầu ngày</th><th class="num">Đã xử lý</th><th class="num">Còn phải thu</th><th class="num">Xử lý sau</th><th class="num">Tỷ lệ ngày</th><th>Trạng thái</th></tr></thead><tbody id="dailyHistoryTable"><tr><td colspan="7" class="empty">Chưa có dữ liệu chụp trong tháng.</td></tr></tbody></table></div>
-        <p class="section-caption" id="overallNote" style="margin:10px 0 0">Tỷ lệ tổng kỳ = số thuê bao đã xử lý trong tập thuê bao ghi nhận trong tháng / tổng số thuê bao duy nhất đã xuất hiện trong các lần chụp.</p>
+        <p class="section-caption" id="overallNote" style="margin:10px 0 0">Tỷ lệ tổng các ngày đã chốt = tổng số đã xử lý của các ngày đã chốt / tổng số đầu ngày của chính các ngày đã chốt.</p>
       </section>
 
       <section class="content-grid">
@@ -106,15 +287,119 @@
         </div>
       </section>
 
-      <section class="panel">
-        <div class="panel-head"><div><h2 class="panel-title">Theo dõi tiến độ từng nhân viên</h2><p class="panel-sub">Hiển thị cả nhân viên chưa phát sinh kết quả; sắp xếp tỷ lệ thấp lên trước để dễ điều hành.</p></div><span class="pill" id="staffCount">0 nhân viên</span></div>
-        <div class="table-wrap"><table><thead><tr><th>Nhân viên</th><th>Tổ</th><th class="num">Đầu ngày</th><th class="num">Đã xử lý</th><th class="num">Còn tồn</th><th class="num">Tỷ lệ</th></tr></thead><tbody id="employeeTable"><tr><td colspan="6" class="empty">Chưa có dữ liệu.</td></tr></tbody></table></div>
+      <section class="panel employee-report-panel" id="employeeReportSection">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Báo cáo thu cước theo MA_KV và nhân viên</h2>
+            <p class="panel-sub">Xem tỷ lệ từng ngày của từng nhân viên và tỷ lệ lũy kế tháng. Có thể lọc theo mã khu vực và tên nhân viên.</p>
+          </div>
+          <div class="employee-report-tools">
+            <span class="pill" id="employeeReportCount">0 nhân viên</span>
+            <button class="btn btn-soft btn-small admin-only" type="button" onclick="exportEmployeeRateExcel()">⇩ Excel tỷ lệ ngày</button>
+            <button class="btn btn-green btn-small admin-only" type="button" onclick="shareEmployeeReportImage()">↗ Gửi hình báo cáo</button>
+          </div>
+        </div>
+        <div class="employee-filter-box">
+          <div class="employee-filter-grid">
+            <div class="form-field">
+              <label for="employeeKvFilter">Mã khu vực (MA_KV)</label>
+              <select id="employeeKvFilter" onchange="updateEmployeeNameFilterOptions()"><option value="">Tất cả MA_KV</option></select>
+            </div>
+            <div class="form-field">
+              <label for="employeeNameFilter">Tên nhân viên</label>
+              <select id="employeeNameFilter"><option value="">Tất cả nhân viên</option></select>
+            </div>
+            <div class="form-field">
+              <label for="employeeLockDayFilter">Ngày khóa thuê bao</label>
+              <select id="employeeLockDayFilter" onchange="updateEmployeeNameFilterOptions()"><option value="">Tất cả ngày khóa</option></select>
+            </div>
+          </div>
+          <div class="employee-filter-actions">
+            <button class="btn btn-primary" type="button" onclick="applyEmployeeFilters()">⌕ Lọc báo cáo</button>
+            <button class="btn btn-outline" type="button" onclick="resetEmployeeFilters()">↺ Xóa bộ lọc</button>
+            <span class="employee-filter-hint" id="employeeFilterHint">Đang hiển thị toàn bộ nhân viên.</span>
+          </div>
+        </div>
+        <div class="employee-kpi-grid" id="employeeReportKpis">
+          <div class="employee-kpi"><span>Đầu kỳ trong phạm vi lọc</span><strong>—</strong></div>
+          <div class="employee-kpi"><span>Đã xử lý</span><strong>—</strong></div>
+          <div class="employee-kpi"><span>Còn phải thu</span><strong>—</strong></div>
+          <div class="employee-kpi employee-kpi-accent"><span>Tỷ lệ tổng lũy kế tháng</span><strong>—</strong></div>
+        </div>
+        <div class="employee-report-tabs" role="tablist" aria-label="Chế độ báo cáo nhân viên">
+          <button type="button" class="employee-report-tab active" id="employeeDailyTab" onclick="setEmployeeReportMode('daily')">Tỷ lệ từng ngày</button>
+          <button type="button" class="employee-report-tab" id="employeeMonthlyTab" onclick="setEmployeeReportMode('monthly')">Tổng lũy kế tháng</button>
+        </div>
+        <div id="employeeDailyReportPanel">
+          <div class="table-wrap employee-report-table-wrap">
+            <table class="employee-report-table">
+              <thead><tr><th>Ngày ghi nhận</th><th>MA_KV</th><th>Ngày khóa</th><th>Tên nhân viên</th><th>Tổ</th><th>Giảm giữa các buổi</th><th class="num">Đầu ngày</th><th class="num">Đã xử lý</th><th class="num">Còn phải thu</th><th class="num">Xử lý sau</th><th class="num">Tỷ lệ ngày</th><th>Trạng thái chốt</th></tr></thead>
+              <tbody id="employeeDailyReportTable"><tr><td colspan="12" class="empty">Chưa có dữ liệu chụp trong tháng.</td></tr></tbody>
+            </table>
+          </div>
+          <p class="section-caption employee-report-note">Tỷ lệ từng ngày lấy từ bản chụp của ngày đó. <b style="color:#16834b">↓ màu xanh</b> là số thuê bao giảm khỏi danh sách Cần phải thu giữa hai mốc liên tiếp; <b style="color:#a16207">↪ màu cam</b> là thuê bao chuyển sang Xử lý sau, không tính là đã thu. Ngày chưa chốt chỉ là tạm tính; mở khóa không làm thay đổi bản chốt cũ.</p>
+        </div>
+        <div id="employeeMonthlyReportPanel" class="hidden">
+          <div class="table-wrap employee-report-table-wrap">
+            <table class="employee-report-table">
+              <thead><tr><th>MA_KV</th><th>Ngày khóa</th><th>Tên nhân viên</th><th>Tổ</th><th class="num">Thuê bao đầu kỳ</th><th class="num">Đã xử lý</th><th class="num">Còn phải thu</th><th class="num">Xử lý sau</th><th class="num">Tỷ lệ tổng</th></tr></thead>
+              <tbody id="employeeMonthlyReportTable"><tr><td colspan="9" class="empty">Chưa có dữ liệu lũy kế tháng.</td></tr></tbody>
+            </table>
+          </div>
+          <p class="section-caption employee-report-note" id="employeeMonthlyNote">Mỗi MA_TB được tính một lần trong kỳ và phân bổ theo MA_KV, nhân viên ghi nhận ở lần chụp đầu tiên.</p>
+        </div>
+      </section>
+
+      <section class="panel fiber-matrix-panel admin-only" id="fiberMatrixReportSection">
+        <div class="panel-head">
+          <div>
+            <h2 class="panel-title">Báo cáo ma trận Fiber theo ngày khóa</h2>
+            <p class="panel-sub">Mỗi nhân viên một dòng; trong cùng một ô ngày hiển thị SL Fiber kèm số giảm trong ngày. Chụp hình tải thẳng PNG về máy.</p>
+          </div>
+          <div class="fiber-matrix-tools">
+            <span class="pill" id="fiberMatrixCount">Chưa tải báo cáo</span>
+            <button class="btn btn-outline btn-small" type="button" onclick="loadFiberMatrixPreview()">↻ Xem ma trận</button>
+            <button class="btn btn-soft btn-small" type="button" onclick="exportFiberMatrixExcel()">⇩ Excel ma trận</button>
+            <button class="btn btn-green btn-small" type="button" onclick="captureFiberMatrixImage()">▧ Chụp hình báo cáo</button>
+          </div>
+        </div>
+        <div class="fiber-matrix-filter">
+          <div><label for="fiberMatrixFrom">Từ ngày</label><input id="fiberMatrixFrom" type="date"></div>
+          <div><label for="fiberMatrixTo">Đến ngày</label><input id="fiberMatrixTo" type="date"></div>
+          <button class="btn btn-primary" type="button" onclick="loadFiberMatrixPreview()">⌕ Xem báo cáo ma trận</button>
+        </div>
+        <div class="fiber-matrix-status" id="fiberMatrixStatus">Chọn khoảng ngày rồi bấm Xem báo cáo ma trận. Báo cáo chỉ lấy LOAIHINH_TB = Fiber.</div>
+        <div class="fiber-matrix-table-wrap">
+          <table class="fiber-matrix-table" id="fiberMatrixPreviewTable">
+            <thead><tr><th>MA_KV</th><th>NHÂN VIÊN</th><th>TỔ</th><th>Ngày khóa</th><th>Grand Total</th></tr></thead>
+            <tbody id="fiberMatrixPreviewBody"><tr><td colspan="5" style="text-align:center;color:#667b8a;padding:24px">Chưa tải dữ liệu ma trận.</td></tr></tbody>
+            <tfoot id="fiberMatrixPreviewFoot"></tfoot>
+          </table>
+        </div>
+        <p class="fiber-matrix-note" id="fiberMatrixNote">Ma trận chỉ hiện mức giảm của ngày chụp mới nhất, bắt đầu từ mốc Sáng; mỗi lần chụp tiếp theo so với snapshot gần nhất trước đó. Chỉ tính số lượng Fiber, phân bổ theo nhân viên ở snapshot trước.</p>
       </section>
 
       <section class="panel">
         <div class="panel-head"><div><h2 class="panel-title">Danh sách thuê bao còn phải thu</h2><p class="panel-sub">Dữ liệu trực tiếp từ sheet THUCUOC, trạng thái “Cần phải thu”. Có thể chuyển nhanh sang phân hệ Lý do tồn.</p></div><span class="pill" id="outstandingCount">0 thuê bao</span></div>
-        <div class="toolbar" style="margin-bottom:10px"><div class="toolbar-left" style="flex:1"><input id="outstandingSearch" type="search" placeholder="Tìm mã thuê bao, tên khách hàng, nhân viên, địa chỉ…" style="width:100%;border:1px solid var(--line);border-radius:9px;padding:10px 12px;outline:0" oninput="renderOutstanding()"></div></div>
-        <div class="table-wrap"><table><thead><tr><th>MA_TB</th><th>Khách hàng</th><th>Nhân viên</th><th>Tổ</th><th class="num">Nợ hiện tại</th><th>Lý do tồn gần nhất</th><th></th></tr></thead><tbody id="outstandingTable"><tr><td colspan="7" class="empty">Đang tải dữ liệu.</td></tr></tbody></table></div>
+        <div class="outstanding-filter-grid" aria-label="Bộ lọc danh sách thuê bao còn phải thu">
+          <div class="outstanding-filter-field"><label for="outstandingKvFilter">Mã khu vực (MA_KV)</label><select id="outstandingKvFilter" onchange="onOutstandingKvFilterChange()"><option value="">Tất cả MA_KV</option></select></div>
+          <div class="outstanding-filter-field"><label for="outstandingEmployeeFilter">Tên nhân viên</label><select id="outstandingEmployeeFilter" onchange="APP.outstandingPage=1;renderOutstanding()"><option value="">Tất cả nhân viên</option></select></div>
+          <div class="outstanding-filter-field"><label for="outstandingLockDayFilter">Ngày khóa thuê bao</label><select id="outstandingLockDayFilter" onchange="onOutstandingLockDayFilterChange()"><option value="">Tất cả ngày khóa</option></select></div>
+          <div class="outstanding-filter-field"><label for="outstandingSearch">Tìm nhanh thuê bao</label><input id="outstandingSearch" type="search" placeholder="Mã thuê bao, khách hàng, nhân viên, địa chỉ…" oninput="APP.outstandingPage=1;renderOutstanding()"></div>
+          <div class="outstanding-filter-actions"><button class="btn btn-outline btn-small" type="button" onclick="clearOutstandingFilters()">↺ Xóa lọc</button></div>
+        </div>
+        <div class="outstanding-filter-summary" id="outstandingFilterSummary">Đang hiển thị tất cả thuê bao còn phải thu.</div>
+        <div class="table-wrap"><table><thead><tr><th>MA_TB</th><th>MA_KV</th><th>Ngày khóa</th><th>Khách hàng</th><th>Nhân viên</th><th>Tổ</th><th class="num">Nợ hiện tại</th><th>Lý do tồn gần nhất</th><th></th></tr></thead><tbody id="outstandingTable"><tr><td colspan="9" class="empty">Đang tải dữ liệu.</td></tr></tbody></table></div>
+        <div class="outstanding-pagination" id="outstandingPagination" aria-label="Phân trang danh sách thuê bao">
+          <div class="outstanding-page-info" id="outstandingPageInfo">Mỗi trang hiển thị tối đa 30 thuê bao.</div>
+          <div class="outstanding-page-actions">
+            <button class="btn btn-outline btn-small" id="outstandingFirstPage" type="button" onclick="changeOutstandingPage(1)" aria-label="Trang đầu">« Đầu</button>
+            <button class="btn btn-outline btn-small" id="outstandingPrevPage" type="button" onclick="changeOutstandingPage(APP.outstandingPage-1)" aria-label="Trang trước">‹ Trước</button>
+            <span class="outstanding-page-current" id="outstandingPageCurrent">Trang 1/1</span>
+            <button class="btn btn-outline btn-small" id="outstandingNextPage" type="button" onclick="changeOutstandingPage(APP.outstandingPage+1)" aria-label="Trang sau">Sau ›</button>
+            <button class="btn btn-outline btn-small" id="outstandingLastPage" type="button" onclick="changeOutstandingPage(APP.outstandingPageCount)" aria-label="Trang cuối">Cuối »</button>
+          </div>
+        </div>
       </section>
     </main>
 
@@ -147,24 +432,216 @@
       </div>
     </main>
 
-    <div class="footer">Dữ liệu được đọc và lưu trực tiếp vào Google Sheets được cấu hình trong Code.gs · Công cụ hỗ trợ điều hành, kết quả phụ thuộc vào độ chính xác của dữ liệu nguồn.</div>
+    <div class="footer">Dữ liệu được xử lý tại Google Apps Script và lưu trong Google Sheets; GitHub Pages chỉ cung cấp giao diện · Công cụ hỗ trợ điều hành, kết quả phụ thuộc vào độ chính xác của dữ liệu nguồn.</div>
   </div>
   <div id="toast" class="toast"></div>
 
   <script>
-    let APP = { data: null, activeTab: 'dashboard', selectedSubscriber: null, filteredSubscribers: [] };
+    let APP = { data: null, activeTab: 'dashboard', selectedSubscriber: null, filteredSubscribers: [], sessionToken: '', userEmail: '', authNonce: '', isAdmin: false, employeeFilters: { maKv: '', employee: '', lockDay: '' }, employeeReportMode: 'daily', activeReportMonth: '', outstandingPage: 1, outstandingPageSize: 30, outstandingPageCount: 1, fiberMatrixData: null, fiberMatrixRange: '' };
     const $ = id => document.getElementById(id);
     const fmtNum = n => Number(n || 0).toLocaleString('vi-VN');
     const fmtPct = n => (Number(n || 0) * 100).toLocaleString('vi-VN', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + '%';
     const esc = value => String(value === null || value === undefined ? '' : value).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     const todayISO = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset()*60000).toISOString().slice(0,10); };
+    function normalizeLockDay(value) { const s = String(value === null || value === undefined ? '' : value).trim(); if (!s) return ''; if (/^\d{1,2}$/.test(s)) return String(Number(s)); let m=s.match(/^(\d{4})-(\d{2})-(\d{2})$/); if (m) return String(Number(m[3])); m=s.match(/^(\d{1,2})[\/.\-](\d{1,2})[\/.\-](\d{4})$/); if (m) return String(Number(m[1])); return s; }
+    function lockDayLabel(value) { const k=normalizeLockDay(value); if (!k) return 'Chưa có ngày khóa'; return /^\d+$/.test(k) ? 'Ngày ' + k : k; }
+    const API_URL = String(window.THUCUOC_CONFIG && window.THUCUOC_CONFIG.API_URL || '').trim();
+    const GOOGLE_CLIENT_ID = String(window.THUCUOC_CONFIG && window.THUCUOC_CONFIG.GOOGLE_CLIENT_ID || '').trim();
 
     document.addEventListener('DOMContentLoaded', () => {
-      $('reportDate').value = todayISO();
-      $('reportDate').addEventListener('change', reloadData);
+      const today = todayISO();
+      $('reportDate').value = today;
+      $('lockDate').value = today;
+      $('lockDate').max = today;
+      $('dueExportFrom').value = today;
+      $('dueExportTo').value = today;
+      const monthStart = today.substring(0, 8) + '01';
+      $('fiberMatrixFrom').value = monthStart;
+      $('fiberMatrixTo').value = today;
+      $('reportDate').addEventListener('change', () => {
+        const selected = $('reportDate').value || todayISO();
+        $('lockDate').value = selected;
+        reloadData();
+      });
+      $('lockDate').addEventListener('change', () => {
+        const selected = $('lockDate').value || todayISO();
+        if (selected > todayISO()) {
+          $('lockDate').value = todayISO();
+          return toast('Không thể khóa ngày trong tương lai.', true);
+        }
+        $('reportDate').value = selected;
+        reloadData();
+      });
       $('promiseDate').value = '';
-      reloadData();
+      initGoogleLogin();
     });
+
+    function randomHex(bytes) {
+      const data = new Uint8Array(bytes); window.crypto.getRandomValues(data);
+      return Array.from(data, b => b.toString(16).padStart(2, '0')).join('');
+    }
+    let LOGIN_INITIALIZING = false;
+    function jsonpLoginNonce() {
+      return new Promise((resolve, reject) => {
+        const callback = '__thuCuocNonce_' + randomHex(8);
+        const script = document.createElement('script');
+        let finished = false;
+        const cleanup = () => { if (finished) return; finished = true; clearTimeout(timer); delete window[callback]; script.remove(); };
+        const timer = setTimeout(() => { cleanup(); reject(new Error('Không lấy được mã đăng nhập từ máy chủ.')); }, 18000);
+        window[callback] = data => { cleanup(); resolve(data); };
+        script.onerror = () => { cleanup(); reject(new Error('Không kết nối được API Apps Script.')); };
+        script.src = API_URL + '?action=nonce&callback=' + encodeURIComponent(callback) + '&_=' + Date.now();
+        document.head.appendChild(script);
+      });
+    }
+    async function initGoogleLogin(attempt) {
+      attempt = attempt || 0;
+      if (LOGIN_INITIALIZING) return;
+      if (!API_URL || !/^https:\/\/script\.google\.com\/macros\/s\//.test(API_URL)) {
+        $('authMessage').textContent = 'Bạn cần cấu hình API_URL trong config.js.'; return;
+      }
+      if (!GOOGLE_CLIENT_ID || !/^[0-9]+-[a-z0-9-]+\.apps\.googleusercontent\.com$/i.test(GOOGLE_CLIENT_ID)) {
+        $('authMessage').textContent = 'Bạn cần điền GOOGLE_CLIENT_ID trong config.js và Script Properties.'; return;
+      }
+      if (!window.google || !google.accounts || !google.accounts.id) {
+        if (attempt > 60) { $('authMessage').textContent = 'Không tải được thư viện đăng nhập Google. Hãy kiểm tra kết nối mạng.'; return; }
+        setTimeout(() => initGoogleLogin(attempt + 1), 250); return;
+      }
+      LOGIN_INITIALIZING = true;
+      $('authMessage').textContent = 'Đang tạo mã đăng nhập dùng một lần…';
+      try {
+        const challenge = await jsonpLoginNonce();
+        if (!challenge || !challenge.nonce) throw new Error('Máy chủ không cấp được mã đăng nhập.');
+        APP.authNonce = challenge.nonce;
+        google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          nonce: APP.authNonce,
+          callback: handleGoogleCredential,
+          auto_select: false,
+          cancel_on_tap_outside: true
+        });
+        google.accounts.id.renderButton($('googleSignInButton'), { theme: 'outline', size: 'large', shape: 'rect', text: 'signin_with', width: 280 });
+        $('authMessage').textContent = 'Đăng nhập bằng email đã được quản trị viên cấp quyền.';
+      } catch (error) {
+        $('authMessage').textContent = error.message || 'Không khởi tạo được đăng nhập.';
+      } finally { LOGIN_INITIALIZING = false; }
+    }
+
+    async function handleGoogleCredential(response) {
+      if (!response || !response.credential) { $('authMessage').textContent = 'Google không trả về thông tin đăng nhập. Vui lòng thử lại.'; return; }
+      $('authMessage').textContent = 'Đang xác minh tài khoản…';
+      try {
+        const result = await apiRequest('login', [], { credential: response.credential, nonce: APP.authNonce });
+        if (!result || !result.success || !result.sessionToken) throw new Error((result && result.message) || 'Không tạo được phiên đăng nhập.');
+        APP.sessionToken = result.sessionToken;
+        APP.userEmail = result.email || '';
+        APP.isAdmin = result.isAdmin === true;
+        APP.authNonce = '';
+        $('userEmailChip').textContent = APP.userEmail + (APP.isAdmin ? ' · Quản trị' : ' · Nhân viên');
+        document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !APP.isAdmin));
+        $('loginGate').classList.add('hidden');
+        $('appRoot').classList.remove('hidden');
+        $('reportDate').value = todayISO();
+        $('lockDate').value = todayISO();
+        $('lockDate').max = todayISO();
+        reloadData();
+      } catch (error) {
+        APP.sessionToken = '';
+        $('authMessage').textContent = error.message || 'Đăng nhập thất bại.';
+        APP.authNonce = '';
+        initGoogleLogin();
+      }
+    }
+
+    function setBusy(busy) { $('appRoot').classList.toggle('loading', !!busy); }
+    function toast(message, isError) {
+      const el = $('toast'); el.textContent = message; el.classList.toggle('error', !!isError); el.classList.add('show');
+      clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
+    }
+    function makeRequestId() { return randomHex(20); }
+    function submitApiForm(requestId, payload) {
+      const form = document.createElement('form');
+      form.method = 'POST'; form.action = API_URL; form.target = 'apiTransportFrame';
+      form.acceptCharset = 'UTF-8'; form.style.display = 'none';
+      const fields = { requestId: requestId, payload: JSON.stringify(payload) };
+      Object.keys(fields).forEach(name => {
+        const input = document.createElement('input'); input.type = 'hidden'; input.name = name; input.value = fields[name]; form.appendChild(input);
+      });
+      document.body.appendChild(form); form.submit(); form.remove();
+    }
+    function jsonpRequest(requestId, part) {
+      return new Promise((resolve, reject) => {
+        const callback = '__thuCuoc_' + randomHex(8);
+        const script = document.createElement('script');
+        let finished = false;
+        const cleanup = () => { if (finished) return; finished = true; clearTimeout(timer); delete window[callback]; script.remove(); };
+        const timer = setTimeout(() => { cleanup(); reject(new Error('Máy chủ phản hồi quá thời gian.')); }, 18000);
+        window[callback] = data => { cleanup(); resolve(data); };
+        script.onerror = () => { cleanup(); reject(new Error('Không đọc được phản hồi từ Apps Script. Kiểm tra URL triển khai và quyền truy cập.')); };
+        const url = API_URL + '?op=' + encodeURIComponent(requestId) + '&part=' + encodeURIComponent(part) + '&callback=' + encodeURIComponent(callback) + '&_=' + Date.now();
+        script.src = url; document.head.appendChild(script);
+      });
+    }
+    const sleep = ms => new Promise(resolve => setTimeout(resolve, ms));
+    async function collectApiResult(requestId) {
+      let meta = null;
+      for (let i = 0; i < 100; i++) {
+        meta = await jsonpRequest(requestId, 'meta');
+        if (meta && meta.ready) break;
+        if (meta && meta.expired) throw new Error('Yêu cầu đã hết hạn. Vui lòng thực hiện lại.');
+        await sleep(650);
+      }
+      if (!meta || !meta.ready) throw new Error('Apps Script chưa trả kết quả sau 65 giây. Hãy kiểm tra Nhật ký thực thi.');
+      const chunks = [];
+      for (let start = 0; start < meta.parts; start += 4) {
+        const batch = [];
+        for (let i = start; i < Math.min(start + 4, meta.parts); i++) batch.push(jsonpRequest(requestId, String(i)));
+        const received = await Promise.all(batch);
+        received.forEach(item => {
+          if (item && typeof item === 'object' && item.error) throw new Error(item.error);
+          if (typeof item !== 'string') throw new Error('Dữ liệu phản hồi không hợp lệ.');
+          chunks.push(item);
+        });
+      }
+      return JSON.parse(chunks.join(''));
+    }
+    async function apiRequest(action, args, extra) {
+      if (!API_URL) throw new Error('Chưa cấu hình API_URL.');
+      const requestId = makeRequestId();
+      const payload = Object.assign({ action: action, args: args || [], sessionToken: APP.sessionToken || '' }, extra || {});
+      submitApiForm(requestId, payload);
+      return collectApiResult(requestId);
+    }
+    async function runServer(method, args, success, errorCallback) {
+      setBusy(true);
+      try {
+        const result = await apiRequest(method, args || []);
+        setBusy(false);
+        if (result && result.success === false) {
+          if (result.code === 'AUTH_REQUIRED') showLoginAgain();
+          if (typeof errorCallback === 'function') errorCallback(result);
+          return toast(result.message || 'Có lỗi xảy ra.', true);
+        }
+        success(result);
+      } catch (err) {
+        setBusy(false);
+        const message = (err && err.message) || String(err);
+        if (/đăng nhập lại|phiên đăng nhập/i.test(message)) showLoginAgain();
+        if (typeof errorCallback === 'function') errorCallback(err);
+        toast(message, true);
+      }
+    }
+    function showLoginAgain() {
+      APP.sessionToken = ''; APP.userEmail = ''; APP.isAdmin = false; APP.data = null;
+      document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
+      $('appRoot').classList.add('hidden'); $('loginGate').classList.remove('hidden');
+      $('authMessage').textContent = 'Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại.';
+    }
+    async function logoutApp() {
+      try { if (APP.sessionToken) await apiRequest('logout', []); } catch (e) { /* Phiên có thể đã hết hạn */ }
+      showLoginAgain();
+      initGoogleLogin();
+    }
 
     function switchTab(tab) {
       APP.activeTab = tab;
@@ -175,43 +652,143 @@
       if (tab === 'reasons' && APP.data) renderReasonModule();
     }
 
-    function setBusy(busy) { $('appRoot').classList.toggle('loading', !!busy); }
-    function toast(message, isError) {
-      const el = $('toast'); el.textContent = message; el.classList.toggle('error', !!isError); el.classList.add('show');
-      clearTimeout(window.__toastTimer); window.__toastTimer = setTimeout(() => el.classList.remove('show'), 3600);
-    }
-    function runServer(method, args, success) {
-      setBusy(true);
-      const runner = google.script.run.withSuccessHandler(result => { setBusy(false); if (result && result.success === false) return toast(result.message || 'Có lỗi xảy ra.', true); success(result); }).withFailureHandler(err => { setBusy(false); toast((err && err.message) || String(err), true); });
-      runner[method].apply(runner, args || []);
-    }
-
     function reloadData() {
       const date = $('reportDate').value || todayISO();
       runServer('getDashboardData', [date], data => {
         APP.data = data;
-        $('heroDate').textContent = 'BÁO CÁO NGÀY ' + date.split('-').reverse().join('/');
-        $('heroState').textContent = data.lock && data.lock.locked ? 'DỮ LIỆU ĐÃ KHÓA' : 'ĐANG THEO DÕI';
+        APP.activeReportMonth = data.activeReportMonth || (data.selectedDate || date).substring(0,7);
+        renderMonthResetControl();
+        $('heroDate').textContent = 'Báo cáo ngày ' + date.split('-').reverse().join('/');
+        $('heroState').textContent = data.lock && data.lock.locked ? 'Dữ liệu đã khóa' : 'Đang theo dõi';
         $('sourceStatus').textContent = 'Nguồn: ' + data.sourceSheet + ' · ' + fmtNum(data.sourceCount) + ' thuê bao đang ở trạng thái Cần phải thu.';
         $('sourceDot').className = 'dot';
-        renderSnapshotCards(); renderSummary(); renderOutstanding(); renderReasonModule();
+        APP.outstandingPage = 1; renderSnapshotCards(); renderSummary(); renderOutstandingFilters(); renderOutstanding(); if (APP.activeTab === 'reasons') renderReasonModule();
+      });
+    }
+
+    function nextReportMonthKey(month) {
+      const parts = String(month || '').split('-').map(Number);
+      const d = new Date(parts[0], parts[1], 1);
+      return d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0');
+    }
+
+    function renderMonthResetControl() {
+      const active = APP.data && APP.data.activeReportMonth ? APP.data.activeReportMonth : APP.activeReportMonth;
+      const status = $('monthResetStatus');
+      const button = $('startNewMonthButton');
+      if (!active || !status || !button) return;
+      const next = nextReportMonthKey(active);
+      const currentCalendarMonth = (APP.data && APP.data.today ? APP.data.today : todayISO()).substring(0, 7);
+      const alreadyArchived = !!(APP.data && APP.data.selectedMonthArchived && (APP.data.monthSummary || {}).month === active);
+      const canStart = next <= currentCalendarMonth && !alreadyArchived;
+      status.textContent = 'Kỳ đang hoạt động: ' + active + ' · Kỳ kế tiếp: ' + next + '. ' + (canStart ? 'Đã sang tháng mới, có thể chốt kỳ cũ.' : 'Nút reset sẽ mở khi lịch sang tháng ' + next + '.') + ' Kỳ đã chốt sẽ không bị tính lại.';
+      button.textContent = '↻ Reset sang ' + next;
+      button.disabled = !canStart;
+    }
+
+    function startNewReportingMonth() {
+      if (!APP.isAdmin) return toast('Chỉ quản trị viên mới được chốt tháng và mở kỳ mới.', true);
+      const active = APP.data && APP.data.activeReportMonth ? APP.data.activeReportMonth : APP.activeReportMonth;
+      if (!active) return toast('Chưa xác định được kỳ báo cáo đang hoạt động.', true);
+      const next = nextReportMonthKey(active);
+      const phrase = 'MO ' + next;
+      const typed = prompt('Thao tác này sẽ chốt kỳ ' + active + ' và mở kỳ mới ' + next + '.\n\nDữ liệu cũ được lưu trữ, KHÔNG xóa. Tất cả ngày đã chụp trong kỳ hiện tại phải có bản chốt hợp lệ. Ngày đã mở khóa nhưng chưa chụp lại vẫn giữ bản chốt cũ.\n\nĐể xác nhận, nhập chính xác: ' + phrase);
+      if (typed === null) return;
+      if (typed.trim() !== phrase) return toast('Nội dung xác nhận chưa đúng. Chưa thay đổi dữ liệu.', true);
+      runServer('startNewMonth', [next], result => {
+        toast(result.message || ('Đã mở kỳ ' + next + '.'));
+        const firstDay = next + '-01';
+        $('reportDate').value = firstDay;
+        $('lockDate').value = firstDay;
+        reloadData();
       });
     }
 
     function capture(slot) {
       const date = $('reportDate').value || todayISO();
       const label = slot.toLowerCase();
-      if (!confirm('Chụp và lưu danh sách thuê bao còn phải thu tại mốc ' + label + ' ngày ' + date + '? Nếu đã chụp mốc này trước đó, bản chụp cũ sẽ được thay bằng dữ liệu mới.')) return;
+      if (!confirm('Chụp và lưu danh sách thuê bao còn phải thu tại mốc ' + label + ' ngày ' + date + '? Bản chụp cũ vẫn được giữ trong lịch sử; bản mới sẽ dùng để tính lại ngày này. Nếu ngày từng được chốt, sau khi chụp lại bạn cần khóa lại để đưa kết quả mới vào báo cáo chính thức.')) return;
       runServer('captureSnapshot', [slot, date], result => { toast(result.message); reloadData(); });
     }
 
     function changeLock(shouldLock) {
-      const date = $('reportDate').value || todayISO();
+      const date = $('lockDate').value || $('reportDate').value || todayISO();
+      if (date > todayISO()) return toast('Không thể khóa ngày trong tương lai.', true);
+      const dateLabel = date.split('-').reverse().join('/');
       const message = shouldLock
-        ? 'Khóa dữ liệu ngày ' + date + '? Sau khi khóa, chương trình sẽ không cho chụp lại hoặc tự tính lại cho đến khi bạn chủ động mở khóa.'
-        : 'Mở khóa ngày ' + date + '? Bạn có thể chụp lại các mốc và cập nhật kết quả tính toán.';
+        ? 'Bạn đang khóa dữ liệu ngày ' + dateLabel + '. Sau khi khóa, chương trình sẽ giữ nguyên kết quả và không cho chụp lại cho đến khi chủ động mở khóa. Tiếp tục?'
+        : 'Bạn đang mở khóa dữ liệu ngày ' + dateLabel + '. Bản số liệu đã chốt vẫn được giữ để xuất báo cáo. Nếu chụp lại ngày này, trạng thái sẽ chuyển sang CHỜ CHỐT LẠI và cần khóa lại để tính số liệu mới. Tiếp tục?';
       if (!confirm(message)) return;
-      runServer('setDayLock', [date, shouldLock], result => { toast(result.message); reloadData(); });
+      runServer('setDayLock', [date, shouldLock], result => {
+        $('reportDate').value = date;
+        $('lockDate').value = date;
+        toast(result.message);
+        reloadData();
+      });
+    }
+
+    function lockAllDaysThroughSelectedDate() {
+      if (!APP.isAdmin) return toast('Chỉ quản trị viên mới được khóa hàng loạt.', true);
+      const throughDate = $('lockDate').value || $('reportDate').value || todayISO();
+      const activeMonth = APP.data && APP.data.activeReportMonth ? APP.data.activeReportMonth : APP.activeReportMonth;
+      if (!activeMonth) return toast('Chưa xác định được kỳ báo cáo đang hoạt động.', true);
+      if (throughDate > todayISO()) return toast('Không thể khóa đến ngày trong tương lai.', true);
+      if (throughDate.substring(0, 7) !== activeMonth) {
+        return toast('Chỉ khóa hàng loạt trong kỳ đang hoạt động ' + activeMonth + '. Hãy chọn ngày thuộc kỳ này.', true);
+      }
+      if (APP.data && APP.data.selectedMonthArchived) return toast('Kỳ này đã lưu trữ, không thể khóa lại.', true);
+
+      const dateLabel = throughDate.split('-').reverse().join('/');
+      const phrase = 'KHOA TAT CA NGAY ' + activeMonth;
+      const typed = prompt(
+        'Bạn đang yêu cầu KHÓA TẤT CẢ các ngày đã có dữ liệu chụp trong kỳ ' + activeMonth + ' từ đầu tháng đến hết ngày ' + dateLabel + '.\n\n' +
+        'Mỗi ngày sẽ được chốt theo các mốc chụp hợp lệ đã lưu cho chính ngày đó. Những ngày đã khóa sẽ được giữ nguyên và bỏ qua; ngày chưa có mốc chụp sẽ không được khóa. Thao tác không xóa hoặc ghi đè lịch sử chụp.\n\n' +
+        'Để xác nhận, nhập chính xác: ' + phrase
+      );
+      if (typed === null) return;
+      if (typed.trim() !== phrase) return toast('Nội dung xác nhận chưa đúng. Không có ngày nào được khóa.', true);
+
+      const button = $('lockAllDaysButton');
+      if (button) button.disabled = true;
+      runServer('lockAllDays', [throughDate], result => {
+        const count = Number(result && result.lockedCount || 0);
+        toast(result.message || ('Đã khóa ' + count + ' ngày có dữ liệu chụp.'));
+        $('reportDate').value = throughDate;
+        $('lockDate').value = throughDate;
+        reloadData();
+      }, error => {
+        if (button) button.disabled = false;
+      });
+    }
+
+    function unlockAllDaysThroughSelectedDate() {
+      if (!APP.isAdmin) return toast('Chỉ quản trị viên mới được mở khóa hàng loạt.', true);
+      const throughDate = $('lockDate').value || $('reportDate').value || todayISO();
+      const activeMonth = APP.data && APP.data.activeReportMonth ? APP.data.activeReportMonth : APP.activeReportMonth;
+      if (!activeMonth) return toast('Chưa xác định được kỳ báo cáo đang hoạt động.', true);
+      if (throughDate > todayISO()) return toast('Không thể mở khóa đến ngày trong tương lai.', true);
+      if (throughDate.substring(0, 7) !== activeMonth) {
+        return toast('Chỉ mở khóa hàng loạt trong kỳ đang hoạt động ' + activeMonth + '. Hãy chọn ngày thuộc kỳ này.', true);
+      }
+      if (APP.data && APP.data.selectedMonthArchived) return toast('Kỳ này đã lưu trữ, không thể mở khóa.', true);
+
+      const dateLabel = throughDate.split('-').reverse().join('/');
+      const phrase = 'MO HET NGAY ' + activeMonth;
+      const typed = prompt(
+        'Bạn đang yêu cầu mở khóa TẤT CẢ ngày đã khóa trong kỳ ' + activeMonth + ' từ đầu tháng đến hết ngày ' + dateLabel + '.\n\n' +
+        'Thao tác chỉ mở khóa để cho phép điều chỉnh; KHÔNG xóa bản chụp, lịch sử hoặc JSON kết quả đã chốt. Báo cáo vẫn dùng bản chốt cũ cho đến khi một ngày được chụp lại; ngày chụp lại phải khóa lại mới được tính vào báo cáo chính thức.\n\n' +
+        'Lưu ý: Ngày mở khóa nhưng chưa chụp lại vẫn giữ bản chốt cũ. Ngày đã chụp lại phải khóa lại trước khi reset.\n\n' +
+        'Để xác nhận, nhập chính xác: ' + phrase
+      );
+      if (typed === null) return;
+      if (typed.trim() !== phrase) return toast('Nội dung xác nhận chưa đúng. Không có ngày nào được mở khóa.', true);
+
+      runServer('unlockAllDays', [throughDate], result => {
+        const count = Number(result && result.openedCount || 0);
+        toast(result.message || ('Đã mở khóa ' + count + ' ngày.'));
+        $('reportDate').value = throughDate;
+        reloadData();
+      });
     }
 
     function renderSnapshotCards() {
@@ -220,14 +797,27 @@
       const order = ['SÁNG','TRƯA','CHIỀU'];
       $('snapshotCards').innerHTML = order.map(slot => {
         const s = bySlot[slot];
-        return `<div class="snapshot-card"><div class="snapshot-top"><span class="snapshot-label">${slot}</span><span class="snapshot-status">${s ? 'ĐÃ LƯU' : 'CHƯA CHỤP'}</span></div><div class="snapshot-count">${s ? fmtNum(s.count) : '—'}</div><div class="snapshot-note">${s ? 'Ghi nhận lúc ' + esc(s.time || 'Không rõ thời gian') : 'Chưa có dữ liệu tại mốc này'}</div></div>`;
+        const displaySlot = slot.charAt(0) + slot.slice(1).toLowerCase();
+        return `<div class="snapshot-card"><div class="snapshot-top"><span class="snapshot-label">${displaySlot}</span><span class="snapshot-status">${s ? 'Đã lưu' : 'Chưa chụp'}</span></div><div class="snapshot-count">${s ? fmtNum(s.count) : '—'}</div><div class="snapshot-note">${s ? 'Ghi nhận lúc ' + esc(s.time || 'Không rõ thời gian') : 'Chưa có dữ liệu tại mốc này'}</div></div>`;
       }).join('');
       const locked = !!(APP.data.lock && APP.data.lock.locked);
-      $('lockBadge').textContent = locked ? 'ĐÃ KHÓA DỮ LIỆU' : 'CHƯA KHÓA';
-      $('lockBadge').className = locked ? 'pill pill-green' : 'pill pill-amber';
-      $('lockButton').classList.toggle('hidden', locked);
-      $('unlockButton').classList.toggle('hidden', !locked);
-      ['captureMorning','captureNoon','captureEvening'].forEach(id => $(id).disabled = locked);
+      const archived = !!APP.data.selectedMonthArchived;
+      $('lockBadge').textContent = archived ? 'Kỳ đã lưu trữ' : (locked ? 'Đã khóa dữ liệu' : 'Chưa khóa');
+      $('lockBadge').className = (locked || archived) ? 'pill pill-green' : 'pill pill-amber';
+      $('lockButton').classList.toggle('hidden', !APP.isAdmin || locked);
+      $('unlockButton').classList.toggle('hidden', !APP.isAdmin || !locked);
+      ['captureMorning','captureNoon','captureEvening'].forEach(id => { $(id).classList.toggle('hidden', !APP.isAdmin); $(id).disabled = locked || archived || !APP.isAdmin; });
+      $('lockButton').disabled = archived; $('unlockButton').disabled = archived;
+      const bulkLockButton = $('lockAllDaysButton');
+      if (bulkLockButton) {
+        bulkLockButton.disabled = archived || !APP.isAdmin;
+        bulkLockButton.title = 'Khóa tất cả ngày đã có dữ liệu chụp trong kỳ ' + (APP.data.activeReportMonth || APP.activeReportMonth || '') + ' đến ngày được chọn. Ngày đã khóa được giữ nguyên.';
+      }
+      const bulkUnlockButton = $('unlockAllDaysButton');
+      if (bulkUnlockButton) {
+        bulkUnlockButton.disabled = archived || !APP.isAdmin;
+        bulkUnlockButton.title = 'Mở khóa các ngày đã khóa trong kỳ ' + (APP.data.activeReportMonth || APP.activeReportMonth || '') + ' đến ngày được chọn. Không xóa bản chụp.';
+      }
     }
 
     function renderSummary() {
@@ -239,25 +829,276 @@
       $('kpiBaselineFoot').textContent = s.baselineSlot ? 'Mẫu số lấy từ mốc ' + s.baselineSlot.toLowerCase() : 'Chưa có bản chụp đầu ngày';
       $('kpiRateFoot').textContent = fmtNum(s.totalDone) + ' / ' + fmtNum(s.baselineCount) + ' thuê bao';
       const m = APP.data.monthSummary || {};
+      if (m.archived) $('overallNote').textContent = 'Kỳ ' + (m.month || '') + ' đã chốt và lưu trữ lúc ' + (m.archivedAt || '') + '. Báo cáo giữ nguyên số liệu đã chốt.';
       $('kpiOverallRate').textContent = fmtPct(m.totalRate);
-      $('kpiOverallFoot').textContent = fmtNum(m.totalDone) + ' / ' + fmtNum(m.workloadCount) + ' thuê bao duy nhất';
+      $('kpiOverallFoot').textContent = fmtNum(m.totalDone) + ' / ' + fmtNum(m.workloadCount) + ' lượt thuê bao đầu ngày · ' + fmtNum(m.frozenDayCount || 0) + ' ngày đã chốt';
       $('monthLabel').textContent = m.month || 'Chưa có tháng';
-      $('dailyHistoryTable').innerHTML = (m.days || []).length ? m.days.map(d => `<tr><td><b>${esc(d.date.split('-').reverse().join('/'))}</b></td><td class="num">${fmtNum(d.baselineCount)}</td><td class="num">${fmtNum(d.totalDone)}</td><td class="num">${fmtNum(d.currentCount)}</td><td class="num">${fmtNum(d.deferredCount)}</td><td class="num"><b>${fmtPct(d.totalRate)}</b><div class="progress"><span style="width:${Math.max(0,Math.min(100,d.totalRate*100))}%"></span></div></td><td>${d.locked ? '<span class="pill pill-green">Đã khóa</span>' : '<span class="pill pill-amber">Đang mở</span>'}</td></tr>`).join('') : '<tr><td colspan="7" class="empty">Chưa có dữ liệu chụp trong tháng.</td></tr>';
-      $('overallNote').textContent = `Tỷ lệ tổng kỳ ${m.month || ''}: ${fmtNum(m.totalDone)} thuê bao đã xử lý / ${fmtNum(m.workloadCount)} thuê bao duy nhất đã xuất hiện trong các lần chụp; ${fmtNum(m.deferredCount)} thuê bao đang ở trạng thái Xử lý sau. Mốc dữ liệu cuối: ${m.lastCapturedAt || 'chưa có'}.`;
-      $('stageTable').innerHTML = (s.stages || []).length ? s.stages.map(x => `<tr><td><b>${esc(x.slot)}</b><div class="muted" style="font-size:10px">${esc(x.time)}</div></td><td class="num">${fmtNum(x.count)}</td><td class="num">${x.slot === s.baselineSlot ? '—' : fmtNum(x.removedSincePrevious) + '<div class="muted">+' + fmtPct(x.intervalRate) + '</div>'}</td><td class="num">${x.slot === s.baselineSlot ? '—' : fmtNum(x.movedToDeferred)}</td><td class="num">${fmtNum(x.cumulativeDone)}</td><td class="num"><b>${fmtPct(x.cumulativeRate)}</b><div class="progress"><span style="width:${Math.max(0,Math.min(100,x.cumulativeRate*100))}%"></span></div></td></tr>`).join('') : '<tr><td colspan="6" class="empty">Chưa có dữ liệu chụp. Hãy lưu mốc sáng trước.</td></tr>';
+      $('dailyHistoryTable').innerHTML = (m.days || []).length ? m.days.map(d => `<tr><td><b>${esc(d.date.split('-').reverse().join('/'))}</b></td><td class="num">${fmtNum(d.baselineCount)}</td><td class="num">${fmtNum(d.totalDone)}</td><td class="num">${fmtNum(d.currentCount)}</td><td class="num">${fmtNum(d.deferredCount)}</td><td class="num"><b>${fmtPct(d.totalRate)}</b><div class="progress"><span style="width:${Math.max(0,Math.min(100,d.totalRate*100))}%"></span></div></td><td>${d.frozen ? (d.locked ? '<span class="pill pill-green">Đã khóa · giữ nguyên</span>' : '<span class="pill pill-blue">Đã chốt · đang mở</span>') : '<span class="pill pill-amber">Chưa chốt · tạm tính</span>'}</td></tr>`).join('') : '<tr><td colspan="7" class="empty">Chưa có dữ liệu chụp trong tháng.</td></tr>';
+      $('overallNote').textContent = m.archived ? ('Kỳ ' + (m.month || '') + ' đã chốt và lưu trữ lúc ' + (m.archivedAt || '') + '. Báo cáo giữ nguyên số liệu đã chốt.') : `Tỷ lệ gộp các ngày đã chốt ${m.month || ''}: ${fmtNum(m.totalDone)} đã xử lý / ${fmtNum(m.workloadCount)} lượt thuê bao đầu ngày = ${fmtPct(m.totalRate)}. Có ${fmtNum(m.frozenDayCount || 0)} ngày đã chốt; ${fmtNum(m.pendingDayCount || 0)} ngày chưa chốt/chờ chốt lại không được cộng vào tỷ lệ tổng. ${fmtNum(m.deferredCount)} lượt chuyển xử lý sau không tính là đã thu.`;
+      $('stageTable').innerHTML = (s.stages || []).length ? s.stages.map(x => `<tr><td><b>${esc(x.slot.charAt(0) + x.slot.slice(1).toLowerCase())}</b><div class="muted" style="font-size:12px">${esc(x.time)}</div></td><td class="num">${fmtNum(x.count)}</td><td class="num">${x.slot === s.baselineSlot ? '—' : fmtNum(x.removedSincePrevious) + '<div class="muted">+' + fmtPct(x.intervalRate) + '</div>'}</td><td class="num">${x.slot === s.baselineSlot ? '—' : fmtNum(x.movedToDeferred)}</td><td class="num">${fmtNum(x.cumulativeDone)}</td><td class="num"><b>${fmtPct(x.cumulativeRate)}</b><div class="progress"><span style="width:${Math.max(0,Math.min(100,x.cumulativeRate*100))}%"></span></div></td></tr>`).join('') : '<tr><td colspan="6" class="empty">Chưa có dữ liệu chụp. Hãy lưu mốc sáng trước.</td></tr>';
       $('teamTable').innerHTML = (s.byTeam || []).length ? s.byTeam.map(x => `<tr><td>${esc(x.team)}</td><td class="num">${fmtNum(x.done)} / ${fmtNum(x.baseline)}</td><td class="num"><b>${fmtPct(x.rate)}</b><div class="progress"><span style="width:${Math.max(0,Math.min(100,x.rate*100))}%"></span></div></td></tr>`).join('') : '<tr><td colspan="3" class="empty">Chưa có dữ liệu xử lý để phân tổ.</td></tr>';
-      $('employeeTable').innerHTML = (s.byEmployee || []).length ? s.byEmployee.map(x => `<tr><td><b>${esc(x.employee)}</b>${x.rate < s.totalRate && x.remain > 0 ? ' <span class="pill pill-amber">Thấp hơn TB</span>' : ''}</td><td>${esc(x.team)}</td><td class="num">${fmtNum(x.baseline)}</td><td class="num">${fmtNum(x.done)}</td><td class="num">${fmtNum(x.remain)}</td><td class="num"><b>${fmtPct(x.rate)}</b><div class="progress"><span style="width:${Math.max(0,Math.min(100,x.rate*100))}%"></span></div></td></tr>`).join('') : '<tr><td colspan="6" class="empty">Chưa có dữ liệu.</td></tr>';
-      $('staffCount').textContent = fmtNum((s.byEmployee || []).length) + ' nhân viên';
+      renderEmployeeReport();
       $('summaryNote').textContent = [s.note || '', s.addedAtLastSnapshot ? 'Có ' + fmtNum(s.addedAtLastSnapshot) + ' thuê bao phát sinh mới ngoài danh sách đầu ngày; không cộng vào số đã xử lý.' : '', s.deferredAtLastSnapshot ? fmtNum(s.deferredAtLastSnapshot) + ' thuê bao đầu ngày đang ở trạng thái Xử lý sau; không tính là đã thu.' : '', 'Quy tắc: chỉ tính đã xử lý khi thuê bao đầu ngày không còn trong danh sách Cần phải thu và không chuyển sang Xử lý sau.'].filter(Boolean).join(' ');
+    }
+
+    function getEmployeeReportData() {
+      const m = APP.data && APP.data.monthSummary ? APP.data.monthSummary : {};
+      const daily = [];
+      (m.days || []).forEach(day => {
+        (day.byEmployee || []).forEach(row => daily.push(Object.assign({}, row, { date: day.date, locked: day.locked, frozen: !!day.frozen, statusLabel: day.statusLabel || '' }))); 
+      });
+      return { month: m.month || '', daily: daily, monthly: m.byEmployee || [] };
+    }
+
+    function updateEmployeeNameFilterOptions() {
+      if (!APP.data) return;
+      const kv = $('employeeKvFilter').value || '';
+      const lockDay = $('employeeLockDayFilter').value || '';
+      const data = getEmployeeReportData();
+      const combined = data.monthly.concat(data.daily);
+      const current = $('employeeNameFilter').value || '';
+      const names = [...new Set(combined.filter(x => (!kv || String(x.maKv || '') === kv) && (!lockDay || normalizeLockDay(x.lockDay) === lockDay)).map(x => String(x.employee || 'Chưa phân công')))].sort((a,b) => a.localeCompare(b, 'vi'));
+      $('employeeNameFilter').innerHTML = '<option value="">Tất cả nhân viên</option>' + names.map(name => `<option value="${esc(name)}">${esc(name)}</option>`).join('');
+      if (names.includes(current)) $('employeeNameFilter').value = current;
+    }
+
+    function populateEmployeeReportFilters() {
+      const data = getEmployeeReportData();
+      const combined = data.monthly.concat(data.daily);
+      const sourceRows = APP.data && APP.data.subscribers ? APP.data.subscribers : [];
+      const kvs = [...new Set(combined.concat(sourceRows).map(x => String(x.maKv || 'Chưa gán MA_KV')))].sort((a,b) => a.localeCompare(b, 'vi', {numeric:true, sensitivity:'base'}));
+      const selectedKv = $('employeeKvFilter').value || APP.employeeFilters.maKv || '';
+      $('employeeKvFilter').innerHTML = '<option value="">Tất cả MA_KV</option>' + kvs.map(kv => `<option value="${esc(kv)}">${esc(kv)}</option>`).join('');
+      if (kvs.includes(selectedKv)) $('employeeKvFilter').value = selectedKv;
+
+      const lockDays = [...new Set(combined.concat(sourceRows).map(x => normalizeLockDay(x.lockDay)).filter(Boolean))]
+        .sort((a,b) => Number(a)-Number(b) || a.localeCompare(b, 'vi'));
+      const selectedLockDay = $('employeeLockDayFilter').value || APP.employeeFilters.lockDay || '';
+      $('employeeLockDayFilter').innerHTML = '<option value="">Tất cả ngày khóa</option>' + lockDays.map(v => `<option value="${esc(v)}">${esc(lockDayLabel(v))}</option>`).join('');
+      if (lockDays.includes(selectedLockDay)) $('employeeLockDayFilter').value = selectedLockDay;
+
+      updateEmployeeNameFilterOptions();
+      const selectedEmployee = $('employeeNameFilter').value || APP.employeeFilters.employee || '';
+      if (selectedEmployee) $('employeeNameFilter').value = selectedEmployee;
+    }
+
+    function applyEmployeeFilters() {
+      APP.employeeFilters = {
+        maKv: $('employeeKvFilter').value || '',
+        employee: $('employeeNameFilter').value || '',
+        lockDay: $('employeeLockDayFilter').value || ''
+      };
+      renderEmployeeReport();
+      toast('Đã lọc báo cáo theo MA_KV, nhân viên và ngày khóa.');
+    }
+
+    function resetEmployeeFilters() {
+      APP.employeeFilters = { maKv: '', employee: '', lockDay: '' };
+      $('employeeKvFilter').value = '';
+      $('employeeLockDayFilter').value = '';
+      updateEmployeeNameFilterOptions();
+      $('employeeNameFilter').value = '';
+      renderEmployeeReport();
+      toast('Đã xóa bộ lọc báo cáo nhân viên.');
+    }
+
+    function setEmployeeReportMode(mode) {
+      APP.employeeReportMode = mode === 'monthly' ? 'monthly' : 'daily';
+      $('employeeDailyReportPanel').classList.toggle('hidden', APP.employeeReportMode !== 'daily');
+      $('employeeMonthlyReportPanel').classList.toggle('hidden', APP.employeeReportMode !== 'monthly');
+      $('employeeDailyTab').classList.toggle('active', APP.employeeReportMode === 'daily');
+      $('employeeMonthlyTab').classList.toggle('active', APP.employeeReportMode === 'monthly');
+    }
+
+    function employeeSessionSlotLabel(slot) {
+      const labels = { 'SÁNG': 'Sáng', 'TRƯA': 'Trưa', 'CHIỀU': 'Chiều' };
+      return labels[String(slot || '').toUpperCase()] || String(slot || '');
+    }
+
+    function renderEmployeeSessionDeltaCell(row) {
+      const deltas = Array.isArray(row && row.sessionDeltas) ? row.sessionDeltas : [];
+      if (!deltas.length) return '<span class="employee-session-delta no-data">Chưa đủ mốc chụp</span>';
+      return '<div class="employee-session-deltas">' + deltas.map(item => {
+        const reduced = Number(item.reduced || 0);
+        const deferred = Number(item.deferred || 0);
+        const label = employeeSessionSlotLabel(item.fromSlot) + ' → ' + employeeSessionSlotLabel(item.toSlot);
+        return '<span class="employee-session-delta" title="Số thuê bao rời danh sách Cần phải thu ở khoảng ' + esc(label) + '. Thuê bao chuyển Xử lý sau được tách riêng.">' +
+          '<span class="session-delta-count ' + (reduced > 0 ? '' : 'zero') + '">' + (reduced > 0 ? '↓ ' : '') + fmtNum(reduced) + '</span>' +
+          '<span class="session-delta-label">' + esc(label) + '</span>' +
+          (deferred > 0 ? '<span class="session-delta-deferred">↪ ' + fmtNum(deferred) + ' xử lý sau</span>' : '') +
+          '</span>';
+      }).join('') + '</div>';
+    }
+
+    function employeeSessionDeltaText(row) {
+      const deltas = Array.isArray(row && row.sessionDeltas) ? row.sessionDeltas : [];
+      if (!deltas.length) return 'Chưa đủ mốc chụp';
+      return deltas.map(item => {
+        const reduced = Number(item.reduced || 0);
+        const deferred = Number(item.deferred || 0);
+        let text = (reduced > 0 ? '↓ ' : '') + fmtNum(reduced) + ' ' + employeeSessionSlotLabel(item.fromSlot) + '→' + employeeSessionSlotLabel(item.toSlot);
+        if (deferred > 0) text += ' · ↪ ' + fmtNum(deferred) + ' sau';
+        return text;
+      }).join(' | ');
+    }
+
+    function renderEmployeeReport() {
+      if (!APP.data) return;
+      populateEmployeeReportFilters();
+      const data = getEmployeeReportData();
+      const filters = APP.employeeFilters || { maKv: '', employee: '', lockDay: '' };
+      const matches = row =>
+        (!filters.maKv || String(row.maKv || '') === filters.maKv) &&
+        (!filters.employee || String(row.employee || 'Chưa phân công') === filters.employee) &&
+        (!filters.lockDay || normalizeLockDay(row.lockDay) === filters.lockDay);
+      const daily = data.daily.filter(matches).sort((a,b) => String(b.date).localeCompare(String(a.date)) || Number(a.rate || 0) - Number(b.rate || 0) || String(a.maKv).localeCompare(String(b.maKv), 'vi'));
+      const monthly = data.monthly.filter(matches).sort((a,b) => Number(a.rate || 0) - Number(b.rate || 0) || Number(b.remain || 0) - Number(a.remain || 0) || String(a.maKv).localeCompare(String(b.maKv), 'vi'));
+      const totals = monthly.reduce((sum, row) => {
+        sum.baseline += Number(row.baseline || 0); sum.done += Number(row.done || 0);
+        sum.remain += Number(row.remain || 0); sum.deferred += Number(row.deferred || 0);
+        return sum;
+      }, { baseline: 0, done: 0, remain: 0, deferred: 0 });
+      const totalRate = totals.baseline ? totals.done / totals.baseline : 0;
+      $('employeeReportKpis').innerHTML = [
+        ['Đầu kỳ trong phạm vi lọc', fmtNum(totals.baseline)],
+        ['Đã xử lý', fmtNum(totals.done)],
+        ['Còn phải thu', fmtNum(totals.remain) + (totals.deferred ? ' · ' + fmtNum(totals.deferred) + ' xử lý sau' : '')],
+        ['Tỷ lệ tổng các ngày đã chốt', fmtPct(totalRate)]
+      ].map((x,i) => `<div class="employee-kpi ${i===3?'employee-kpi-accent':''}"><span>${x[0]}</span><strong>${x[1]}</strong></div>`).join('');
+      const filterLabels = [];
+      if (filters.maKv) filterLabels.push('MA_KV: ' + filters.maKv);
+      if (filters.employee) filterLabels.push('Nhân viên: ' + filters.employee);
+      if (filters.lockDay) filterLabels.push('Ngày khóa: ' + lockDayLabel(filters.lockDay));
+      $('employeeFilterHint').textContent = filterLabels.length ? 'Đang lọc: ' + filterLabels.join(' · ') : 'Đang hiển thị toàn bộ nhân viên.';
+      const employeeCount = new Set(monthly.map(x => String(x.maKv || '') + '¦' + String(x.employee || ''))).size;
+      $('employeeReportCount').textContent = fmtNum(employeeCount) + ' nhân viên · ' + (data.month || 'chưa có tháng');
+      $('employeeDailyReportTable').innerHTML = daily.length ? daily.map(x => `<tr>
+        <td><b>${esc((x.date || '').split('-').reverse().join('/'))}</b>${x.frozen ? (x.locked ? '<div><span class="pill pill-green">Đã khóa · giữ nguyên</span></div>' : '<div><span class="pill pill-blue">Đã chốt · đang mở</span></div>') : '<div><span class="pill pill-amber">Chưa chốt · tạm tính</span></div>'}</td>
+        <td><b>${esc(x.maKv || 'Chưa gán')}</b></td><td>${esc(lockDayLabel(x.lockDay))}</td><td><b>${esc(x.employee || 'Chưa phân công')}</b></td><td>${esc(x.team || 'Chưa phân tổ')}</td>
+        <td>${renderEmployeeSessionDeltaCell(x)}</td>
+        <td class="num">${fmtNum(x.baseline)}</td><td class="num">${fmtNum(x.done)}</td><td class="num">${fmtNum(x.remain)}</td><td class="num">${fmtNum(x.deferred)}</td>
+        <td class="num rate-cell ${Number(x.rate||0)<0.5?'rate-low':''}">${fmtPct(x.rate)}</td><td>${x.frozen ? (x.locked ? '<span class="pill pill-green">Đã khóa</span>' : '<span class="pill pill-blue">Đã chốt, đang mở</span>') : '<span class="pill pill-amber">Chưa chốt</span>'}</td></tr>`).join('') : '<tr><td colspan="12" class="empty">Không có kết quả theo ngày phù hợp với bộ lọc. Hãy kiểm tra ngày chụp hoặc chọn lại bộ lọc.</td></tr>';
+      $('employeeMonthlyReportTable').innerHTML = monthly.length ? monthly.map(x => `<tr>
+        <td><b>${esc(x.maKv || 'Chưa gán')}</b></td><td>${esc(lockDayLabel(x.lockDay))}</td><td><b>${esc(x.employee || 'Chưa phân công')}</b></td><td>${esc(x.team || 'Chưa phân tổ')}</td>
+        <td class="num">${fmtNum(x.baseline)}</td><td class="num">${fmtNum(x.done)}</td><td class="num">${fmtNum(x.remain)}</td><td class="num">${fmtNum(x.deferred)}</td>
+        <td class="num rate-cell ${Number(x.rate||0)<0.5?'rate-low':''}">${fmtPct(x.rate)}</td></tr>`).join('') : '<tr><td colspan="9" class="empty">Chưa có kết quả lũy kế tháng phù hợp với bộ lọc.</td></tr>';
+      $('employeeMonthlyNote').textContent = `Tháng ${data.month || ''}: chỉ tổng hợp các ngày có bản chốt hợp lệ. Tỷ lệ tổng trong phạm vi lọc = ${fmtNum(totals.done)} đã xử lý / ${fmtNum(totals.baseline)} lượt thuê bao đầu ngày của các ngày đã chốt = ${fmtPct(totalRate)}. Thuê bao còn tồn được tính vào mẫu số của từng ngày mà thuê bao còn nằm trong danh sách; đây là tỷ lệ gộp theo khối lượng từng ngày, không phải tỷ lệ khách hàng duy nhất cả tháng.`;
+      setEmployeeReportMode(APP.employeeReportMode || 'daily');
+    }
+
+    function renderOutstandingFilters() {
+      if (!APP.data) return;
+      const all = APP.data.subscribers || [];
+      const kvSelect = $('outstandingKvFilter');
+      const previousKv = kvSelect.value;
+      const kvs = [...new Set(all.map(r => String(r.maKv || 'Chưa gán MA_KV').trim() || 'Chưa gán MA_KV'))]
+        .sort((a,b) => a.localeCompare(b, 'vi', {numeric:true, sensitivity:'base'}));
+      kvSelect.innerHTML = '<option value="">Tất cả MA_KV</option>' + kvs.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+      if (kvs.includes(previousKv)) kvSelect.value = previousKv;
+
+      const lockDaySelect = $('outstandingLockDayFilter');
+      const previousLockDay = lockDaySelect.value;
+      const lockDays = [...new Set(all.map(r => normalizeLockDay(r.lockDay)).filter(Boolean))]
+        .sort((a,b) => Number(a)-Number(b) || a.localeCompare(b, 'vi'));
+      lockDaySelect.innerHTML = '<option value="">Tất cả ngày khóa</option>' + lockDays.map(v => `<option value="${esc(v)}">${esc(lockDayLabel(v))}</option>`).join('');
+      if (lockDays.includes(previousLockDay)) lockDaySelect.value = previousLockDay;
+      updateOutstandingEmployeeFilterOptions(true);
+    }
+
+    function updateOutstandingEmployeeFilterOptions(preserveCurrent) {
+      if (!APP.data) return;
+      const kv = $('outstandingKvFilter').value || '';
+      const lockDay = $('outstandingLockDayFilter').value || '';
+      const select = $('outstandingEmployeeFilter');
+      const previous = preserveCurrent ? select.value : '';
+      const rows = (APP.data.subscribers || []).filter(r =>
+        (!kv || String(r.maKv || 'Chưa gán MA_KV').trim() === kv) &&
+        (!lockDay || normalizeLockDay(r.lockDay) === lockDay));
+      const names = [...new Set(rows.map(r => String(r.employee || 'Chưa phân công').trim() || 'Chưa phân công'))]
+        .sort((a,b) => a.localeCompare(b, 'vi', {numeric:true, sensitivity:'base'}));
+      select.innerHTML = '<option value="">Tất cả nhân viên</option>' + names.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
+      if (names.includes(previous)) select.value = previous;
+    }
+
+    function onOutstandingKvFilterChange() {
+      APP.outstandingPage = 1;
+      updateOutstandingEmployeeFilterOptions(false);
+      renderOutstanding();
+    }
+
+    function onOutstandingLockDayFilterChange() {
+      APP.outstandingPage = 1;
+      updateOutstandingEmployeeFilterOptions(false);
+      renderOutstanding();
+    }
+
+    function clearOutstandingFilters() {
+      APP.outstandingPage = 1;
+      $('outstandingKvFilter').value = '';
+      $('outstandingLockDayFilter').value = '';
+      $('outstandingSearch').value = '';
+      updateOutstandingEmployeeFilterOptions(false);
+      $('outstandingEmployeeFilter').value = '';
+      renderOutstanding();
+    }
+
+    function changeOutstandingPage(nextPage) {
+      const page = Number(nextPage || 1);
+      APP.outstandingPage = Math.max(1, Math.min(APP.outstandingPageCount || 1, Number.isFinite(page) ? Math.floor(page) : 1));
+      renderOutstanding();
+      const table = document.querySelector('#outstandingTable');
+      if (table) table.closest('.table-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
 
     function renderOutstanding() {
       if (!APP.data) return;
       const q = ($('outstandingSearch').value || '').toLowerCase().trim();
-      const rows = (APP.data.subscribers || []).filter(r => !q || [r.maTb,r.maTt,r.customer,r.employee,r.team,r.address].join(' ').toLowerCase().includes(q));
-      $('outstandingCount').textContent = fmtNum(rows.length) + ' thuê bao';
-      $('outstandingTable').innerHTML = rows.slice(0,250).map(r => `<tr><td><b>${esc(r.maTb)}</b></td><td>${esc(r.customer)}</td><td>${esc(r.employee)}</td><td>${esc(shortTeam(r.team))}</td><td class="num">${fmtNum(r.debt)}</td><td>${r.latestReason ? `<span class="pill">${esc(r.latestReason.reason)}</span>` : '<span class="muted">Chưa ghi nhận</span>'}</td><td><button class="btn btn-soft btn-small" onclick="openReasonFor('${encodeURIComponent(r.maTb)}')">Nhập lý do</button></td></tr>`).join('') || '<tr><td colspan="7" class="empty">Không tìm thấy thuê bao phù hợp.</td></tr>';
-      if (rows.length > 250) $('outstandingTable').insertAdjacentHTML('beforeend', `<tr><td colspan="7" class="empty">Đang hiển thị 250/${fmtNum(rows.length)} thuê bao. Hãy nhập từ khóa để lọc thêm.</td></tr>`);
+      const selectedKv = $('outstandingKvFilter').value || '';
+      const selectedEmployee = $('outstandingEmployeeFilter').value || '';
+      const selectedLockDay = $('outstandingLockDayFilter').value || '';
+      const all = APP.data.subscribers || [];
+      const rows = all.filter(r => {
+        const kv = String(r.maKv || 'Chưa gán MA_KV').trim() || 'Chưa gán MA_KV';
+        const employee = String(r.employee || 'Chưa phân công').trim() || 'Chưa phân công';
+        const matchesKv = !selectedKv || kv === selectedKv;
+        const matchesEmployee = !selectedEmployee || employee === selectedEmployee;
+        const matchesLockDay = !selectedLockDay || normalizeLockDay(r.lockDay) === selectedLockDay;
+        const matchesSearch = !q || [r.maTb,r.maTt,r.maKv,r.customer,r.employee,r.team,r.address,r.lockDay].join(' ').toLowerCase().includes(q);
+        return matchesKv && matchesEmployee && matchesLockDay && matchesSearch;
+      });
+      const filterActive = Boolean(selectedKv || selectedEmployee || selectedLockDay || q);
+      $('outstandingCount').textContent = filterActive
+        ? `${fmtNum(rows.length)} / ${fmtNum(all.length)} thuê bao`
+        : `${fmtNum(rows.length)} thuê bao`;
+      const labels = [];
+      if (selectedKv) labels.push('MA_KV: ' + selectedKv);
+      if (selectedEmployee) labels.push('Nhân viên: ' + selectedEmployee);
+      if (selectedLockDay) labels.push('Ngày khóa: ' + lockDayLabel(selectedLockDay));
+      if (q) labels.push('Từ khóa: ' + q);
+      $('outstandingFilterSummary').textContent = filterActive
+        ? `Đang lọc ${fmtNum(rows.length)} / ${fmtNum(all.length)} thuê bao · ${labels.join(' · ')}`
+        : `Đang hiển thị toàn bộ ${fmtNum(all.length)} thuê bao còn phải thu.`;
+
+      const pageSize = APP.outstandingPageSize || 30;
+      const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+      APP.outstandingPageCount = pageCount;
+      APP.outstandingPage = Math.max(1, Math.min(APP.outstandingPage || 1, pageCount));
+      const startIndex = (APP.outstandingPage - 1) * pageSize;
+      const pageRows = rows.slice(startIndex, startIndex + pageSize);
+      const endIndex = Math.min(startIndex + pageRows.length, rows.length);
+
+      $('outstandingTable').innerHTML = pageRows.map(r => `<tr><td><b>${esc(r.maTb)}</b></td><td><span class="pill">${esc(r.maKv || 'Chưa gán')}</span></td><td>${esc(lockDayLabel(r.lockDay))}</td><td>${esc(r.customer)}</td><td>${esc(r.employee)}</td><td>${esc(shortTeam(r.team))}</td><td class="num">${fmtNum(r.debt)}</td><td>${r.latestReason ? `<span class="pill">${esc(r.latestReason.reason)}</span>` : '<span class="muted">Chưa ghi nhận</span>'}</td><td><button class="btn btn-soft btn-small" data-open-reason="${esc(r.maTb)}">Nhập lý do</button></td></tr>`).join('') || '<tr><td colspan="9" class="empty">Không tìm thấy thuê bao phù hợp với bộ lọc.</td></tr>';
+      $('outstandingTable').querySelectorAll('[data-open-reason]').forEach(button => button.addEventListener('click', () => openReasonFor(button.dataset.openReason)));
+
+      const rangeText = rows.length
+        ? `Đang xem ${fmtNum(startIndex + 1)}–${fmtNum(endIndex)} / ${fmtNum(rows.length)} thuê bao · 30 thuê bao/trang.`
+        : 'Không có thuê bao phù hợp · 0 thuê bao/trang.';
+      $('outstandingPageInfo').textContent = rangeText;
+      $('outstandingPageCurrent').textContent = `Trang ${fmtNum(APP.outstandingPage)}/${fmtNum(pageCount)}`;
+      $('outstandingFirstPage').disabled = APP.outstandingPage <= 1;
+      $('outstandingPrevPage').disabled = APP.outstandingPage <= 1;
+      $('outstandingNextPage').disabled = APP.outstandingPage >= pageCount;
+      $('outstandingLastPage').disabled = APP.outstandingPage >= pageCount;
     }
     function shortTeam(team) { return String(team || '').replace('Tổ Kỹ thuật Địa bàn ', ''); }
 
@@ -336,18 +1177,381 @@
       });
     }
 
-    function exportThreeDayExcel() {
+    function currentEmployeeReportFilters() {
+      return {
+        maKv: $('employeeKvFilter').value || '',
+        employee: $('employeeNameFilter').value || '',
+        lockDay: $('employeeLockDayFilter').value || ''
+      };
+    }
+
+    function downloadBase64File(result, fallbackName) {
+      const binary = atob(result.base64); const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+      const blob = new Blob([bytes], {type: result.mimeType || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
+      const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = result.filename || fallbackName;
+      document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+
+    function exportEmployeeRateExcel() {
       const date = $('reportDate').value || todayISO();
-      runServer('getThreeDayExcel', [date], result => {
+      const filters = currentEmployeeReportFilters();
+      runServer('getEmployeeRateExcel', [date, filters], result => {
         try {
-          const binary = atob(result.base64); const bytes = new Uint8Array(binary.length);
-          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
-          const blob = new Blob([bytes], {type: result.mimeType || 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'});
-          const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = result.filename; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(url);
-          const counts = (result.counts || []).map(x => x.label + ': ' + x.count).join(' · ');
-          toast('Đã xuất Excel. ' + counts);
-        } catch (e) { toast('Không tạo được file tải xuống: ' + e.message, true); }
+          downloadBase64File(result, 'BAO_CAO_TY_LE_THU_NHAN_VIEN_' + date.substring(0,7) + '.xlsx');
+          toast('Đã xuất Excel tỷ lệ thu theo từng ngày và tỷ lệ tổng lũy kế.');
+        } catch (e) { toast('Không tạo được file Excel báo cáo: ' + e.message, true); }
       });
+    }
+
+    function shareEmployeeReportImage() {
+      if (!APP.data) return toast('Chưa có dữ liệu báo cáo để tạo hình.', true);
+      const data = getEmployeeReportData();
+      const filters = currentEmployeeReportFilters();
+      const matches = row => (!filters.maKv || String(row.maKv || '') === filters.maKv) &&
+        (!filters.employee || String(row.employee || 'Chưa phân công') === filters.employee) &&
+        (!filters.lockDay || normalizeLockDay(row.lockDay) === filters.lockDay);
+      const monthlyMode = APP.employeeReportMode === 'monthly';
+      const rows = (monthlyMode ? data.monthly.filter(matches) : data.daily.filter(matches)).slice(0, 45);
+      if (!rows.length) return toast('Không có dòng báo cáo nào phù hợp với bộ lọc.', true);
+      const title = monthlyMode ? 'BÁO CÁO LŨY KẾ THÁNG THEO NHÂN VIÊN' : 'BÁO CÁO TỶ LỆ THU TỪNG NGÀY THEO NHÂN VIÊN';
+      const headers = monthlyMode
+        ? ['MA_KV','NGÀY KHÓA','TÊN NHÂN VIÊN','TỔ','ĐẦU KỲ','ĐÃ XỬ LÝ','CÒN PHẢI THU','XỬ LÝ SAU','TỶ LỆ TỔNG']
+        : ['NGÀY','MA_KV','NGÀY KHÓA','TÊN NHÂN VIÊN','TỔ','GIẢM THEO BUỔI','ĐẦU NGÀY','ĐÃ XỬ LÝ','CÒN PHẢI THU','XỬ LÝ SAU','TỶ LỆ NGÀY'];
+      const matrix = rows.map(x => monthlyMode
+        ? [x.maKv || 'Chưa gán', lockDayLabel(x.lockDay), x.employee || 'Chưa phân công', x.team || 'Chưa phân tổ', fmtNum(x.baseline), fmtNum(x.done), fmtNum(x.remain), fmtNum(x.deferred), fmtPct(x.rate)]
+        : [(x.date || '').split('-').reverse().join('/'), x.maKv || 'Chưa gán', lockDayLabel(x.lockDay), x.employee || 'Chưa phân công', x.team || 'Chưa phân tổ', employeeSessionDeltaText(x), fmtNum(x.baseline), fmtNum(x.done), fmtNum(x.remain), fmtNum(x.deferred), fmtPct(x.rate)]);
+      const rowH = 44, left = 42, top = 260, headerH = 48;
+      const widths = monthlyMode ? [145,130,280,270,130,130,150,130,150] : [125,130,120,250,240,220,115,115,135,115,130];
+      const width = widths.reduce((a,b)=>a+b,0) + left*2;
+      const height = top + headerH + matrix.length*rowH + 90;
+      const canvas = document.createElement('canvas'); canvas.width = width; canvas.height = height;
+      const ctx = canvas.getContext('2d');
+      ctx.fillStyle = '#f2f6f9'; ctx.fillRect(0,0,width,height);
+      const gradient = ctx.createLinearGradient(0,0,width,0); gradient.addColorStop(0,'#0b3b57'); gradient.addColorStop(1,'#0b91ad');
+      ctx.fillStyle = gradient; roundRect(ctx,left,24,width-left*2,175,22,true,false);
+      ctx.fillStyle = '#eaf5fa'; ctx.font = 'bold 18px Arial'; ctx.fillText('TRUNG TÂM VIỄN THÔNG TÂN AN HỘI',left+26,62);
+      ctx.fillStyle = '#fff'; ctx.font = 'bold 30px Arial'; ctx.fillText(title,left+26,112);
+      ctx.font = '16px Arial'; ctx.fillStyle = '#eaf5fa';
+      const monthText = 'Tháng ' + (data.month || '') + ' · ' + fmtNum(rows.length) + ' dòng';
+      ctx.fillText(monthText,left+26,148);
+      const labels = [];
+      if (filters.maKv) labels.push('MA_KV: '+filters.maKv);
+      if (filters.employee) labels.push('Nhân viên: '+filters.employee);
+      if (filters.lockDay) labels.push('Ngày khóa: '+lockDayLabel(filters.lockDay));
+      ctx.font = '14px Arial'; ctx.fillText(labels.length ? labels.join(' · ') : 'Phạm vi: tất cả MA_KV, nhân viên và ngày khóa',left+26,176);
+      let x=left;
+      ctx.fillStyle='#e5eef4'; ctx.fillRect(left,top,width-left*2,headerH);
+      ctx.font='bold 13px Arial'; ctx.fillStyle='#173b52';
+      headers.forEach((h,i)=>{ctx.fillText(h,x+9,top+29);x+=widths[i];});
+      matrix.forEach((row,ri)=>{
+        const y=top+headerH+ri*rowH;
+        ctx.fillStyle=ri%2===0?'#fff':'#f8fbfd';ctx.fillRect(left,y,width-left*2,rowH);
+        let xx=left;
+        row.forEach((v,i)=>{
+          let text=String(v);
+          const isSessionDelta = !monthlyMode && i===5;
+          ctx.fillStyle = isSessionDelta && text.indexOf('↓') >= 0 ? '#16834b' : (i=== (monthlyMode?8:10) ? '#075f86' : '#223e50');
+          ctx.font = isSessionDelta ? 'bold 12px Arial' : (i=== (monthlyMode?8:10) ? 'bold 14px Arial' : '13px Arial');
+          const maxWidth=widths[i]-16;
+          while (ctx.measureText(text).width>maxWidth && text.length>3) text=text.slice(0,-2)+'…';
+          ctx.fillText(text,xx+9,y+27);xx+=widths[i];
+        });
+        ctx.strokeStyle='#e5edf2';ctx.beginPath();ctx.moveTo(left,y+rowH);ctx.lineTo(width-left,y+rowH);ctx.stroke();
+      });
+      ctx.fillStyle='#526c7d';ctx.font='13px Arial';
+      ctx.fillText('Báo cáo tổng chỉ cộng ngày đã chốt; mở khóa vẫn giữ bản chốt cũ, chụp lại thì phải khóa lại.',left,height-34);
+      if ((monthlyMode ? data.monthly : data.daily).filter(matches).length > rows.length) ctx.fillText('Ảnh hiển thị 45 dòng đầu; dùng Excel để xem toàn bộ kết quả.',left,height-15);
+      canvas.toBlob(async blob => {
+        if (!blob) return toast('Không tạo được hình báo cáo.', true);
+        const date = $('reportDate').value || todayISO();
+        const filename = 'BAO_CAO_NHAN_VIEN_' + date.substring(0,7) + '.png';
+        const file = new File([blob], filename, {type:'image/png'});
+        try {
+          if (navigator.share && navigator.canShare && navigator.canShare({files:[file]})) {
+            await navigator.share({files:[file], title:'Báo cáo thu cước nhân viên', text:'Báo cáo thu cước Tân An Hội'});
+            toast('Đã mở chức năng chia sẻ hình báo cáo.');
+          } else {
+            const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+            toast('Trình duyệt chưa hỗ trợ gửi hình trực tiếp; đã tải hình PNG để bạn gửi qua Zalo hoặc email.');
+          }
+        } catch (e) {
+          if (e && e.name === 'AbortError') return;
+          const url=URL.createObjectURL(blob); const a=document.createElement('a'); a.href=url; a.download=filename; document.body.appendChild(a); a.click(); a.remove(); setTimeout(()=>URL.revokeObjectURL(url),1000);
+          toast('Không mở được hộp thoại chia sẻ; đã tải hình PNG thay thế.');
+        }
+      }, 'image/png');
+    }
+
+    function getFiberMatrixRange() {
+      const fromDate = $('fiberMatrixFrom').value;
+      const toDate = $('fiberMatrixTo').value;
+      if (!fromDate || !toDate) throw new Error('Vui lòng chọn đầy đủ Từ ngày và Đến ngày cho báo cáo ma trận Fiber.');
+      if (fromDate > toDate) throw new Error('Ngày bắt đầu không được lớn hơn ngày kết thúc.');
+      if (fromDate.substring(0,7) !== toDate.substring(0,7)) throw new Error('Báo cáo ma trận hiện yêu cầu Từ ngày và Đến ngày trong cùng một tháng.');
+      return {from:fromDate,to:toDate,key:fromDate+'|'+toDate};
+    }
+
+    function matrixRankColor(value, values) {
+      const n = Math.max(0, Number(value) || 0);
+      if (!n) return '#F8FAFC';
+      const unique = [...new Set(values.map(v=>Math.max(0,Number(v)||0)).filter(v=>v>0))].sort((a,b)=>a-b);
+      const rank = unique.indexOf(n);
+      const ratio = unique.length <= 1 ? 0.25 : rank / (unique.length - 1);
+      const palette = ['#E2F0D9','#A9D18E','#FFE699','#F4B183','#C00000'];
+      return palette[Math.min(palette.length-1,Math.max(0,Math.round(ratio*(palette.length-1))))];
+    }
+
+    function renderFiberMatrixPreview(data) {
+      const headers = data.headers || [];
+      const rows = data.rows || [];
+      const total = data.totalRow || [];
+      const decreaseRows = data.decreaseRows || [];
+      const totalDecrease = data.totalDecreaseRow || [];
+      const dayGroups = data.dayColumnGroups || [];
+      const grand = data.grandTotalGroup || {};
+      const countColumns = data.countColumnIndexes || [];
+      const heatValues = {};
+      countColumns.forEach(i => heatValues[i] = rows.map(r => Number(r[i] || 0)));
+
+      const headerCells = ['<th>MA_KV</th>','<th>NHÂN VIÊN</th>','<th>TỔ</th>']
+        .concat(dayGroups.map(g => `<th>${esc(g.label)}<br><span style="font-weight:600">SL Fiber · ↓ giảm</span></th>`))
+        .concat([`<th>${esc(grand.label || 'Grand Total')}<br><span style="font-weight:600">SL Fiber · ↓ giảm</span></th>`]);
+      $('fiberMatrixPreviewTable').querySelector('thead').innerHTML = '<tr>' + headerCells.join('') + '</tr>';
+
+      const renderCell = (value,index,decrease) => {
+        if (countColumns.includes(index)) {
+          const style = `background:${matrixRankColor(value,heatValues[index] || [])};color:${Number(value||0)>0?'#254333':'#64748B'};font-weight:800`;
+          // Chỉ hiện mũi tên khi thực sự có số thuê bao Fiber giảm (> 0).
+          const decreaseHtml = Number(decrease) > 0
+            ? `<span class="matrix-inline-decrease">↓ ${esc(fmtNum(decrease))}</span>` : '';
+          return `<td style="${style}"><span>${esc(fmtNum(value))}</span>${decreaseHtml}</td>`;
+        }
+        // MA_KV, tên nhân viên và tổ là dữ liệu chữ; không đưa qua fmtNum() để tránh hiển thị NaN.
+        return `<td>${esc(value === null || value === undefined ? '' : String(value))}</td>`;
+      };
+
+      $('fiberMatrixPreviewBody').innerHTML = rows.map((row,rowIndex) => '<tr>' + row.map((value,index) =>
+        renderCell(value,index,(decreaseRows[rowIndex] || [])[index])
+      ).join('') + '</tr>').join('') ||
+        `<tr><td colspan="${headers.length || 5}" style="text-align:center;padding:24px;color:#667b8a">Không có thuê bao Fiber phù hợp trong khoảng ngày.</td></tr>`;
+      $('fiberMatrixPreviewFoot').innerHTML = total.length ? '<tr>' + total.map((value,index) =>
+        renderCell(value,index,totalDecrease[index])
+      ).join('') + '</tr>' : '';
+      $('fiberMatrixCount').textContent = fmtNum(data.employeeCount||0) + ' nhân viên · ' + fmtNum(data.totalFiberCount||0) + ' thuê bao Fiber';
+      const warning = data.missingFirstDayPreviousSnapshot ? ' · Thiếu snapshot trước mốc đầu tiên trong khoảng chọn nên không thể tính chênh lệch mốc đó.' : '';
+      $('fiberMatrixStatus').textContent = `Khoảng ${data.range.from.split('-').reverse().join('/')} đến ${data.range.to.split('-').reverse().join('/')} · ${fmtNum(data.deltaCaptureDays||0)} ngày có đủ cặp lần chụp để tính giảm.${warning}`;
+      $('fiberMatrixNote').textContent = (data.deltaNote || '') + ' Ví dụ: 12 ↓ 3 nghĩa là còn 12 thuê bao Fiber và đã giảm 3 thuê bao trong ngày.';
+    }
+
+    function requestFiberMatrixData(success) {
+      let range;
+      try { range = getFiberMatrixRange(); } catch(e) { return toast(e.message,true); }
+      if (APP.fiberMatrixData && APP.fiberMatrixRange === range.key) { success(APP.fiberMatrixData); return; }
+      runServer('getFiberLockDayPivotData',[range.from,range.to],data=>{
+        APP.fiberMatrixData=data; APP.fiberMatrixRange=range.key;
+        renderFiberMatrixPreview(data);
+        success(data);
+      });
+    }
+
+    function loadFiberMatrixPreview() {
+      let range;
+      try { range=getFiberMatrixRange(); } catch(e) { return toast(e.message,true); }
+      APP.fiberMatrixData=null; APP.fiberMatrixRange='';
+      $('fiberMatrixStatus').textContent='Đang tổng hợp ma trận Fiber và chênh lệch theo buổi…';
+      runServer('getFiberLockDayPivotData',[range.from,range.to],data=>{
+        APP.fiberMatrixData=data; APP.fiberMatrixRange=range.key; renderFiberMatrixPreview(data);
+        toast('Đã tải báo cáo ma trận Fiber, bao gồm số giảm theo từng buổi.');
+      });
+    }
+
+    function exportFiberMatrixExcel() {
+      let range;
+      try { range=getFiberMatrixRange(); } catch(e) { return toast(e.message,true); }
+      runServer('getFiberLockDayPivotExcel',[range.from,range.to],result=>{
+        try { downloadBase64File(result,'BAO_CAO_MA_TRAN_FIBER_'+range.from+'_DEN_'+range.to+'.xlsx');
+          toast('Đã xuất Excel ma trận Fiber và chênh lệch theo buổi.');
+        } catch(e) { toast('Không tải được Excel ma trận: '+e.message,true); }
+      });
+    }
+
+    function captureFiberMatrixImage() {
+      requestFiberMatrixData(data => {
+        const headers = data.headers || [];
+        const rows = data.rows || [];
+        const total = data.totalRow || [];
+        const decreaseRows = data.decreaseRows || [];
+        const totalDecrease = data.totalDecreaseRow || [];
+        const dayGroups = data.dayColumnGroups || [];
+        const grand = data.grandTotalGroup || {};
+        const countColumns = data.countColumnIndexes || [];
+        if (!headers.length) return toast('Không có dữ liệu ma trận để chụp hình.', true);
+
+        const left = 32, top = 185, groupHeadH = 34, rowH = 38, footH = 46;
+        const widths = [108,240,155];
+        dayGroups.forEach(() => widths.push(142));
+        widths.push(150);
+        const width = left * 2 + widths.reduce((sum,v)=>sum+v,0);
+        const height = top + groupHeadH + rows.length*rowH + footH + 70;
+        if (height > 30000 || width > 16000) return toast('Ma trận quá lớn để tạo một ảnh duy nhất. Vui lòng xuất Excel để xem đầy đủ.', true);
+
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) return toast('Trình duyệt không tạo được ảnh báo cáo.', true);
+        ctx.fillStyle = '#F2F6F9'; ctx.fillRect(0,0,width,height);
+        const grad = ctx.createLinearGradient(0,0,width,0);
+        grad.addColorStop(0,'#0B3B57'); grad.addColorStop(1,'#0B91AD');
+        ctx.fillStyle = grad; ctx.fillRect(left,20,width-left*2,125);
+        ctx.fillStyle = '#EAF5FA'; ctx.font = 'bold 17px Arial';
+        ctx.fillText('TRUNG TÂM VIỄN THÔNG TÂN AN HỘI',left+22,50);
+        ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 27px Arial';
+        ctx.fillText('BÁO CÁO MA TRẬN FIBER THEO NGÀY KHÓA',left+22,88);
+        ctx.font = '14px Arial';
+        ctx.fillText(`Khoảng ngày: ${data.range.from.split('-').reverse().join('/')} – ${data.range.to.split('-').reverse().join('/')} · ${fmtNum(data.totalFiberCount)} thuê bao Fiber · ${fmtNum(data.employeeCount)} nhân viên`,left+22,119);
+        ctx.fillStyle = '#16834B'; ctx.font = 'bold 13px Arial';
+        ctx.fillText('SL Fiber kèm ↓ số lượng giảm trong ngày giữa các lần chụp số liệu',left,top-25);
+        ctx.fillStyle = '#526C7D'; ctx.font = '12px Arial';
+        ctx.fillText('Chỉ hiện mức giảm của ngày chụp mới nhất từ mốc Sáng. Mỗi lần chụp so với snapshot gần nhất trước đó; chỉ tính Fiber.',left,top-6);
+
+        const labels = ['MA_KV','NHÂN VIÊN','TỔ']
+          .concat(dayGroups.map(g => g.label + '  |  SL Fiber · ↓ giảm'))
+          .concat([(grand.label || 'Grand Total') + '  |  SL Fiber · ↓ giảm']);
+        let x = left;
+        labels.forEach((label,i)=>{
+          const cellWidth = widths[i];
+          ctx.fillStyle = i<3 ? '#075F78' : '#087E8B';
+          ctx.fillRect(x,top,cellWidth,groupHeadH);
+          ctx.fillStyle = '#FFFFFF'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center';
+          ctx.fillText(label,x+cellWidth/2,top+22,cellWidth-8);
+          x += cellWidth;
+        });
+
+        const heatValues = {};
+        countColumns.forEach(index=>heatValues[index]=rows.map(row=>Number(row[index]||0)));
+        rows.forEach((row,rowIndex)=>{
+          const y = top+groupHeadH+rowIndex*rowH;
+          ctx.fillStyle = rowIndex%2===0 ? '#FFFFFF' : '#F8FBFD';
+          ctx.fillRect(left,y,width-left*2,rowH);
+          let xx = left;
+          row.forEach((value,colIndex)=>{
+            const cellWidth = widths[colIndex];
+            const isCount = countColumns.includes(colIndex);
+            let text = value === '' || value === null || value === undefined ? '—' : String(value);
+            if (isCount) {
+              ctx.fillStyle = matrixRankColor(value,heatValues[colIndex]||[]);
+              ctx.fillRect(xx,y,cellWidth,rowH);
+              ctx.fillStyle = Number(value||0)>0 ? '#254333' : '#64748B';
+              const countText = fmtNum(value);
+              ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center';
+              const dec = (decreaseRows[rowIndex] || [])[colIndex];
+              if (!(Number(dec) > 0)) {
+                ctx.fillText(countText,xx+cellWidth/2,y+24,cellWidth-8);
+              } else {
+                const suffix = '↓ ' + fmtNum(dec);
+                ctx.fillStyle = '#254333';
+                const combinedWidth = ctx.measureText(countText + '   ' + suffix).width;
+                const startX = xx + Math.max(5,(cellWidth-combinedWidth)/2);
+                ctx.textAlign = 'left'; ctx.fillText(countText,startX,y+24);
+                ctx.fillStyle = '#16834B'; ctx.fillText(suffix,startX+ctx.measureText(countText+'   ').width,y+24);
+              }
+            } else {
+              ctx.fillStyle = '#20394B'; ctx.font = '12px Arial'; ctx.textAlign = 'center';
+              ctx.fillText(text,xx+cellWidth/2,y+24,cellWidth-8);
+            }
+            ctx.textAlign = 'left';
+            xx += cellWidth;
+          });
+          ctx.strokeStyle = '#E5EDF2'; ctx.beginPath();
+          ctx.moveTo(left,y+rowH); ctx.lineTo(width-left,y+rowH); ctx.stroke();
+        });
+
+        const totalY = top+groupHeadH+rows.length*rowH;
+        ctx.fillStyle = '#E6F3F8'; ctx.fillRect(left,totalY,width-left*2,footH);
+        let tx = left;
+        total.forEach((value,colIndex)=>{
+          const cellWidth = widths[colIndex];
+          if (countColumns.includes(colIndex)) {
+            const countText = fmtNum(value);
+            const dec = totalDecrease[colIndex];
+            ctx.font = 'bold 13px Arial'; ctx.textAlign = 'center';
+            if (!(Number(dec) > 0)) {
+              ctx.fillStyle = '#0B3B57'; ctx.fillText(countText,tx+cellWidth/2,totalY+28,cellWidth-8);
+            } else {
+              const suffix = '↓ ' + fmtNum(dec);
+              const combinedWidth = ctx.measureText(countText + '   ' + suffix).width;
+              const startX = tx + Math.max(5,(cellWidth-combinedWidth)/2);
+              ctx.textAlign = 'left'; ctx.fillStyle = '#0B3B57'; ctx.fillText(countText,startX,totalY+28);
+              ctx.fillStyle = '#16834B'; ctx.fillText(suffix,startX+ctx.measureText(countText+'   ').width,totalY+28);
+            }
+          } else {
+            ctx.fillStyle = '#0B3B57'; ctx.font = 'bold 12px Arial'; ctx.textAlign = 'center';
+            ctx.fillText(String(value ?? ''),tx+cellWidth/2,totalY+28,cellWidth-8);
+          }
+          tx += cellWidth;
+        });
+        ctx.textAlign = 'left';
+        ctx.fillStyle = '#526C7D'; ctx.font = '12px Arial';
+        ctx.fillText(data.deltaNote || '',left,height-30,width-left*2);
+
+        // Tải PNG trực tiếp về máy, không mở hộp thoại chia sẻ.
+        canvas.toBlob(blob=>{
+          if (!blob) return toast('Không tạo được ảnh ma trận Fiber.',true);
+          const filename = 'BAO_CAO_MA_TRAN_FIBER_' + data.range.from + '_DEN_' + data.range.to + '.png';
+          const url = URL.createObjectURL(blob);
+          const anchor = document.createElement('a');
+          anchor.href = url;
+          anchor.download = filename;
+          anchor.style.display = 'none';
+          document.body.appendChild(anchor);
+          anchor.click();
+          anchor.remove();
+          setTimeout(()=>URL.revokeObjectURL(url),10000);
+          toast('Đã tải hình PNG toàn bộ ma trận Fiber về máy.');
+        },'image/png');
+      });
+    }
+
+    function exportDueDateRangeExcel() {
+      const fromDate = $('dueExportFrom').value;
+      const toDate = $('dueExportTo').value;
+      if (!fromDate || !toDate) return toast('Vui lòng chọn đầy đủ Từ ngày và Đến ngày.', true);
+      if (fromDate > toDate) return toast('Ngày bắt đầu không được lớn hơn ngày kết thúc.', true);
+      const from = new Date(fromDate + 'T00:00:00');
+      const to = new Date(toDate + 'T00:00:00');
+      const dayCount = Math.round((Date.UTC(to.getFullYear(), to.getMonth(), to.getDate()) - Date.UTC(from.getFullYear(), from.getMonth(), from.getDate())) / 86400000) + 1;
+      if (dayCount > 92) return toast('Mỗi lần xuất tối đa 92 ngày để tránh file quá lớn. Bạn hãy chia thành các khoảng ngắn hơn.', true);
+      // Mở cửa sổ tải ngay từ thao tác người dùng để trình duyệt không chặn
+      // liên kết Drive sau khi Apps Script xử lý xong.
+      const downloadTab = window.open('about:blank', '_blank');
+      if (downloadTab) {
+        downloadTab.document.write('<!doctype html><meta charset="utf-8"><title>Đang tạo Excel</title><p style="font:16px Arial;padding:24px">Đang tạo tệp Excel, vui lòng chờ…</p>');
+        downloadTab.document.close();
+      }
+      runServer('getDueDateRangeExcel', [fromDate, toDate], result => {
+        try {
+          if (!result || (!result.downloadUrl && !result.base64)) throw new Error((result && result.message) || 'Backend không trả về liên kết hoặc file Excel.');
+          if (result.downloadUrl) {
+            if (downloadTab && !downloadTab.closed) {
+              downloadTab.location.href = result.downloadUrl;
+            } else {
+              const link = document.createElement('a');
+              link.href = result.downloadUrl; link.target = '_blank'; link.rel = 'noopener';
+              document.body.appendChild(link); link.click(); link.remove();
+            }
+          } else {
+            if (downloadTab && !downloadTab.closed) downloadTab.close();
+            downloadBase64File(result, 'DS_THU_CUOC_' + fromDate + '_' + toDate + '.xlsx');
+          }
+          const counts = (result.counts || []).map(x => x.date.split('-').reverse().join('/') + ': ' + x.count).join(' · ');
+          toast('Đã xuất ' + fmtNum(result.totalCount || 0) + ' thuê bao từ ' + fromDate.split('-').reverse().join('/') + ' đến ' + toDate.split('-').reverse().join('/') + (counts ? '. ' + counts : '.'));
+        } catch (e) {
+          if (downloadTab && !downloadTab.closed) downloadTab.close();
+          toast('Không tạo được file Excel: ' + e.message, true);
+        }
+      }, () => { if (downloadTab && !downloadTab.closed) downloadTab.close(); });
     }
 
     function exportImage() {
