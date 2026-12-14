@@ -383,9 +383,9 @@
         <div class="panel-head"><div><h2 class="panel-title">Danh sách thuê bao còn phải thu</h2><p class="panel-sub">Dữ liệu trực tiếp từ sheet THUCUOC, trạng thái “Cần phải thu”. Có thể chuyển nhanh sang phân hệ Lý do tồn.</p></div><span class="pill" id="outstandingCount">0 thuê bao</span></div>
         <div class="outstanding-filter-grid" aria-label="Bộ lọc danh sách thuê bao còn phải thu">
           <div class="outstanding-filter-field"><label for="outstandingKvFilter">Mã khu vực (MA_KV)</label><select id="outstandingKvFilter" onchange="onOutstandingKvFilterChange()"><option value="">Tất cả MA_KV</option></select></div>
-          <div class="outstanding-filter-field"><label for="outstandingEmployeeFilter">Tên nhân viên</label><select id="outstandingEmployeeFilter" onchange="APP.outstandingPage=1;renderOutstanding()"><option value="">Tất cả nhân viên</option></select></div>
+          <div class="outstanding-filter-field"><label for="outstandingEmployeeFilter">Tên nhân viên</label><select id="outstandingEmployeeFilter" onchange="APP.outstandingPage=1;loadOutstandingSubscribersPage(1)"><option value="">Tất cả nhân viên</option></select></div>
           <div class="outstanding-filter-field"><label for="outstandingLockDayFilter">Ngày khóa thuê bao</label><select id="outstandingLockDayFilter" onchange="onOutstandingLockDayFilterChange()"><option value="">Tất cả ngày khóa</option></select></div>
-          <div class="outstanding-filter-field"><label for="outstandingSearch">Tìm nhanh thuê bao</label><input id="outstandingSearch" type="search" placeholder="Mã thuê bao, khách hàng, nhân viên, địa chỉ…" oninput="APP.outstandingPage=1;renderOutstanding()"></div>
+          <div class="outstanding-filter-field"><label for="outstandingSearch">Tìm nhanh thuê bao</label><input id="outstandingSearch" type="search" placeholder="Mã thuê bao, khách hàng, nhân viên, địa chỉ…" oninput="scheduleOutstandingSearch()"></div>
           <div class="outstanding-filter-actions"><button class="btn btn-outline btn-small" type="button" onclick="clearOutstandingFilters()">↺ Xóa lọc</button></div>
         </div>
         <div class="outstanding-filter-summary" id="outstandingFilterSummary">Đang hiển thị tất cả thuê bao còn phải thu.</div>
@@ -437,7 +437,7 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    let APP = { data: null, activeTab: 'dashboard', selectedSubscriber: null, filteredSubscribers: [], sessionToken: '', userEmail: '', authNonce: '', isAdmin: false, employeeFilters: { maKv: '', employee: '', lockDay: '' }, employeeReportMode: 'daily', activeReportMonth: '', outstandingPage: 1, outstandingPageSize: 30, outstandingPageCount: 1, fiberMatrixData: null, fiberMatrixRange: '' };
+    let APP = { data: null, activeTab: 'dashboard', selectedSubscriber: null, filteredSubscribers: [], sessionToken: '', userEmail: '', authNonce: '', isAdmin: false, employeeFilters: { maKv: '', employee: '', lockDay: '' }, employeeReportMode: 'daily', activeReportMonth: '', outstandingPage: 1, outstandingPageSize: 30, outstandingPageCount: 1, outstandingPageData: null, outstandingFilterOptions: null, outstandingRequest: 0, outstandingSearchTimer: 0, reasonSearchRequest: 0, reasonSearchTimer: 0, fiberMatrixData: null, fiberMatrixRange: '' };
     const $ = id => document.getElementById(id);
     const fmtNum = n => Number(n || 0).toLocaleString('vi-VN');
     const fmtPct = n => (Number(n || 0) * 100).toLocaleString('vi-VN', {minimumFractionDigits: 1, maximumFractionDigits: 1}) + '%';
@@ -662,7 +662,7 @@
         $('heroState').textContent = data.lock && data.lock.locked ? 'Dữ liệu đã khóa' : 'Đang theo dõi';
         $('sourceStatus').textContent = 'Nguồn: ' + data.sourceSheet + ' · ' + fmtNum(data.sourceCount) + ' thuê bao đang ở trạng thái Cần phải thu.';
         $('sourceDot').className = 'dot';
-        APP.outstandingPage = 1; renderSnapshotCards(); renderSummary(); renderOutstandingFilters(); renderOutstanding(); if (APP.activeTab === 'reasons') renderReasonModule();
+        APP.outstandingPage = 1; renderSnapshotCards(); renderSummary(); renderOutstandingFilters(); loadOutstandingSubscribersPage(1); if (APP.activeTab === 'reasons') renderReasonModule();
       });
     }
 
@@ -865,13 +865,15 @@
     function populateEmployeeReportFilters() {
       const data = getEmployeeReportData();
       const combined = data.monthly.concat(data.daily);
-      const sourceRows = APP.data && APP.data.subscribers ? APP.data.subscribers : [];
-      const kvs = [...new Set(combined.concat(sourceRows).map(x => String(x.maKv || 'Chưa gán MA_KV')))].sort((a,b) => a.localeCompare(b, 'vi', {numeric:true, sensitivity:'base'}));
+      const sourceFilters = APP.data && APP.data.subscriberFilters ? APP.data.subscriberFilters : {};
+      const sourceKvs = (sourceFilters.maKvs || []).map(maKv => ({maKv: maKv}));
+      const sourceLockDays = (sourceFilters.lockDays || []).map(lockDay => ({lockDay: lockDay}));
+      const kvs = [...new Set(combined.concat(sourceKvs).map(x => String(x.maKv || 'Chưa gán MA_KV')))].sort((a,b) => a.localeCompare(b, 'vi', {numeric:true, sensitivity:'base'}));
       const selectedKv = $('employeeKvFilter').value || APP.employeeFilters.maKv || '';
       $('employeeKvFilter').innerHTML = '<option value="">Tất cả MA_KV</option>' + kvs.map(kv => `<option value="${esc(kv)}">${esc(kv)}</option>`).join('');
       if (kvs.includes(selectedKv)) $('employeeKvFilter').value = selectedKv;
 
-      const lockDays = [...new Set(combined.concat(sourceRows).map(x => normalizeLockDay(x.lockDay)).filter(Boolean))]
+      const lockDays = [...new Set(combined.concat(sourceLockDays).map(x => normalizeLockDay(x.lockDay)).filter(Boolean))]
         .sort((a,b) => Number(a)-Number(b) || a.localeCompare(b, 'vi'));
       const selectedLockDay = $('employeeLockDayFilter').value || APP.employeeFilters.lockDay || '';
       $('employeeLockDayFilter').innerHTML = '<option value="">Tất cả ngày khóa</option>' + lockDays.map(v => `<option value="${esc(v)}">${esc(lockDayLabel(v))}</option>`).join('');
@@ -988,48 +990,45 @@
 
     function renderOutstandingFilters() {
       if (!APP.data) return;
-      const all = APP.data.subscribers || [];
+      const filters = APP.data.subscriberFilters || {};
       const kvSelect = $('outstandingKvFilter');
       const previousKv = kvSelect.value;
-      const kvs = [...new Set(all.map(r => String(r.maKv || 'Chưa gán MA_KV').trim() || 'Chưa gán MA_KV'))]
-        .sort((a,b) => a.localeCompare(b, 'vi', {numeric:true, sensitivity:'base'}));
+      const kvs = filters.maKvs || [];
       kvSelect.innerHTML = '<option value="">Tất cả MA_KV</option>' + kvs.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
       if (kvs.includes(previousKv)) kvSelect.value = previousKv;
 
       const lockDaySelect = $('outstandingLockDayFilter');
       const previousLockDay = lockDaySelect.value;
-      const lockDays = [...new Set(all.map(r => normalizeLockDay(r.lockDay)).filter(Boolean))]
-        .sort((a,b) => Number(a)-Number(b) || a.localeCompare(b, 'vi'));
+      const lockDays = filters.lockDays || [];
       lockDaySelect.innerHTML = '<option value="">Tất cả ngày khóa</option>' + lockDays.map(v => `<option value="${esc(v)}">${esc(lockDayLabel(v))}</option>`).join('');
       if (lockDays.includes(previousLockDay)) lockDaySelect.value = previousLockDay;
-      updateOutstandingEmployeeFilterOptions(true);
+      updateOutstandingEmployeeFilterOptions(true, filters.employees || []);
     }
 
-    function updateOutstandingEmployeeFilterOptions(preserveCurrent) {
+    function updateOutstandingEmployeeFilterOptions(preserveCurrent, employeeOptions) {
       if (!APP.data) return;
-      const kv = $('outstandingKvFilter').value || '';
-      const lockDay = $('outstandingLockDayFilter').value || '';
       const select = $('outstandingEmployeeFilter');
       const previous = preserveCurrent ? select.value : '';
-      const rows = (APP.data.subscribers || []).filter(r =>
-        (!kv || String(r.maKv || 'Chưa gán MA_KV').trim() === kv) &&
-        (!lockDay || normalizeLockDay(r.lockDay) === lockDay));
-      const names = [...new Set(rows.map(r => String(r.employee || 'Chưa phân công').trim() || 'Chưa phân công'))]
-        .sort((a,b) => a.localeCompare(b, 'vi', {numeric:true, sensitivity:'base'}));
+      const filters = APP.data.subscriberFilters || {};
+      const names = Array.isArray(employeeOptions) ? employeeOptions : (filters.employees || []);
       select.innerHTML = '<option value="">Tất cả nhân viên</option>' + names.map(v => `<option value="${esc(v)}">${esc(v)}</option>`).join('');
       if (names.includes(previous)) select.value = previous;
     }
 
     function onOutstandingKvFilterChange() {
       APP.outstandingPage = 1;
-      updateOutstandingEmployeeFilterOptions(false);
-      renderOutstanding();
+      loadOutstandingSubscribersPage(1);
     }
 
     function onOutstandingLockDayFilterChange() {
       APP.outstandingPage = 1;
-      updateOutstandingEmployeeFilterOptions(false);
-      renderOutstanding();
+      loadOutstandingSubscribersPage(1);
+    }
+
+    function scheduleOutstandingSearch() {
+      clearTimeout(APP.outstandingSearchTimer);
+      APP.outstandingPage = 1;
+      APP.outstandingSearchTimer = setTimeout(() => loadOutstandingSubscribersPage(1), 250);
     }
 
     function clearOutstandingFilters() {
@@ -1037,17 +1036,45 @@
       $('outstandingKvFilter').value = '';
       $('outstandingLockDayFilter').value = '';
       $('outstandingSearch').value = '';
-      updateOutstandingEmployeeFilterOptions(false);
       $('outstandingEmployeeFilter').value = '';
-      renderOutstanding();
+      updateOutstandingEmployeeFilterOptions(false, (APP.data && APP.data.subscriberFilters && APP.data.subscriberFilters.employees) || []);
+      loadOutstandingSubscribersPage(1);
     }
 
     function changeOutstandingPage(nextPage) {
       const page = Number(nextPage || 1);
       APP.outstandingPage = Math.max(1, Math.min(APP.outstandingPageCount || 1, Number.isFinite(page) ? Math.floor(page) : 1));
-      renderOutstanding();
-      const table = document.querySelector('#outstandingTable');
-      if (table) table.closest('.table-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+      loadOutstandingSubscribersPage(APP.outstandingPage, true);
+    }
+
+    function loadOutstandingSubscribersPage(page, scrollToTable) {
+      if (!APP.data) return;
+      const filters = {
+        maKv: $('outstandingKvFilter').value || '',
+        employee: $('outstandingEmployeeFilter').value || '',
+        lockDay: $('outstandingLockDayFilter').value || '',
+        search: $('outstandingSearch').value || ''
+      };
+      const requestId = ++APP.outstandingRequest;
+      runServer('getOutstandingSubscribersPage', [filters, page || 1, APP.outstandingPageSize || 30], result => {
+        if (requestId !== APP.outstandingRequest) return;
+        APP.outstandingPageData = result;
+        APP.outstandingPage = result.page || 1;
+        APP.outstandingPageCount = result.pageCount || 1;
+        const selectedEmployee = $('outstandingEmployeeFilter').value || '';
+        const employeeOptions = result.employeeOptions || [];
+        updateOutstandingEmployeeFilterOptions(true, employeeOptions);
+        if (selectedEmployee && !employeeOptions.includes(selectedEmployee)) {
+          $('outstandingEmployeeFilter').value = '';
+          loadOutstandingSubscribersPage(1, scrollToTable);
+          return;
+        }
+        renderOutstanding();
+        if (scrollToTable) {
+          const table = document.querySelector('#outstandingTable');
+          if (table) table.closest('.table-wrap').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        }
+      });
     }
 
     function renderOutstanding() {
@@ -1056,42 +1083,34 @@
       const selectedKv = $('outstandingKvFilter').value || '';
       const selectedEmployee = $('outstandingEmployeeFilter').value || '';
       const selectedLockDay = $('outstandingLockDayFilter').value || '';
-      const all = APP.data.subscribers || [];
-      const rows = all.filter(r => {
-        const kv = String(r.maKv || 'Chưa gán MA_KV').trim() || 'Chưa gán MA_KV';
-        const employee = String(r.employee || 'Chưa phân công').trim() || 'Chưa phân công';
-        const matchesKv = !selectedKv || kv === selectedKv;
-        const matchesEmployee = !selectedEmployee || employee === selectedEmployee;
-        const matchesLockDay = !selectedLockDay || normalizeLockDay(r.lockDay) === selectedLockDay;
-        const matchesSearch = !q || [r.maTb,r.maTt,r.maKv,r.customer,r.employee,r.team,r.address,r.lockDay].join(' ').toLowerCase().includes(q);
-        return matchesKv && matchesEmployee && matchesLockDay && matchesSearch;
-      });
+      const pageData = APP.outstandingPageData || {};
+      const rows = pageData.rows || [];
+      const totalCount = Number(pageData.totalCount || 0);
       const filterActive = Boolean(selectedKv || selectedEmployee || selectedLockDay || q);
       $('outstandingCount').textContent = filterActive
-        ? `${fmtNum(rows.length)} / ${fmtNum(all.length)} thuê bao`
-        : `${fmtNum(rows.length)} thuê bao`;
+        ? `${fmtNum(totalCount)} / ${fmtNum(APP.data.sourceCount || 0)} thuê bao`
+        : `${fmtNum(totalCount)} thuê bao`;
       const labels = [];
       if (selectedKv) labels.push('MA_KV: ' + selectedKv);
       if (selectedEmployee) labels.push('Nhân viên: ' + selectedEmployee);
       if (selectedLockDay) labels.push('Ngày khóa: ' + lockDayLabel(selectedLockDay));
       if (q) labels.push('Từ khóa: ' + q);
       $('outstandingFilterSummary').textContent = filterActive
-        ? `Đang lọc ${fmtNum(rows.length)} / ${fmtNum(all.length)} thuê bao · ${labels.join(' · ')}`
-        : `Đang hiển thị toàn bộ ${fmtNum(all.length)} thuê bao còn phải thu.`;
+        ? `Đang lọc ${fmtNum(totalCount)} / ${fmtNum(APP.data.sourceCount || 0)} thuê bao · ${labels.join(' · ')}`
+        : `Đang hiển thị toàn bộ ${fmtNum(totalCount)} thuê bao còn phải thu.`;
 
       const pageSize = APP.outstandingPageSize || 30;
-      const pageCount = Math.max(1, Math.ceil(rows.length / pageSize));
+      const pageCount = Number(pageData.pageCount || 1);
       APP.outstandingPageCount = pageCount;
-      APP.outstandingPage = Math.max(1, Math.min(APP.outstandingPage || 1, pageCount));
-      const startIndex = (APP.outstandingPage - 1) * pageSize;
-      const pageRows = rows.slice(startIndex, startIndex + pageSize);
-      const endIndex = Math.min(startIndex + pageRows.length, rows.length);
+      APP.outstandingPage = Number(pageData.page || APP.outstandingPage || 1);
+      const startIndex = totalCount ? (APP.outstandingPage - 1) * pageSize + 1 : 0;
+      const endIndex = Math.min(startIndex + rows.length - 1, totalCount);
 
-      $('outstandingTable').innerHTML = pageRows.map(r => `<tr><td><b>${esc(r.maTb)}</b></td><td><span class="pill">${esc(r.maKv || 'Chưa gán')}</span></td><td>${esc(lockDayLabel(r.lockDay))}</td><td>${esc(r.customer)}</td><td>${esc(r.employee)}</td><td>${esc(shortTeam(r.team))}</td><td class="num">${fmtNum(r.debt)}</td><td>${r.latestReason ? `<span class="pill">${esc(r.latestReason.reason)}</span>` : '<span class="muted">Chưa ghi nhận</span>'}</td><td><button class="btn btn-soft btn-small" data-open-reason="${esc(r.maTb)}">Nhập lý do</button></td></tr>`).join('') || '<tr><td colspan="9" class="empty">Không tìm thấy thuê bao phù hợp với bộ lọc.</td></tr>';
+      $('outstandingTable').innerHTML = rows.map(r => `<tr><td><b>${esc(r.maTb)}</b></td><td><span class="pill">${esc(r.maKv || 'Chưa gán')}</span></td><td>${esc(lockDayLabel(r.lockDay))}</td><td>${esc(r.customer)}</td><td>${esc(r.employee)}</td><td>${esc(shortTeam(r.team))}</td><td class="num">${fmtNum(r.debt)}</td><td>${r.latestReason ? `<span class="pill">${esc(r.latestReason.reason)}</span>` : '<span class="muted">Chưa ghi nhận</span>'}</td><td><button class="btn btn-soft btn-small" data-open-reason="${esc(r.maTb)}">Nhập lý do</button></td></tr>`).join('') || '<tr><td colspan="9" class="empty">Không tìm thấy thuê bao phù hợp với bộ lọc.</td></tr>';
       $('outstandingTable').querySelectorAll('[data-open-reason]').forEach(button => button.addEventListener('click', () => openReasonFor(button.dataset.openReason)));
 
-      const rangeText = rows.length
-        ? `Đang xem ${fmtNum(startIndex + 1)}–${fmtNum(endIndex)} / ${fmtNum(rows.length)} thuê bao · 30 thuê bao/trang.`
+      const rangeText = totalCount
+        ? `Đang xem ${fmtNum(startIndex)}–${fmtNum(endIndex)} / ${fmtNum(totalCount)} thuê bao · 30 thuê bao/trang.`
         : 'Không có thuê bao phù hợp · 0 thuê bao/trang.';
       $('outstandingPageInfo').textContent = rangeText;
       $('outstandingPageCurrent').textContent = `Trang ${fmtNum(APP.outstandingPage)}/${fmtNum(pageCount)}`;
@@ -1113,22 +1132,28 @@
       $('recentReasonTable').innerHTML = recent.length ? recent.map(r => `<tr><td>${esc(r.date)}</td><td><b>${esc(r.maTb)}</b></td><td>${esc(r.employee)}</td><td>${esc(r.reason)}</td><td><span class="pill ${r.status === 'Đã xử lý' ? 'pill-green' : 'pill-amber'}">${esc(r.status)}</span></td></tr>`).join('') : '<tr><td colspan="5" class="empty">Chưa có lần ghi nhận nào.</td></tr>';
     }
 
-    function filterReasonSubscribers() {
+    function filterReasonSubscribers(preselectMaTb) {
       if (!APP.data) return;
-      const q = ($('reasonSearch').value || '').toLowerCase().trim();
-      const all = APP.data.subscribers || [];
-      const filtered = all.filter(r => !q || [r.maTb,r.maTt,r.customer,r.employee,r.team,r.address].join(' ').toLowerCase().includes(q)).slice(0,400);
-      const select = $('reasonSubscriber'); const old = select.value;
-      select.innerHTML = '<option value="">-- Chọn thuê bao (' + fmtNum(filtered.length) + ') --</option>' + filtered.map(r => `<option value="${esc(r.maTb)}">${esc(r.maTb)} — ${esc(r.customer)} — ${esc(r.employee)}</option>`).join('');
-      if (filtered.some(r => r.maTb === old)) select.value = old;
-      APP.filteredSubscribers = filtered;
-      if (select.value) selectReasonSubscriber();
-      else { APP.selectedSubscriber = null; selectReasonSubscriber(); }
+      const q = ($('reasonSearch').value || '').trim();
+      const requestId = ++APP.reasonSearchRequest;
+      const select = $('reasonSubscriber');
+      const old = preselectMaTb || select.value;
+      clearTimeout(APP.reasonSearchTimer);
+      APP.reasonSearchTimer = setTimeout(() => {
+        runServer('searchSubscribers', [q, 400], result => {
+          if (requestId !== APP.reasonSearchRequest) return;
+          const filtered = result.rows || [];
+          select.innerHTML = '<option value="">-- Chọn thuê bao (' + fmtNum(filtered.length) + ' kết quả trong ' + fmtNum(result.totalCount || 0) + ') --</option>' + filtered.map(r => `<option value="${esc(r.maTb)}">${esc(r.maTb)} — ${esc(r.customer)} — ${esc(r.employee)}</option>`).join('');
+          APP.filteredSubscribers = filtered;
+          if (filtered.some(r => r.maTb === old)) select.value = old;
+          selectReasonSubscriber();
+        });
+      }, 250);
     }
 
     function selectReasonSubscriber() {
       const key = $('reasonSubscriber').value;
-      const row = (APP.data.subscribers || []).find(r => r.maTb === key);
+      const row = (APP.filteredSubscribers || []).find(r => r.maTb === key);
       APP.selectedSubscriber = row || null;
       if (!row) {
         $('subscriberInfo').textContent = 'Chọn một thuê bao để xem thông tin trước khi ghi nhận.';
@@ -1152,9 +1177,7 @@
       switchTab('reasons');
       const key = decodeURIComponent(encodedKey);
       $('reasonSearch').value = key;
-      filterReasonSubscribers();
-      $('reasonSubscriber').value = key;
-      selectReasonSubscriber();
+      filterReasonSubscribers(key);
       $('reasonCategory').focus();
     }
 
