@@ -447,6 +447,7 @@
     function lockDayLabel(value) { const k=normalizeLockDay(value); if (!k) return 'Chưa có ngày khóa'; return /^\d+$/.test(k) ? 'Ngày ' + k : k; }
     const API_URL = String(window.THUCUOC_CONFIG && window.THUCUOC_CONFIG.API_URL || '').trim();
     const GOOGLE_CLIENT_ID = String(window.THUCUOC_CONFIG && window.THUCUOC_CONFIG.GOOGLE_CLIENT_ID || '').trim();
+    const SESSION_STORAGE_KEY = 'thuCuocAuthSession:' + API_URL;
 
     document.addEventListener('DOMContentLoaded', () => {
       const today = todayISO();
@@ -473,7 +474,7 @@
         reloadData();
       });
       $('promiseDate').value = '';
-      initGoogleLogin();
+      if (!restoreSavedSession()) initGoogleLogin();
     });
 
     function randomHex(bytes) {
@@ -481,6 +482,48 @@
       return Array.from(data, b => b.toString(16).padStart(2, '0')).join('');
     }
     let LOGIN_INITIALIZING = false;
+    function saveSession(expiresIn) {
+      const ttlSeconds = Number(expiresIn);
+      const expiresAt = Date.now() + (Number.isFinite(ttlSeconds) && ttlSeconds > 0 ? ttlSeconds : 1800) * 1000;
+      try {
+        sessionStorage.setItem(SESSION_STORAGE_KEY, JSON.stringify({
+          token: APP.sessionToken,
+          email: APP.userEmail,
+          isAdmin: APP.isAdmin,
+          expiresAt: expiresAt
+        }));
+      } catch (error) { /* Nếu bộ nhớ tab bị chặn, đăng nhập hiện tại vẫn hoạt động. */ }
+    }
+    function clearSavedSession() {
+      try { sessionStorage.removeItem(SESSION_STORAGE_KEY); } catch (error) { /* Bỏ qua lỗi bộ nhớ trình duyệt. */ }
+    }
+    function showAuthenticatedApp() {
+      $('userEmailChip').textContent = APP.userEmail + (APP.isAdmin ? ' · Quản trị' : ' · Nhân viên');
+      document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !APP.isAdmin));
+      $('loginGate').classList.add('hidden');
+      $('appRoot').classList.remove('hidden');
+      $('reportDate').value = todayISO();
+      $('lockDate').value = todayISO();
+      $('lockDate').max = todayISO();
+      reloadData();
+    }
+    function restoreSavedSession() {
+      try {
+        const saved = JSON.parse(sessionStorage.getItem(SESSION_STORAGE_KEY) || 'null');
+        if (!saved || !saved.token || !Number.isFinite(Number(saved.expiresAt)) || Number(saved.expiresAt) <= Date.now()) {
+          clearSavedSession();
+          return false;
+        }
+        APP.sessionToken = String(saved.token);
+        APP.userEmail = String(saved.email || '');
+        APP.isAdmin = saved.isAdmin === true;
+        showAuthenticatedApp();
+        return true;
+      } catch (error) {
+        clearSavedSession();
+        return false;
+      }
+    }
     function jsonpLoginNonce() {
       return new Promise((resolve, reject) => {
         const callback = '__thuCuocNonce_' + randomHex(8);
@@ -537,16 +580,11 @@
         APP.userEmail = result.email || '';
         APP.isAdmin = result.isAdmin === true;
         APP.authNonce = '';
-        $('userEmailChip').textContent = APP.userEmail + (APP.isAdmin ? ' · Quản trị' : ' · Nhân viên');
-        document.querySelectorAll('.admin-only').forEach(el => el.classList.toggle('hidden', !APP.isAdmin));
-        $('loginGate').classList.add('hidden');
-        $('appRoot').classList.remove('hidden');
-        $('reportDate').value = todayISO();
-        $('lockDate').value = todayISO();
-        $('lockDate').max = todayISO();
-        reloadData();
+        saveSession(result.expiresIn);
+        showAuthenticatedApp();
       } catch (error) {
         APP.sessionToken = '';
+        clearSavedSession();
         $('authMessage').textContent = error.message || 'Đăng nhập thất bại.';
         APP.authNonce = '';
         initGoogleLogin();
@@ -636,15 +674,16 @@
       }
     }
     function showLoginAgain() {
+      clearSavedSession();
       APP.sessionToken = ''; APP.userEmail = ''; APP.isAdmin = false; APP.data = null;
       document.querySelectorAll('.admin-only').forEach(el => el.classList.add('hidden'));
       $('appRoot').classList.add('hidden'); $('loginGate').classList.remove('hidden');
       $('authMessage').textContent = 'Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại.';
+      initGoogleLogin();
     }
     async function logoutApp() {
       try { if (APP.sessionToken) await apiRequest('logout', []); } catch (e) { /* Phiên có thể đã hết hạn */ }
       showLoginAgain();
-      initGoogleLogin();
     }
 
     function switchTab(tab) {
