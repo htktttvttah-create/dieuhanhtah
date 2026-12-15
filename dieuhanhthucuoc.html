@@ -567,7 +567,11 @@
       Object.keys(fields).forEach(name => {
         const input = document.createElement('input'); input.type = 'hidden'; input.name = name; input.value = fields[name]; form.appendChild(input);
       });
-      document.body.appendChild(form); form.submit(); form.remove();
+      document.body.appendChild(form);
+      form.submit();
+      // Keep the form attached while the browser sends the POST to Apps Script.
+      // Removing it immediately can cancel the request before doPost receives it.
+      window.setTimeout(() => form.remove(), 30000);
     }
     function jsonpRequest(requestId, part) {
       return new Promise((resolve, reject) => {
