@@ -1441,6 +1441,7 @@ to {
             <th>Tổ KTĐB</th>
             <th class="num">Số NV</th>
             <th class="num">Điểm giao</th>
+            <th class="num">Không thay</th>
             <th class="num">KH lũy kế</th>
             <th class="num">Đã thay</th>
             <th class="num">Còn lại</th>
@@ -1485,6 +1486,7 @@ to {
             <th>Nhân viên KTĐB</th>
             <th>Tổ</th>
             <th class="num">Điểm giao</th>
+            <th class="num">Không thay</th>
             <th class="num">Đã thay</th>
             <th class="num">Còn lại</th>
             <th class="num" id="th-plan-person">KH/ngày</th>
@@ -7679,6 +7681,13 @@ const App = () => {
     return isNaN(n) ? 0 : n;
   };
 
+  const netRemaining = (rawChua, tong, da, khong) => {
+    const chuaCu = rawChua === null || rawChua === undefined || String(rawChua).trim() === ''
+      ? Math.max(0, tong - da)
+      : num(rawChua);
+    return Math.max(0, chuaCu - khong);
+  };
+
   const shortOf = (nvkt, block) => ROSTER[nvkt] || TEAM_ORDER[Math.min(block, TEAM_ORDER.length - 1)] || 'Khác';
 
   /* ---------- biến đổi phản hồi API thành 1 mốc dữ liệu ---------- */
@@ -7698,16 +7707,20 @@ const App = () => {
       }
       if (/^subtotal$/i.test(name)) { block++; return; }
       if (name.indexOf(' - ') < 0) return;
+      const tong = num(r['Tổng tập Giao']);
+      const da = num(r['📈 Đã thay LK']);
+      const khong = num(r['Không thay']);
       out.push({
         nvkt: name,
         short_to: shortOf(name, block),
-        tong: num(r['Tổng tập Giao']),
+        tong: tong,
+        khong_thay: khong,
         kh_ngay: num(r['🎯Kế hoạch ngày']),
         trong_ngay: num(r['🟢 Thay trong ngày']),
         kh_lk: num(r['🔵 Kế hoạch LK']),
-        da_thay: num(r['📈 Đã thay LK']),
-        chua_thay: num(r['🔴Chưa thay']),
-        chenh: num(r['📈 Đã thay LK']) - num(r['🔵 Kế hoạch LK']),
+        da_thay: da,
+        chua_thay: netRemaining(r['🔴Chưa thay'], tong, da, khong),
+        chenh: da - num(r['🔵 Kế hoạch LK']),
         mesh: num(r['📶 PTM Mesh']),
         camera: num(r['📹 PTM Camera']),
         mytv: num(r['📺 PTM MyTV']),
@@ -7788,19 +7801,21 @@ const App = () => {
 
     const agg = (rows) => {
       const o = {
-        tong: sum(rows, 'tong'), da: sum(rows, 'da_thay'), chua: sum(rows, 'chua_thay'),
+        tong: sum(rows, 'tong'), khong_thay: sum(rows, 'khong_thay'),
+        da: sum(rows, 'da_thay'), chua: sum(rows, 'chua_thay'),
         kh_lk: sum(rows, 'kh_lk'), kh_ngay: sum(rows, 'kh_ngay'), chenh: sum(rows, 'chenh'),
         trong_ngay: sum(rows, 'trong_ngay'),
         mesh: sum(rows, 'mesh'), camera: sum(rows, 'camera'), mytv: sum(rows, 'mytv'), ptm: sum(rows, 'ptm')
       };
-      o.pct = o.tong ? o.da / o.tong : 0;
+      o.co_the_thay = Math.max(0, o.tong - o.khong_thay);
+      o.pct = o.co_the_thay ? o.da / o.co_the_thay : 0;
       return o;
     };
     const T = agg(RAW);
     T.rate = T.da / DAY;
     T.left = Math.max(1, TOTAL_DAYS - DAY);
-    T.need = (T.tong - T.da) / T.left;
-    T.forecast = T.tong / (T.rate || 1);
+    T.need = T.chua / T.left;
+    T.forecast = (T.tong - T.khong_thay) / (T.rate || 1);
     T.chenhPct = T.kh_lk ? T.chenh / T.kh_lk : 0;
 
     const groupTeams = (rows) => {
@@ -7821,7 +7836,8 @@ const App = () => {
     const teams = groupTeams(RAW).sort((a, b) => teamIdx(a.name) - teamIdx(b.name));
     const people = RAW.map((r) => {
       const p = Object.assign({}, r);
-      p.pct = p.tong ? p.da_thay / p.tong : 0;
+      p.co_the_thay = Math.max(0, p.tong - (p.khong_thay || 0));
+      p.pct = p.co_the_thay ? p.da_thay / p.co_the_thay : 0;
       p.plan = planOf(p.chua_thay);
       return p;
     }).sort((a, b) => (teamIdx(a.short_to) - teamIdx(b.short_to)) || (b.pct - a.pct));
@@ -7853,6 +7869,7 @@ const App = () => {
     /* ---------- KPI ---------- */
     $('#kpi-grid').innerHTML = [
       ['k-blue', 'Tổng điểm giao', n0(T.tong), '<b>' + teams.length + '</b> tổ · <b>' + RAW.length + '</b> nhân viên'],
+      ['k-blue', 'Không thay', n0(T.khong_thay), 'không tính vào số còn phải thay'],
       ['k-green', 'Đã thay lũy kế', n0(T.da), '<b>' + pc(T.pct) + '</b> khối lượng'],
       ['k-rose', 'Còn phải thay', n0(T.chua), '<b>' + pc(1 - T.pct) + '</b> khối lượng'],
       ['k-green', 'Vượt kế hoạch', sg(T.chenh), 'KH lũy kế <b>' + n0(T.kh_lk) + '</b> điểm (+' + pc(T.chenhPct) + ')'],
@@ -7866,7 +7883,7 @@ const App = () => {
     /* ---------- tổng thể ---------- */
     $('#overview').innerHTML =
       '<div class="ov-item"><div class="lbl">Hoàn thành khối lượng</div>' +
-        '<div class="val">' + n0(T.da) + ' <small style="font-size:13px;color:#64748b">/ ' + n0(T.tong) + ' điểm</small></div>' +
+        '<div class="val">' + n0(T.da) + ' <small style="font-size:13px;color:#64748b">/ ' + n0(T.co_the_thay) + ' điểm có thể thay</small></div>' +
         '<div class="main-progress">' + prog(T.pct) + '</div>' +
         '<div class="hint">' + pc(T.pct) + ' kế hoạch · còn ' + n0(T.chua) + ' điểm</div></div>' +
       '<div class="ov-item"><div class="lbl">Tốc độ thực bình quân</div><div class="val">' + n1(T.rate) +
@@ -7884,6 +7901,7 @@ const App = () => {
     $('#team-table tbody').innerHTML = teams.map((t) =>
       '<tr><td class="strong">' + teamChip(t.name) + '<div class="muted" style="margin-top:4px">' + t.n + ' nhân viên</div></td>' +
       '<td class="num">' + t.n + '</td><td class="num">' + n0(t.tong) + '</td>' +
+      '<td class="num">' + n0(t.khong_thay) + '</td>' +
       '<td class="num muted">' + n0(t.kh_lk) + '</td><td class="num strong">' + n0(t.da_thay) + '</td>' +
       '<td class="num">' + n0(t.chua_thay) + '</td>' +
       '<td class="num strong" style="color:var(--accent-dark)">' + n0(t.plan) + '</td>' +
@@ -7892,6 +7910,7 @@ const App = () => {
       '<td class="ctr">' + (t.ptm || 0) + '</td></tr>').join('');
     $('#team-table tfoot').innerHTML =
       '<tr><td>TỔNG CỘNG</td><td class="num">' + RAW.length + '</td><td class="num">' + n0(T.tong) + '</td>' +
+      '<td class="num">' + n0(T.khong_thay) + '</td>' +
       '<td class="num">' + n0(T.kh_lk) + '</td><td class="num">' + n0(T.da) + '</td><td class="num">' + n0(T.chua) + '</td>' +
       '<td class="num">' + n0(T.plan) + '</td>' +
       '<td class="num">' + n0(T.trong_ngay) + '</td>' +
@@ -7924,21 +7943,24 @@ const App = () => {
         return '<tr><td class="ctr"><span class="rank ' + rankCls + '">' + p.rank + '</span></td>' +
           '<td><div class="strong">' + esc(nameOf(p)) + '</div><div class="muted">' + esc(codeOf(p)) + '</div></td>' +
           '<td>' + teamChip(p.short_to) + '</td>' +
-          '<td class="num">' + n0(p.tong) + '</td><td class="num strong">' + n0(p.da_thay) + '</td>' +
-          '<td class="num">' + n0(p.chua_thay) + '</td>' +
+          '<td class="num">' + n0(p.tong) + '</td><td class="num">' + n0(p.khong_thay || 0) + '</td>' +
+          '<td class="num strong">' + n0(p.da_thay) + '</td><td class="num">' + n0(p.chua_thay) + '</td>' +
           '<td class="num strong" style="color:var(--accent-dark)">' + n0(p.plan) + '</td>' +
           '<td class="num' + ((p.trong_ngay || 0) > 0 ? ' strong' : ' muted') + '">' + n0(p.trong_ngay) + '</td>' +
           '<td>' + barCell(p.pct) + '</td>' +
           '<td class="ctr">' + (p.ptm || 0) + '</td></tr>';
-      }).join('') || '<tr><td colspan="10" class="empty">Không có nhân viên phù hợp bộ lọc.</td></tr>';
-      const sT = sum(rows, 'tong'), sD = sum(rows, 'da_thay'), sC = sum(rows, 'chua_thay'),
+      }).join('') || '<tr><td colspan="11" class="empty">Không có nhân viên phù hợp bộ lọc.</td></tr>';
+      const sT = sum(rows, 'tong'), sK = sum(rows, 'khong_thay'),
+        sD = sum(rows, 'da_thay'), sC = sum(rows, 'chua_thay'),
         sCh = sum(rows, 'chenh'), sP = sum(rows, 'ptm');
+      const sCoTheThay = Math.max(0, sT - sK);
       $('#person-table tfoot').innerHTML =
         '<tr><td></td><td>TỔNG (' + rows.length + ')</td><td></td>' +
-        '<td class="num">' + n0(sT) + '</td><td class="num">' + n0(sD) + '</td><td class="num">' + n0(sC) + '</td>' +
+        '<td class="num">' + n0(sT) + '</td><td class="num">' + n0(sK) + '</td>' +
+        '<td class="num">' + n0(sD) + '</td><td class="num">' + n0(sC) + '</td>' +
         '<td class="num">' + n0(planSum(rows)) + '</td>' +
         '<td class="num">' + n0(sum(rows, 'trong_ngay')) + '</td>' +
-        '<td>' + barCell(sT ? sD / sT : 0) + '</td><td class="ctr">' + sP + '</td></tr>';
+        '<td>' + barCell(sCoTheThay ? sD / sCoTheThay : 0) + '</td><td class="ctr">' + sP + '</td></tr>';
       $('#count').textContent = 'Hiển thị ' + rows.length + ' / ' + RAW.length + ' nhân viên.';
     };
     q.oninput = applyFilter;
@@ -8149,7 +8171,9 @@ const App = () => {
       const pFirst = new Map(first.rows.map((r) => [r.nvkt, r.da_thay || 0]));
       const wPeople = last.rows.map((r) => ({
         nvkt: r.nvkt, short_to: r.short_to, da: r.da_thay || 0, base: pFirst.get(r.nvkt) || 0,
-        tong: r.tong || 0, pct: r.tong ? (r.da_thay || 0) / r.tong : 0
+        tong: r.tong || 0, khong_thay: r.khong_thay || 0,
+        pct: (r.tong || 0) > (r.khong_thay || 0)
+          ? (r.da_thay || 0) / ((r.tong || 0) - (r.khong_thay || 0)) : 0
       })).map((p) => Object.assign(p, { delta: p.da - p.base }))
         .sort((a, b) => b.delta - a.delta || b.pct - a.pct);
       $('#week-people tbody').innerHTML = wPeople.map((p) =>
@@ -8216,6 +8240,9 @@ const App = () => {
     const head = rows[0].map((x) => String(x || '').trim());
     const idx = {};
     head.forEach((h, i) => { if (h) idx[h] = i; });
+    const headerPhu = (rows[1] || []).map((x) => String(x || '').trim());
+    const idxKhongThay = headerPhu.indexOf('Không thay');
+    if (idxKhongThay >= 0) idx['Không thay'] = idxKhongThay;
     if (idx['📈 Đã thay LK'] == null) throw new Error('Không thấy cột “📈 Đã thay LK” — kiểm tra lại tab/gid');
 
     const cellOf = (r, name) => (idx[name] != null ? r[idx[name]] : '');
@@ -8223,7 +8250,7 @@ const App = () => {
     const out = [];
 
     rows.slice(1).forEach((r) => {
-      const nv = String(r[3] == null ? '' : r[3]).trim();          // cột D = NVKT
+      const nv = String(r[4] == null ? '' : r[4]).trim();          // cột E = NVKT (mã - tên)
       if (!nv || nv.indexOf('NVKT') >= 0 || nv.indexOf('Đội VT') >= 0) return;
       if (/^subtotal$/i.test(nv) || /^total/i.test(nv)) return;
       if (nv.indexOf(' - ') < 0) return;
@@ -8241,16 +8268,19 @@ const App = () => {
 
       const da = num(cellOf(r, '📈 Đã thay LK'));
       const kh = num(cellOf(r, '🔵 Kế hoạch LK'));
+      const tong = num(cellOf(r, 'Tổng tập Giao'));
+      const khong = num(cellOf(r, 'Không thay'));
 
       out.push({
         nvkt: nv,
         short_to: short_to,
-        tong: num(cellOf(r, 'Tổng tập Giao')),
+        tong: tong,
+        khong_thay: khong,
         kh_ngay: num(cellOf(r, '🎯Kế hoạch ngày')),
         trong_ngay: num(cellOf(r, '🟢 Thay trong ngày')),
         kh_lk: kh,
         da_thay: da,
-        chua_thay: num(cellOf(r, '🔴Chưa thay')) || Math.max(0, num(cellOf(r, 'Tổng tập Giao')) - da),
+        chua_thay: netRemaining(cellOf(r, '🔴Chưa thay'), tong, da, khong),
         chenh: da - kh,
         mesh: num(cellOf(r, '📶 PTM Mesh')),
         camera: num(cellOf(r, '📹 PTM Camera')),
@@ -8436,16 +8466,21 @@ const App = () => {
     const planOf = (c) => (c > 0 ? Math.ceil(c / REMAIN) : 0);
     const aggRows = (rows) => {
       const s = (k) => rows.reduce((a, r) => a + (Number(r[k]) || 0), 0);
-      const tong = s('tong'), da = s('da_thay'), chua = s('chua_thay'), kh = s('kh_lk'), chenh = s('chenh');
+      const tong = s('tong'), khong = s('khong_thay'), da = s('da_thay'), chua = s('chua_thay'), kh = s('kh_lk'), chenh = s('chenh');
+      const coTheThay = Math.max(0, tong - khong);
       return {
-        tong, da, chua, kh, chenh,
+        tong, khong, da, chua, kh, chenh,
         trong_ngay: s('trong_ngay'),
         ptm: s('ptm'),
-        pct: tong ? da / tong : 0,
+        pct: coTheThay ? da / coTheThay : 0,
         rate: da / (cur.day || 1)
       };
     };
     const T = aggRows(RAW);
+    const pctOf = (p) => {
+      const eligible = Math.max(0, (Number(p.tong) || 0) - (Number(p.khong_thay) || 0));
+      return eligible ? (Number(p.da_thay) || 0) / eligible : 0;
+    };
     const groups = new Map();
     RAW.forEach((r) => {
       const k = r.short_to || r.toi;
@@ -8456,26 +8491,26 @@ const App = () => {
       .sort((a, b) => teamIdx(a.name) - teamIdx(b.name));
     const people = RAW.slice().sort((a, b) =>
       (teamIdx(a.short_to) - teamIdx(b.short_to)) ||
-      ((b.da_thay / (b.tong || 1)) - (a.da_thay / (a.tong || 1))));
+      (pctOf(b) - pctOf(a)));
 
-    const headTeam = ['Tổ KTĐB', 'Số NV', 'Điểm giao', 'KH lũy kế', 'Đã thay', 'Còn lại', 'KH/ngày', 'Thay trong ngày', 'Tỷ lệ HT (%)', 'PTM bán kèm', 'Đánh giá'];
+    const headTeam = ['Tổ KTĐB', 'Số NV', 'Điểm giao', 'Không thay', 'KH lũy kế', 'Đã thay', 'Còn lại', 'KH/ngày', 'Thay trong ngày', 'Tỷ lệ HT (%)', 'PTM bán kèm', 'Đánh giá'];
     const teamAoa = [headTeam];
     const planOfRows = (rows) => rows.reduce((a, r) => a + (r.chua_thay > 0 ? Math.ceil(r.chua_thay / REMAIN) : 0), 0);
     const Tplan = planOfRows(RAW);
-    teams.forEach((t) => teamAoa.push([t.name, t.n, t.tong, t.kh, t.da, t.chua,
+    teams.forEach((t) => teamAoa.push([t.name, t.n, t.tong, t.khong, t.kh, t.da, t.chua,
       planOfRows(RAW.filter((r) => (r.short_to || r.toi) === t.name)), t.trong_ngay || 0,
       +(t.pct * 100).toFixed(1), t.ptm, t.chenh > 0 ? 'Vượt' : t.chenh < 0 ? 'Chậm' : 'Đúng']));
-    teamAoa.push(['TỔNG CỘNG', RAW.length, T.tong, T.kh, T.da, T.chua, Tplan, T.trong_ngay || 0, +(T.pct * 100).toFixed(1), T.ptm, '']);
+    teamAoa.push(['TỔNG CỘNG', RAW.length, T.tong, T.khong, T.kh, T.da, T.chua, Tplan, T.trong_ngay || 0, +(T.pct * 100).toFixed(1), T.ptm, '']);
 
-    const headPerson = ['STT', 'Nhân viên KTĐB', 'Mã NV', 'Tổ', 'Điểm giao', 'KH lũy kế', 'Đã thay', 'Còn lại', 'KH/ngày', 'Thay trong ngày', 'Tỷ lệ HT (%)', 'Mesh', 'Camera', 'MyTV'];
+    const headPerson = ['STT', 'Nhân viên KTĐB', 'Mã NV', 'Tổ', 'Điểm giao', 'Không thay', 'KH lũy kế', 'Đã thay', 'Còn lại', 'KH/ngày', 'Thay trong ngày', 'Tỷ lệ HT (%)', 'Mesh', 'Camera', 'MyTV'];
     const personAoa = [headPerson];
     people.forEach((p, i) => {
       const name = p.nvkt.split(' - ').slice(1).join(' - ') || p.nvkt;
       const code = (p.nvkt.split(' - ')[0] || '').trim();
-      personAoa.push([i + 1, name, code, p.short_to, p.tong, p.kh_lk, p.da_thay, p.chua_thay, (p.chua_thay > 0 ? Math.ceil(p.chua_thay / REMAIN) : 0),
-        p.trong_ngay || 0, +((p.da_thay / (p.tong || 1)) * 100).toFixed(1), p.mesh || 0, p.camera || 0, p.mytv || 0]);
+      personAoa.push([i + 1, name, code, p.short_to, p.tong, p.khong_thay || 0, p.kh_lk, p.da_thay, p.chua_thay, (p.chua_thay > 0 ? Math.ceil(p.chua_thay / REMAIN) : 0),
+        p.trong_ngay || 0, +(pctOf(p) * 100).toFixed(1), p.mesh || 0, p.camera || 0, p.mytv || 0]);
     });
-    personAoa.push(['', 'TỔNG CỘNG', '', '', T.tong, T.kh, T.da, T.chua, Tplan, T.trong_ngay || 0, +(T.pct * 100).toFixed(1), 0, 0, 0]);
+    personAoa.push(['', 'TỔNG CỘNG', '', '', T.tong, T.khong, T.kh, T.da, T.chua, Tplan, T.trong_ngay || 0, +(T.pct * 100).toFixed(1), 0, 0, 0]);
 
     const overviewAoa = [
       ['BÁO CÁO TIẾN ĐỘ THAY MODEM 1 BĂNG TẦN'],
@@ -8487,6 +8522,7 @@ const App = () => {
       [],
       ['Chỉ tiêu', 'Số liệu'],
       ['Tổng điểm được giao', T.tong],
+      ['Không thay', T.khong],
       ['Đã thay lũy kế', T.da],
       ['Còn phải thay', T.chua],
       ['Tỷ lệ hoàn thành (%)', +(T.pct * 100).toFixed(1)],
@@ -8513,7 +8549,7 @@ const App = () => {
         const n = x.p.nvkt.split(' - ').slice(1).join(' - ') || x.p.nvkt;
         const code = (x.p.nvkt.split(' - ')[0] || '').trim();
         underAoa.push([i + 1, n, code, x.p.short_to, x.plan, x.today, x.gap, x.p.chua_thay,
-          +((x.p.da_thay / (x.p.tong || 1)) * 100).toFixed(1)]);
+          +(pctOf(x.p) * 100).toFixed(1)]);
       });
 
     return { cur, T, teams, people, teamAoa, personAoa, underAoa, overviewAoa, REMAIN };
