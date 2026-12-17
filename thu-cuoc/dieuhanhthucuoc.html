@@ -1419,7 +1419,14 @@
       ).join('') + '</tr>' : '';
       $('fiberMatrixCount').textContent = fmtNum(data.employeeCount||0) + ' nhân viên · ' + fmtNum(data.totalFiberCount||0) + ' thuê bao Fiber';
       const warning = data.missingFirstDayPreviousSnapshot ? ' · Thiếu snapshot trước mốc đầu tiên trong khoảng chọn nên không thể tính chênh lệch mốc đó.' : '';
-      $('fiberMatrixStatus').textContent = `Khoảng ${data.range.from.split('-').reverse().join('/')} đến ${data.range.to.split('-').reverse().join('/')} · ${fmtNum(data.deltaCaptureDays||0)} ngày có đủ cặp lần chụp để tính giảm.${warning}`;
+      const pairAvailability = data.pairAvailability || {};
+      const deltaSummary = [];
+      if (pairAvailability.morningNoon) deltaSummary.push('Sáng → Trưa: ' + fmtNum(data.reducedMorningNoon || 0));
+      if (pairAvailability.noonAfternoon) deltaSummary.push('Trưa → Chiều: ' + fmtNum(data.reducedNoonAfternoon || 0));
+      const deltaText = deltaSummary.length
+        ? ' · Giảm Fiber ở ngày chụp mới nhất — ' + deltaSummary.join(' · ')
+        : ' · Chưa có đủ mốc liên tiếp để tính giảm theo buổi.';
+      $('fiberMatrixStatus').textContent = `Khoảng ${data.range.from.split('-').reverse().join('/')} đến ${data.range.to.split('-').reverse().join('/')} · ${fmtNum(data.deltaCaptureDays||0)} ngày có đủ cặp lần chụp để tính giảm.${deltaText}${warning}`;
       $('fiberMatrixNote').textContent = (data.deltaNote || '') + ' Ví dụ: 12 ↓ 3 nghĩa là còn 12 thuê bao Fiber và đã giảm 3 thuê bao trong ngày.';
     }
 
