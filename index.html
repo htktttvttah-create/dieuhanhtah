@@ -1,0 +1,765 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#14365d">
+  <title>Báo cáo tồn kho hằng ngày</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/exceljs@4.4.0/dist/exceljs.min.js"></script>
+  <style>
+    :root {
+      --navy: #14365d;
+      --navy-deep: #102b4b;
+      --blue: #2878c7;
+      --teal: #138b8b;
+      --ink: #1d2939;
+      --muted: #66758a;
+      --line: #e2e9f1;
+      --surface: #fff;
+      --canvas: #f3f6fa;
+      --green: #13795b;
+      --red: #b54741;
+      --shadow: 0 10px 26px rgba(24, 52, 83, .055);
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--canvas); color: var(--ink); font-family: "Be Vietnam Pro", "Segoe UI", sans-serif; font-size: 14px; }
+    button, input, select { font: inherit; }
+    button { cursor: pointer; }
+    .shell { max-width: 1500px; margin: 0 auto; padding: 26px 30px 46px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 22px; }
+    .brand { display: flex; align-items: center; gap: 12px; min-width: 0; }
+    .brand-mark { display: grid; place-items: center; width: 44px; height: 44px; flex: 0 0 44px; border-radius: 13px; color: #fff; background: linear-gradient(145deg, #1e679d, #14365d); box-shadow: 0 6px 16px #14365d30; }
+    .brand-mark svg { width: 23px; height: 23px; }
+    .brand-name { color: var(--navy); font-size: 14px; font-weight: 800; letter-spacing: .06em; }
+    .brand-caption { margin-top: 2px; color: var(--muted); font-size: 11px; }
+    .top-actions { display: flex; align-items: center; justify-content: flex-end; gap: 9px; flex-wrap: wrap; }
+    .button { min-height: 40px; display: inline-flex; align-items: center; justify-content: center; gap: 8px; padding: 0 15px; border: 1px solid transparent; border-radius: 9px; font-weight: 700; transition: .16s ease; }
+    .button svg { width: 16px; height: 16px; }
+    .button-primary { background: var(--navy); color: #fff; box-shadow: 0 5px 13px #14365d24; }
+    .button-primary:hover { background: var(--navy-deep); transform: translateY(-1px); }
+    .button-secondary { color: var(--navy); background: #fff; border-color: #d7e1ed; }
+    .button-secondary:hover { border-color: #a8bdd2; background: #f9fbfe; }
+    .button-accent { background: #e8f5f4; color: #087b7b; border-color: #c8e8e5; }
+    .button-accent:hover { background: #d8eeeb; }
+    .button:disabled { opacity: .55; cursor: progress; transform: none; }
+    .hero { position: relative; overflow: hidden; display: flex; align-items: flex-end; justify-content: space-between; gap: 28px; min-height: 154px; padding: 27px 31px; color: #fff; border-radius: 18px; background: linear-gradient(112deg, #14365d 0%, #1b5177 66%, #16838b 130%); box-shadow: var(--shadow); }
+    .hero:after { content: ""; position: absolute; right: 66px; top: -104px; width: 300px; height: 300px; border: 1px solid #ffffff20; border-radius: 50%; box-shadow: 0 0 0 34px #ffffff08, 0 0 0 70px #ffffff06; pointer-events: none; }
+    .hero-content, .hero-date { position: relative; z-index: 1; }
+    .eyebrow { display: flex; align-items: center; gap: 8px; color: #c6e3f1; font-size: 11px; font-weight: 700; letter-spacing: .13em; text-transform: uppercase; }
+    .eyebrow-dot { width: 7px; height: 7px; border-radius: 50%; background: #70ded1; box-shadow: 0 0 0 4px #70ded12c; }
+    h1 { margin: 10px 0 7px; font-size: clamp(23px, 3vw, 32px); letter-spacing: -.035em; line-height: 1.2; }
+    .hero-sub { margin: 0; color: #d4e2ed; font-size: 13px; }
+    .hero-date { min-width: 190px; padding: 12px 15px; border: 1px solid #ffffff24; border-radius: 12px; background: #ffffff10; backdrop-filter: blur(6px); }
+    .hero-date-label { color: #c6d9e6; font-size: 10px; font-weight: 700; letter-spacing: .1em; text-transform: uppercase; }
+    .hero-date-value { margin-top: 5px; font-weight: 700; font-size: 15px; }
+    .connection { margin-top: 17px; display: flex; align-items: flex-start; gap: 12px; padding: 14px 16px; border: 1px solid #f0d7a3; border-radius: 12px; color: #765414; background: #fff9eb; }
+    .connection.hidden { display: none; }
+    .connection.success { color: #17644e; background: #eef9f5; border-color: #cceadd; }
+    .connection.error { color: #8b3934; background: #fff1f0; border-color: #f1d1ce; }
+    .connection-icon { width: 20px; height: 20px; flex: 0 0 20px; margin-top: 1px; }
+    .connection-body { flex: 1; min-width: 0; }
+    .connection-title { font-weight: 800; margin-bottom: 3px; }
+    .connection-copy { font-size: 12px; line-height: 1.6; opacity: .9; }
+    .connection-action { margin-left: auto; white-space: nowrap; }
+    .section-card { margin-top: 18px; padding: 20px; border: 1px solid #e7edf4; border-radius: 15px; background: var(--surface); box-shadow: var(--shadow); }
+    .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
+    .heading-left { display: flex; align-items: center; gap: 10px; }
+    .heading-icon { display: grid; place-items: center; width: 32px; height: 32px; color: var(--blue); background: #edf5fd; border-radius: 9px; }
+    .heading-icon svg { width: 17px; height: 17px; }
+    h2 { margin: 0; color: var(--navy); font-size: 15px; font-weight: 800; }
+    .section-hint { color: var(--muted); font-size: 11px; }
+    .filter-grid { display: grid; grid-template-columns: repeat(6, minmax(130px, 1fr)); gap: 12px; align-items: end; }
+    .field { min-width: 0; }
+    .field label { display: block; margin-bottom: 6px; color: #54657b; font-size: 11px; font-weight: 700; }
+    .field select, .field input { display: block; width: 100%; height: 39px; padding: 0 11px; color: var(--ink); border: 1px solid #d9e2ec; border-radius: 8px; outline: none; background: #fff; }
+    .field input::placeholder { color: #9aa6b5; }
+    .field select:focus, .field input:focus { border-color: #6aa6d5; box-shadow: 0 0 0 3px #2878c71a; }
+    .filter-actions { display: flex; align-items: center; gap: 8px; }
+    .filter-actions .button { height: 39px; min-height: 39px; padding: 0 12px; font-size: 12px; }
+    .toggle-wrap { display: flex; align-items: center; gap: 8px; min-height: 39px; padding: 0 2px; color: #42566c; font-size: 11px; font-weight: 600; }
+    .toggle-wrap input { accent-color: var(--teal); width: 16px; height: 16px; }
+    .kpis { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 14px; margin-top: 18px; }
+    .kpi { position: relative; overflow: hidden; min-height: 119px; padding: 17px 18px; border: 1px solid #e7edf4; border-radius: 14px; background: #fff; box-shadow: var(--shadow); }
+    .kpi:after { content: ""; position: absolute; right: -19px; bottom: -34px; width: 92px; height: 92px; border-radius: 50%; background: var(--wash, #edf5fd); }
+    .kpi-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; color: #68798e; font-size: 11px; font-weight: 700; }
+    .kpi-icon { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 9px; color: var(--accent, #2878c7); background: var(--wash, #edf5fd); }
+    .kpi-icon svg { width: 16px; height: 16px; }
+    .kpi-value { position: relative; z-index: 1; margin-top: 7px; color: var(--navy); font-size: 23px; font-weight: 800; letter-spacing: -.035em; font-variant-numeric: tabular-nums; }
+    .kpi-foot { position: relative; z-index: 1; margin-top: 2px; color: #8a97a7; font-size: 10px; }
+    .overview-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(270px, .95fr); gap: 18px; margin-top: 18px; }
+    .overview-grid .section-card { margin-top: 0; }
+    .chart-list { display: grid; gap: 13px; padding-top: 2px; }
+    .chart-row { display: grid; grid-template-columns: minmax(72px, 110px) 1fr 76px; gap: 10px; align-items: center; }
+    .chart-label { overflow: hidden; color: #52647a; font-size: 11px; font-weight: 700; text-overflow: ellipsis; white-space: nowrap; }
+    .chart-track { height: 10px; overflow: hidden; border-radius: 99px; background: #edf2f7; }
+    .chart-bar { height: 100%; min-width: 2px; border-radius: inherit; background: linear-gradient(90deg, #2779bd, #22a4a0); transition: width .25s ease; }
+    .chart-value { color: var(--navy); font-size: 11px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+    .legend { display: flex; align-items: center; gap: 6px; color: #8190a2; font-size: 10px; }
+    .legend-dot { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(90deg, #2779bd, #22a4a0); }
+    .insight { display: flex; gap: 11px; padding: 13px; border: 1px solid #d7ebe8; border-radius: 11px; background: #f3fbfa; }
+    .insight-icon { flex: 0 0 auto; color: var(--teal); }
+    .insight-icon svg { width: 18px; height: 18px; }
+    .insight-title { color: #176b69; font-size: 11px; font-weight: 800; }
+    .insight-copy { margin-top: 4px; color: #536c74; font-size: 11px; line-height: 1.6; }
+    .metric-note { margin-top: 12px; color: #8b98a7; font-size: 10px; line-height: 1.55; }
+    .table-wrap { overflow: auto; border: 1px solid #e1e8f0; border-radius: 11px; }
+    table { width: 100%; border-collapse: separate; border-spacing: 0; }
+    th { position: sticky; top: 0; z-index: 1; padding: 11px 12px; color: #42566d; background: #f2f6fa; border-bottom: 1px solid #dce5ee; text-align: left; font-size: 10px; font-weight: 800; letter-spacing: .035em; white-space: nowrap; }
+    td { padding: 10px 12px; border-bottom: 1px solid #edf1f5; color: #35465a; font-size: 11px; vertical-align: middle; }
+    tbody tr:hover td { background: #f8fbfd; }
+    tbody tr:last-child td { border-bottom: 0; }
+    td.number, th.number { text-align: right; font-variant-numeric: tabular-nums; }
+    td.primary { color: var(--navy); font-weight: 700; }
+    td.muted { color: #77869a; }
+    .group-pill { display: inline-block; padding: 3px 8px; color: #236484; border-radius: 999px; background: #eaf4fa; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .diff-positive { color: #a46118; font-weight: 700; }
+    .diff-negative { color: var(--red); font-weight: 700; }
+    .diff-zero { color: #7d8a99; }
+    tfoot td { padding-top: 12px; padding-bottom: 12px; color: var(--navy); background: #f4f8fc; border-top: 1px solid #dbe5ef; font-weight: 800; }
+    .table-subtitle { color: var(--muted); font-size: 11px; }
+    .table-meta { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 12px; }
+    .record-count { padding: 5px 9px; color: #45677e; border-radius: 20px; background: #edf5f8; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    details { margin-top: 17px; }
+    summary { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 14px 16px; color: var(--navy); border: 1px solid #e5ebf2; border-radius: 12px; background: #fff; box-shadow: var(--shadow); cursor: pointer; list-style: none; font-weight: 800; }
+    summary::-webkit-details-marker { display: none; }
+    summary:after { content: "+"; color: #5382a6; font-size: 18px; font-weight: 500; }
+    details[open] summary { border-radius: 12px 12px 0 0; }
+    details[open] summary:after { content: "−"; }
+    .detail-panel { padding: 16px; border: 1px solid #e5ebf2; border-top: 0; border-radius: 0 0 12px 12px; background: #fff; }
+    .detail-table { min-width: 1110px; }
+    .empty { padding: 30px 12px; color: #7a899b; text-align: center; font-size: 12px; }
+    .loading { display: inline-flex; align-items: center; gap: 8px; }
+    .spinner { width: 14px; height: 14px; border: 2px solid #9bb5c8; border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .footnote { margin-top: 15px; padding: 0 3px; color: #8793a2; font-size: 10px; line-height: 1.6; }
+    dialog { width: min(510px, calc(100vw - 28px)); padding: 0; border: 0; border-radius: 16px; color: var(--ink); box-shadow: 0 26px 80px #102b4b38; }
+    dialog::backdrop { background: #10243b91; backdrop-filter: blur(2px); }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 21px 22px 15px; border-bottom: 1px solid #ecf0f4; }
+    .modal-title { color: var(--navy); font-weight: 800; font-size: 17px; }
+    .modal-copy { margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.6; }
+    .modal-close { display: grid; place-items: center; width: 31px; height: 31px; border: 0; border-radius: 8px; color: #64758a; background: #f0f4f7; font-size: 19px; }
+    .modal-body { display: grid; gap: 14px; padding: 20px 22px 22px; }
+    .modal-body .field label { font-size: 11px; }
+    .modal-note { padding: 11px 12px; border-radius: 9px; color: #64748b; background: #f5f8fb; font-size: 10px; line-height: 1.6; }
+    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
+    .modal-actions .button { min-height: 38px; font-size: 12px; }
+    .toast { position: fixed; z-index: 20; right: 24px; bottom: 24px; max-width: min(420px, calc(100vw - 32px)); padding: 12px 15px; color: #fff; border-radius: 10px; background: #173a5e; box-shadow: 0 10px 30px #112b4640; opacity: 0; transform: translateY(10px); pointer-events: none; transition: .2s ease; font-size: 12px; }
+    .toast.show { opacity: 1; transform: translateY(0); }
+    @media (max-width: 1100px) {
+      .filter-grid { grid-template-columns: repeat(3, minmax(130px, 1fr)); }
+      .overview-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 720px) {
+      .shell { padding: 17px 14px 32px; }
+      .topbar { align-items: flex-start; flex-direction: column; }
+      .top-actions { width: 100%; justify-content: flex-start; }
+      .top-actions .button { flex: 1; }
+      .hero { align-items: flex-start; flex-direction: column; min-height: 0; padding: 22px; }
+      .hero-date { min-width: 0; width: 100%; }
+      .filter-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filter-grid .field-search { grid-column: 1 / -1; }
+      .filter-actions { grid-column: 1 / -1; }
+      .filter-actions .button { flex: 1; }
+      .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+      .kpi { min-height: 108px; padding: 13px; }
+      .kpi-value { font-size: 19px; }
+      .section-card { padding: 15px; }
+      .connection { flex-wrap: wrap; }
+      .connection-action { margin-left: 30px; }
+      .section-heading { align-items: flex-start; }
+      .section-hint { text-align: right; }
+    }
+  </style>
+</head>
+<body>
+  <main class="shell">
+    <div class="topbar">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m4.5 7.7 7.5 4.4 7.5-4.4M12 12.1V20" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="m8.3 5.1 7.8 4.6" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg>
+        </div>
+        <div><div class="brand-name">QUẢN TRỊ TỒN KHO</div><div class="brand-caption">Bảng điều hành vật tư &amp; thiết bị</div></div>
+      </div>
+      <div class="top-actions">
+        <button id="refreshButton" class="button button-secondary" type="button" title="Tải lại dữ liệu từ Google Sheet">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.1 9a7 7 0 0 1 11.5-2L20 9M4 15l2.4 2A7 7 0 0 0 18 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Tải dữ liệu
+        </button>
+        <button id="exportButton" class="button button-accent" type="button">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 16v4h16v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          Xuất Excel
+        </button>
+        <button id="settingsButton" class="button button-secondary" type="button" title="Cấu hình kết nối">
+          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" stroke="currentColor" stroke-width="1.7"/><path d="m19.4 13.5 1.1.9-1.2 2.1-1.4-.4a7.7 7.7 0 0 1-1.7 1l-.3 1.4h-2.4l-.4-1.4a7.5 7.5 0 0 1-1.8-.7l-1.2.7-1.8-1.7.7-1.3a7.3 7.3 0 0 1-.5-1.8L7 11.5l.2-2.4 1.4-.3a7.5 7.5 0 0 1 .8-1.7l-.5-1.3L11 4.4l1.3.7a7.2 7.2 0 0 1 1.8-.3l.7-1.3 2.3.7v1.5a7.4 7.4 0 0 1 1.4 1.3l1.4-.1.8 2.3-1.1.9a7.5 7.5 0 0 1-.2 1.9Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
+          Kết nối
+        </button>
+      </div>
+    </div>
+
+    <section class="hero">
+      <div class="hero-content">
+        <div class="eyebrow"><span class="eyebrow-dot"></span> Báo cáo vận hành • Trực tiếp</div>
+        <h1>BÁO CÁO TỒN KHO HẰNG NGÀY</h1>
+        <p class="hero-sub">Theo dõi số lượng tồn thực tế theo trung tâm, tổ và quản lý kho.</p>
+      </div>
+      <div class="hero-date">
+        <div class="hero-date-label">Ngày báo cáo</div>
+        <div id="reportDate" class="hero-date-value">Đang cập nhật…</div>
+      </div>
+    </section>
+
+    <section id="connectionNotice" class="connection" role="status">
+      <svg class="connection-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M10.3 3.8 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3l-7.6-13.2a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <div class="connection-body"><div id="connectionTitle" class="connection-title">Chưa kết nối Google Sheet</div><div id="connectionCopy" class="connection-copy">Thiết lập URL triển khai Apps Script và mã truy cập để tải dữ liệu hiện hành.</div></div>
+      <button id="noticeSettingsButton" class="button button-secondary connection-action" type="button">Thiết lập kết nối</button>
+    </section>
+
+    <section class="section-card">
+      <div class="section-heading">
+        <div class="heading-left">
+          <span class="heading-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 6h16M7 12h10m-7 6h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M5 4v4m14-4v4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+          <h2>Bộ lọc báo cáo</h2>
+        </div>
+        <span id="filterSummary" class="section-hint">Chưa có dữ liệu</span>
+      </div>
+      <div class="filter-grid">
+        <div class="field"><label for="centerFilter">TRUNG TÂM</label><select id="centerFilter"><option value="">Tất cả trung tâm</option></select></div>
+        <div class="field"><label for="teamFilter">TỔ</label><select id="teamFilter"><option value="">Tất cả tổ</option></select></div>
+        <div class="field"><label for="managerFilter">QL KHO</label><select id="managerFilter"><option value="">Tất cả quản lý kho</option></select></div>
+        <div class="field"><label for="typeFilter">LOẠI THIẾT BỊ</label><select id="typeFilter"><option value="">Tất cả loại thiết bị</option></select></div>
+        <div class="field field-search"><label for="searchFilter">TÌM VẬT TƯ / MÃ / LÔ</label><input id="searchFilter" type="search" placeholder="Nhập tên, mã vật tư hoặc lô hàng"></div>
+        <div class="field">
+          <label>&nbsp;</label>
+          <div class="filter-actions">
+            <button id="applyFiltersButton" class="button button-primary" type="button">Áp dụng lọc</button>
+            <button id="clearFiltersButton" class="button button-secondary" type="button">Xóa lọc</button>
+          </div>
+        </div>
+        <label class="toggle-wrap"><input id="positiveOnly" type="checkbox" checked> Chỉ hiện mặt hàng còn tồn thực tế</label>
+      </div>
+    </section>
+
+    <section class="kpis" aria-label="Tổng quan tồn kho">
+      <article class="kpi" style="--accent:#168c86;--wash:#e8f7f4">
+        <div class="kpi-top"><span>TỔNG TỒN THỰC TẾ</span><span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9ZM4.5 7.7 12 12l7.5-4.3M12 12v8" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span></div>
+        <div id="kpiPhysical" class="kpi-value">—</div><div class="kpi-foot">Theo cột “SL tồn thực”</div>
+      </article>
+      <article class="kpi" style="--accent:#2878c7;--wash:#edf5fd">
+        <div class="kpi-top"><span>TỒN THEO SỔ</span><span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M6 3h9l4 4v14H6V3Z" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M14 3v5h5M9 13h7m-7 4h7" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span></div>
+        <div id="kpiSystem" class="kpi-value">—</div><div class="kpi-foot">Theo cột “SL tồn”</div>
+      </article>
+      <article class="kpi" style="--accent:#bb8128;--wash:#fbf3e5">
+        <div class="kpi-top"><span>CHÊNH LỆCH</span><span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7h16M4 12h10M4 17h6m8-7 2 2 3-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <div id="kpiDifference" class="kpi-value">—</div><div class="kpi-foot">Tồn thực tế trừ tồn theo sổ</div>
+      </article>
+      <article class="kpi" style="--accent:#735ac3;--wash:#f1effb">
+        <div class="kpi-top"><span>MẶT HÀNG ĐANG TỒN</span><span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 5h16v14H4zM8 9h8M8 13h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span></div>
+        <div id="kpiItems" class="kpi-value">—</div><div id="kpiSub" class="kpi-foot">Mã vật tư trong phạm vi lọc</div>
+      </article>
+    </section>
+
+    <div class="overview-grid">
+      <section class="section-card">
+        <div class="section-heading">
+          <div class="heading-left"><span class="heading-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 19V5m0 14h17M8 16v-4m5 4V8m5 8V5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h2>Tồn thực tế theo tổ</h2></div>
+          <span class="legend"><i class="legend-dot"></i> SL tồn thực</span>
+        </div>
+        <div id="teamChart" class="chart-list"><div class="empty">Chưa có dữ liệu để hiển thị biểu đồ.</div></div>
+      </section>
+      <section class="section-card">
+        <div class="section-heading">
+          <div class="heading-left"><span class="heading-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3v18m0-18 7 4v12l-7 2m0-18L5 7v12l7 2" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span><h2>Ghi chú báo cáo</h2></div>
+        </div>
+        <div class="insight">
+          <span class="insight-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M12 3a7 7 0 0 0-4 12.7c.5.4.8.8.9 1.3h6.2c.1-.5.4-.9.9-1.3A7 7 0 0 0 12 3ZM9.5 20h5m-4-3v3m3-3v3" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+          <div><div class="insight-title">Đọc số liệu nhất quán</div><div class="insight-copy">“Tồn thực tế” lấy từ SL tồn thực. Chênh lệch bằng tồn thực tế trừ tồn theo sổ; số dương cần đối chiếu tăng, số âm cần đối chiếu giảm.</div></div>
+        </div>
+        <div class="metric-note">Bản nguồn hiện không có cột ngày phát sinh. Ngày báo cáo là thời điểm đọc dữ liệu mới nhất từ Google Sheet, không phải lịch sử tồn kho theo ngày.</div>
+      </section>
+    </div>
+
+    <section class="section-card">
+      <div class="section-heading">
+        <div class="heading-left"><span class="heading-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 4h16v16H4zM4 9h16M9 9v11" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 13h5m-5 3h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><h2>Bảng tổng hợp theo tổ và QL kho</h2></div>
+        <span class="section-hint">Cập nhật theo bộ lọc đang áp dụng</span>
+      </div>
+      <div class="table-meta"><span class="table-subtitle">Số lượng tổng hợp từ các dòng vật tư hiện hành.</span><span id="recordCount" class="record-count">0 dòng</span></div>
+      <div class="table-wrap">
+        <table id="summaryTable">
+          <thead><tr><th>STT</th><th>TRUNG TÂM</th><th>TỔ</th><th>QL KHO</th><th class="number">MÃ VẬT TƯ</th><th class="number">SL TỒN</th><th class="number">SL TỒN THỰC</th><th class="number">CHÊNH LỆCH</th><th class="number">SL ĐD</th></tr></thead>
+          <tbody id="summaryBody"><tr><td colspan="9" class="empty">Kết nối Apps Script để xem dữ liệu.</td></tr></tbody>
+          <tfoot id="summaryFoot"></tfoot>
+        </table>
+      </div>
+    </section>
+
+    <details>
+      <summary>Chi tiết vật tư trong phạm vi lọc</summary>
+      <div class="detail-panel">
+        <div class="table-wrap">
+          <table class="detail-table">
+            <thead><tr><th>STT</th><th>MÃ VẬT TƯ</th><th>TÊN VẬT TƯ</th><th>LÔ HÀNG</th><th>TỔ</th><th>QL KHO</th><th class="number">SL TỒN</th><th class="number">SL TỒN THỰC</th><th class="number">CHÊNH LỆCH</th><th class="number">SL ĐD</th><th>LOẠI THIẾT BỊ</th></tr></thead>
+            <tbody id="detailBody"><tr><td colspan="11" class="empty">Chưa có dữ liệu.</td></tr></tbody>
+          </table>
+        </div>
+      </div>
+    </details>
+
+    <div class="footnote">Nguồn dữ liệu: Google Sheet “THỐNG KÊ TỒN KHO”. Báo cáo chỉ đọc dữ liệu và không chỉnh sửa sheet nguồn. Xuất Excel bao gồm bảng tổng hợp, chi tiết vật tư, thời điểm cập nhật và điều kiện lọc.</div>
+  </main>
+
+  <dialog id="settingsDialog">
+    <form id="settingsForm">
+      <div class="modal-head">
+        <div><div class="modal-title">Kết nối Google Sheet</div><div class="modal-copy">Nhập URL Web App và mã truy cập đã cấu hình trong Apps Script.</div></div>
+        <button id="closeSettingsButton" class="modal-close" type="button" aria-label="Đóng">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="field"><label for="endpointInput">URL triển khai Apps Script</label><input id="endpointInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" required></div>
+        <div class="field"><label for="tokenInput">Mã truy cập</label><input id="tokenInput" type="password" autocomplete="new-password" placeholder="Mã đã nhập trong Script Properties" required></div>
+        <div class="modal-note">URL và mã truy cập chỉ được lưu trong bộ nhớ trình duyệt trên thiết bị này. Không thêm mã truy cập vào mã nguồn hoặc kho GitHub.</div>
+        <div id="settingsError" class="connection-copy" style="display:none;color:#a33"></div>
+        <div class="modal-actions"><button id="cancelSettingsButton" class="button button-secondary" type="button">Hủy</button><button class="button button-primary" type="submit">Lưu và tải dữ liệu</button></div>
+      </div>
+    </form>
+  </dialog>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+      var state = { rows: [], filtered: [], asOf: null, applied: null, loading: false };
+      var numberFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
+      var defaultEndpoint = "https://script.google.com/macros/s/AKfycbylRogKQDslFq6hDr6oD-3i0QR11Ekk2R9wkDi5maIwrIHVONlSnUm3kfoh-wxZZWmw7w/exec";
+      var storageKeys = { endpoint: "inventoryReport.endpoint", token: "inventoryReport.token" };
+      var refreshButton = document.getElementById("refreshButton");
+      var exportButton = document.getElementById("exportButton");
+      var settingsDialog = document.getElementById("settingsDialog");
+      var connectionNotice = document.getElementById("connectionNotice");
+      var toastTimer = null;
+
+      function getSavedConfig() {
+        return {
+          endpoint: localStorage.getItem(storageKeys.endpoint) || defaultEndpoint,
+          token: localStorage.getItem(storageKeys.token) || ""
+        };
+      }
+      function showToast(message) {
+        var toast = document.getElementById("toast");
+        toast.textContent = message;
+        toast.classList.add("show");
+        clearTimeout(toastTimer);
+        toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 3400);
+      }
+      function setConnection(kind, title, copy, showAction) {
+        connectionNotice.className = "connection" + (kind ? " " + kind : "");
+        document.getElementById("connectionTitle").textContent = title;
+        document.getElementById("connectionCopy").textContent = copy;
+        document.getElementById("noticeSettingsButton").style.display = showAction ? "" : "none";
+      }
+      function setLoading(isLoading) {
+        state.loading = isLoading;
+        refreshButton.disabled = isLoading;
+        refreshButton.innerHTML = isLoading
+          ? '<span class="spinner"></span> Đang tải…'
+          : '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.1 9a7 7 0 0 1 11.5-2L20 9M4 15l2.4 2A7 7 0 0 0 18 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Tải dữ liệu';
+      }
+      function requestData(endpoint, token) {
+        return new Promise(function (resolve, reject) {
+          var callbackName = "inventoryReport_" + Date.now() + "_" + Math.random().toString(36).slice(2);
+          var script = document.createElement("script");
+          var timer;
+          function cleanup() {
+            clearTimeout(timer);
+            if (script.parentNode) script.parentNode.removeChild(script);
+            try { delete window[callbackName]; } catch (e) { window[callbackName] = undefined; }
+          }
+          window[callbackName] = function (payload) {
+            cleanup();
+            if (!payload || payload.ok !== true) return reject(new Error((payload && payload.error) || "Không nhận được dữ liệu hợp lệ."));
+            resolve(payload);
+          };
+          script.onerror = function () { cleanup(); reject(new Error("Không kết nối được Apps Script. Kiểm tra URL triển khai và quyền truy cập.")); };
+          var separator = endpoint.indexOf("?") >= 0 ? "&" : "?";
+          script.src = endpoint + separator + "callback=" + encodeURIComponent(callbackName) + "&key=" + encodeURIComponent(token) + "&_=" + Date.now();
+          timer = setTimeout(function () { cleanup(); reject(new Error("Kết nối quá thời gian chờ. Hãy kiểm tra lại Apps Script Web App.")); }, 25000);
+          document.head.appendChild(script);
+        });
+      }
+      function loadData() {
+        var config = getSavedConfig();
+        if (!config.endpoint || !config.token) {
+          setConnection("", "Đã gắn Apps Script Web App", "Nhập mã REPORT_TOKEN đã lưu trong Script Properties để tải dữ liệu hiện hành.", true);
+          return;
+        }
+        setLoading(true);
+        setConnection("", "Đang kết nối Google Sheet", "Đang đọc dữ liệu mới nhất. Vui lòng chờ trong giây lát.", false);
+        requestData(config.endpoint, config.token).then(function (payload) {
+          state.rows = Array.isArray(payload.rows) ? payload.rows : [];
+          state.asOf = payload.asOf || new Date().toISOString();
+          populateFilters();
+          applyFilters();
+          setConnection("success", "Đã kết nối dữ liệu", "Đã tải " + numberFormat.format(state.rows.length) + " dòng vật tư từ Google Sheet.", false);
+          showToast("Đã cập nhật dữ liệu tồn kho.");
+        }).catch(function (error) {
+          setConnection("error", "Chưa tải được dữ liệu", error.message + " Mở Kết nối để kiểm tra cấu hình.", true);
+        }).finally(function () {
+          setLoading(false);
+        });
+      }
+      function normalizeText(value) {
+        return String(value || "").toLocaleLowerCase("vi").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").trim();
+      }
+      function uniqueValues(key) {
+        var set = new Set();
+        state.rows.forEach(function (row) { if (row[key]) set.add(row[key]); });
+        return Array.from(set).sort(function (a, b) { return a.localeCompare(b, "vi"); });
+      }
+      function populateSelect(id, key, firstLabel) {
+        var select = document.getElementById(id);
+        var previous = select.value;
+        select.innerHTML = "";
+        var first = document.createElement("option");
+        first.value = "";
+        first.textContent = firstLabel;
+        select.appendChild(first);
+        uniqueValues(key).forEach(function (value) {
+          var option = document.createElement("option");
+          option.value = value;
+          option.textContent = value;
+          select.appendChild(option);
+        });
+        if (Array.from(select.options).some(function (option) { return option.value === previous; })) select.value = previous;
+      }
+      function populateFilters() {
+        populateSelect("centerFilter", "center", "Tất cả trung tâm");
+        populateSelect("teamFilter", "team", "Tất cả tổ");
+        populateSelect("managerFilter", "manager", "Tất cả quản lý kho");
+        populateSelect("typeFilter", "itemType", "Tất cả loại thiết bị");
+      }
+      function applyFilters() {
+        state.applied = {
+          center: document.getElementById("centerFilter").value,
+          team: document.getElementById("teamFilter").value,
+          manager: document.getElementById("managerFilter").value,
+          itemType: document.getElementById("typeFilter").value,
+          query: document.getElementById("searchFilter").value.trim(),
+          positiveOnly: document.getElementById("positiveOnly").checked
+        };
+        var query = normalizeText(state.applied.query);
+        state.filtered = state.rows.filter(function (row) {
+          if (state.applied.center && row.center !== state.applied.center) return false;
+          if (state.applied.team && row.team !== state.applied.team) return false;
+          if (state.applied.manager && row.manager !== state.applied.manager) return false;
+          if (state.applied.itemType && row.itemType !== state.applied.itemType) return false;
+          if (state.applied.positiveOnly && !(Number(row.physicalQty) > 0)) return false;
+          if (query) {
+            var searchable = normalizeText([row.itemName, row.itemCode, row.lot, row.warehouse].join(" "));
+            if (searchable.indexOf(query) < 0) return false;
+          }
+          return true;
+        });
+        render();
+      }
+      function escapeHtml(value) {
+        return String(value === undefined || value === null ? "" : value)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+      function fmt(value) { return numberFormat.format(Number(value) || 0); }
+      function sum(rows, key) {
+        return rows.reduce(function (total, row) { return total + (Number(row[key]) || 0); }, 0);
+      }
+      function diffClass(value) { return value > 0 ? "diff-positive" : value < 0 ? "diff-negative" : "diff-zero"; }
+      function makeGroups(rows) {
+        var map = new Map();
+        rows.forEach(function (row) {
+          var key = [row.center, row.team, row.manager].join("\u001f");
+          if (!map.has(key)) map.set(key, {
+            center: row.center, team: row.team, manager: row.manager,
+            systemQty: 0, physicalQty: 0, pendingQty: 0, itemCountSet: new Set(), rowCount: 0
+          });
+          var group = map.get(key);
+          group.systemQty += Number(row.systemQty) || 0;
+          group.physicalQty += Number(row.physicalQty) || 0;
+          group.pendingQty += Number(row.pendingQty) || 0;
+          group.itemCountSet.add(row.itemCode || row.itemName);
+          group.rowCount += 1;
+        });
+        return Array.from(map.values()).map(function (group) {
+          group.itemCount = group.itemCountSet.size;
+          group.difference = group.physicalQty - group.systemQty;
+          delete group.itemCountSet;
+          return group;
+        }).sort(function (a, b) {
+          return a.center.localeCompare(b.center, "vi") || a.team.localeCompare(b.team, "vi") || a.manager.localeCompare(b.manager, "vi");
+        });
+      }
+      function render() {
+        var rows = state.filtered;
+        var physical = sum(rows, "physicalQty");
+        var system = sum(rows, "systemQty");
+        var groups = makeGroups(rows);
+        var distinct = new Set(rows.map(function (row) { return row.itemCode || row.itemName; }));
+        document.getElementById("kpiPhysical").textContent = fmt(physical);
+        document.getElementById("kpiSystem").textContent = fmt(system);
+        document.getElementById("kpiDifference").textContent = fmt(physical - system);
+        document.getElementById("kpiItems").textContent = fmt(distinct.size);
+        document.getElementById("kpiSub").textContent = groups.length + " tổ/QL kho đang hiển thị";
+        document.getElementById("recordCount").textContent = fmt(rows.length) + " dòng vật tư";
+        document.getElementById("filterSummary").textContent = rows.length + " dòng sau lọc • " + groups.length + " nhóm quản lý kho";
+        renderSummary(groups, rows);
+        renderDetails(rows);
+        renderChart(rows);
+        updateDate();
+      }
+      function renderSummary(groups, rows) {
+        var body = document.getElementById("summaryBody");
+        var foot = document.getElementById("summaryFoot");
+        foot.innerHTML = "";
+        if (!groups.length) {
+          body.innerHTML = '<tr><td colspan="9" class="empty">Không có vật tư phù hợp. Hãy nới điều kiện lọc hoặc tải dữ liệu.</td></tr>';
+          return;
+        }
+        body.innerHTML = groups.map(function (group, index) {
+          var difference = group.difference;
+          return "<tr><td class=\"muted\">" + (index + 1) + "</td><td class=\"primary\">" + escapeHtml(group.center) + "</td><td><span class=\"group-pill\">" + escapeHtml(group.team) + "</span></td><td>" + escapeHtml(group.manager) + "</td><td class=\"number\">" + fmt(group.itemCount) + "</td><td class=\"number\">" + fmt(group.systemQty) + "</td><td class=\"number primary\">" + fmt(group.physicalQty) + "</td><td class=\"number " + diffClass(difference) + "\">" + fmt(difference) + "</td><td class=\"number\">" + fmt(group.pendingQty) + "</td></tr>";
+        }).join("");
+        foot.innerHTML = "<tr><td colspan=\"4\">TỔNG CỘNG</td><td class=\"number\">" + fmt(new Set(rows.map(function (row) { return row.itemCode || row.itemName; })).size) + "</td><td class=\"number\">" + fmt(sum(rows, "systemQty")) + "</td><td class=\"number\">" + fmt(sum(rows, "physicalQty")) + "</td><td class=\"number " + diffClass(sum(rows, "physicalQty") - sum(rows, "systemQty")) + "\">" + fmt(sum(rows, "physicalQty") - sum(rows, "systemQty")) + "</td><td class=\"number\">" + fmt(sum(rows, "pendingQty")) + "</td></tr>";
+      }
+      function renderDetails(rows) {
+        var body = document.getElementById("detailBody");
+        if (!rows.length) {
+          body.innerHTML = '<tr><td colspan="11" class="empty">Không có dòng vật tư trong phạm vi lọc.</td></tr>';
+          return;
+        }
+        body.innerHTML = rows.map(function (row, index) {
+          var difference = (Number(row.physicalQty) || 0) - (Number(row.systemQty) || 0);
+          return "<tr><td class=\"muted\">" + (index + 1) + "</td><td class=\"primary\">" + escapeHtml(row.itemCode) + "</td><td>" + escapeHtml(row.itemName) + "</td><td class=\"muted\">" + escapeHtml(row.lot) + "</td><td>" + escapeHtml(row.team) + "</td><td>" + escapeHtml(row.manager) + "</td><td class=\"number\">" + fmt(row.systemQty) + "</td><td class=\"number primary\">" + fmt(row.physicalQty) + "</td><td class=\"number " + diffClass(difference) + "\">" + fmt(difference) + "</td><td class=\"number\">" + fmt(row.pendingQty) + "</td><td>" + escapeHtml(row.itemType) + "</td></tr>";
+        }).join("");
+      }
+      function renderChart(rows) {
+        var container = document.getElementById("teamChart");
+        var map = new Map();
+        rows.forEach(function (row) { map.set(row.team, (map.get(row.team) || 0) + (Number(row.physicalQty) || 0)); });
+        var items = Array.from(map.entries()).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 7);
+        var max = items.reduce(function (value, item) { return Math.max(value, item[1]); }, 0);
+        if (!items.length) {
+          container.innerHTML = '<div class="empty">Chưa có dữ liệu để hiển thị biểu đồ.</div>';
+          return;
+        }
+        container.innerHTML = items.map(function (item) {
+          var percent = max > 0 ? Math.max(1, item[1] / max * 100) : 0;
+          return '<div class="chart-row"><div class="chart-label" title="' + escapeHtml(item[0]) + '">' + escapeHtml(item[0]) + '</div><div class="chart-track"><div class="chart-bar" style="width:' + percent + '%"></div></div><div class="chart-value">' + fmt(item[1]) + '</div></div>';
+        }).join("");
+      }
+      function updateDate() {
+        var value = state.asOf ? new Date(state.asOf) : new Date();
+        document.getElementById("reportDate").textContent = new Intl.DateTimeFormat("vi-VN", {
+          day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", timeZone: "Asia/Ho_Chi_Minh"
+        }).format(value);
+      }
+      function appliedFilterText() {
+        var filters = state.applied || {};
+        var parts = [
+          "Trung tâm: " + (filters.center || "Tất cả"),
+          "Tổ: " + (filters.team || "Tất cả"),
+          "QL kho: " + (filters.manager || "Tất cả"),
+          "Loại thiết bị: " + (filters.itemType || "Tất cả")
+        ];
+        if (filters.query) parts.push("Tìm: " + filters.query);
+        parts.push(filters.positiveOnly ? "Chỉ mặt hàng còn tồn thực tế" : "Có cả mặt hàng hết tồn");
+        return parts.join(" | ");
+      }
+      function styleHeader(row) {
+        row.height = 27;
+        row.eachCell(function (cell) {
+          cell.font = { name: "Aptos", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF14365D" } };
+          cell.alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+          cell.border = { top: { style: "thin", color: { argb: "FFB9C8D8" } }, left: { style: "thin", color: { argb: "FFB9C8D8" } }, bottom: { style: "thin", color: { argb: "FFB9C8D8" } }, right: { style: "thin", color: { argb: "FFB9C8D8" } } };
+        });
+      }
+      function borderRows(sheet, fromRow, toRow, fromCol, toCol) {
+        for (var r = fromRow; r <= toRow; r++) {
+          for (var c = fromCol; c <= toCol; c++) {
+            var cell = sheet.getCell(r, c);
+            cell.border = { top: { style: "thin", color: { argb: "FFD7E0E8" } }, left: { style: "thin", color: { argb: "FFD7E0E8" } }, bottom: { style: "thin", color: { argb: "FFD7E0E8" } }, right: { style: "thin", color: { argb: "FFD7E0E8" } } };
+            if (r > fromRow && r < toRow && r % 2 === 0) cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF7FAFC" } };
+            cell.alignment = { vertical: "middle", wrapText: c === 2 || c === 3 || c === 4 };
+          }
+        }
+      }
+      function addReportHeader(sheet, title, lastCol) {
+        sheet.mergeCells(1, 1, 1, lastCol);
+        var titleCell = sheet.getCell(1, 1);
+        titleCell.value = title;
+        titleCell.font = { name: "Aptos Display", size: 17, bold: true, color: { argb: "FFFFFFFF" } };
+        titleCell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF14365D" } };
+        titleCell.alignment = { vertical: "middle", horizontal: "left" };
+        sheet.getRow(1).height = 34;
+        sheet.mergeCells(2, 1, 2, lastCol);
+        sheet.getCell(2, 1).value = "Thời điểm cập nhật: " + (state.asOf || new Date().toISOString());
+        sheet.getCell(2, 1).font = { name: "Aptos", size: 10, color: { argb: "FF475569" }, italic: true };
+        sheet.mergeCells(3, 1, 3, lastCol);
+        sheet.getCell(3, 1).value = "Điều kiện lọc: " + appliedFilterText();
+        sheet.getCell(3, 1).font = { name: "Aptos", size: 9, color: { argb: "FF64748B" } };
+        sheet.getRow(2).height = 21;
+        sheet.getRow(3).height = 24;
+        sheet.getRow(4).height = 8;
+      }
+      function addExcelBody(sheet, headers, rows, totalValues) {
+        var headerRow = sheet.addRow(headers);
+        styleHeader(headerRow);
+        rows.forEach(function (values) {
+          var row = sheet.addRow(values);
+          row.height = 22;
+          row.eachCell(function (cell, colNumber) {
+            cell.font = { name: "Aptos", size: 10, color: { argb: "FF26384A" } };
+            if (colNumber >= 5) cell.alignment = { horizontal: "right", vertical: "middle" };
+          });
+        });
+        var totalRow = sheet.addRow(totalValues);
+        totalRow.height = 25;
+        totalRow.eachCell(function (cell) {
+          cell.font = { name: "Aptos", size: 10, bold: true, color: { argb: "FF14365D" } };
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFE9F1F7" } };
+          cell.alignment = { vertical: "middle" };
+        });
+        borderRows(sheet, 5, sheet.rowCount, 1, headers.length);
+        for (var c = 1; c <= headers.length; c++) {
+          sheet.getCell(5, c).font = { name: "Aptos", size: 10, bold: true, color: { argb: "FFFFFFFF" } };
+          sheet.getCell(5, c).fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FF14365D" } };
+          sheet.getCell(5, c).alignment = { vertical: "middle", horizontal: "center", wrapText: true };
+          sheet.getCell(sheet.rowCount, c).border = { top: { style: "medium", color: { argb: "FF8DA9C0" } }, bottom: { style: "thin", color: { argb: "FF8DA9C0" } }, left: { style: "thin", color: { argb: "FFD7E0E8" } }, right: { style: "thin", color: { argb: "FFD7E0E8" } } };
+        }
+        for (var r = 6; r < sheet.rowCount; r++) {
+          for (var n = 5; n <= headers.length; n++) sheet.getCell(r, n).numFmt = "#,##0.##";
+        }
+        sheet.autoFilter = { from: { row: 5, column: 1 }, to: { row: Math.max(5, sheet.rowCount - 1), column: headers.length } };
+        sheet.views = [{ state: "frozen", ySplit: 5 }];
+        sheet.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9, horizontalDpi: 300, verticalDpi: 300 };
+        sheet.pageSetup.margins = { left: 0.3, right: 0.3, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 };
+      }
+      function downloadBlob(blob, filename) {
+        var url = URL.createObjectURL(blob);
+        var anchor = document.createElement("a");
+        anchor.href = url;
+        anchor.download = filename;
+        document.body.appendChild(anchor);
+        anchor.click();
+        anchor.remove();
+        setTimeout(function () { URL.revokeObjectURL(url); }, 1000);
+      }
+      async function exportExcel() {
+        if (!state.rows.length) return showToast("Chưa có dữ liệu để xuất. Hãy kết nối hoặc tải dữ liệu trước.");
+        if (!window.ExcelJS) return showToast("Chưa tải được bộ tạo Excel. Kiểm tra kết nối mạng rồi thử lại.");
+        exportButton.disabled = true;
+        var oldHtml = exportButton.innerHTML;
+        exportButton.textContent = "Đang tạo Excel…";
+        try {
+          var rows = state.filtered;
+          var groups = makeGroups(rows);
+          var workbook = new ExcelJS.Workbook();
+          workbook.creator = "Báo cáo tồn kho";
+          workbook.subject = "Báo cáo tồn kho theo điều kiện lọc";
+          workbook.created = new Date();
+          workbook.modified = new Date();
+
+          var summary = workbook.addWorksheet("Tong hop", { properties: { defaultRowHeight: 21 } });
+          addReportHeader(summary, "BÁO CÁO TỔNG HỢP TỒN KHO", 9);
+          summary.columns = [
+            { width: 7 }, { width: 25 }, { width: 16 }, { width: 28 }, { width: 16 },
+            { width: 16 }, { width: 18 }, { width: 17 }, { width: 14 }
+          ];
+          var summaryRows = groups.map(function (group, index) {
+            return [index + 1, group.center, group.team, group.manager, group.itemCount, group.systemQty, group.physicalQty, group.difference, group.pendingQty];
+          });
+          var totalItems = new Set(rows.map(function (row) { return row.itemCode || row.itemName; })).size;
+          addExcelBody(summary, ["STT", "Trung tâm", "Tổ", "QL kho", "Mã vật tư", "SL tồn", "SL tồn thực", "Chênh lệch", "SL DD"], summaryRows,
+            ["", "TỔNG CỘNG", "", "", totalItems, sum(rows, "systemQty"), sum(rows, "physicalQty"), sum(rows, "physicalQty") - sum(rows, "systemQty"), sum(rows, "pendingQty")]);
+          summary.getColumn(1).alignment = { horizontal: "center", vertical: "middle" };
+          summary.getColumn(5).alignment = { horizontal: "right", vertical: "middle" };
+
+          var detail = workbook.addWorksheet("Chi tiet", { properties: { defaultRowHeight: 21 } });
+          addReportHeader(detail, "CHI TIẾT VẬT TƯ TỒN KHO", 11);
+          detail.columns = [
+            { width: 7 }, { width: 20 }, { width: 62 }, { width: 35 }, { width: 15 },
+            { width: 27 }, { width: 15 }, { width: 18 }, { width: 17 }, { width: 13 }, { width: 24 }
+          ];
+          var detailRows = rows.map(function (row, index) {
+            return [index + 1, row.itemCode, row.itemName, row.lot, row.team, row.manager, Number(row.systemQty) || 0, Number(row.physicalQty) || 0, (Number(row.physicalQty) || 0) - (Number(row.systemQty) || 0), Number(row.pendingQty) || 0, row.itemType];
+          });
+          addExcelBody(detail, ["STT", "Mã vật tư", "Tên vật tư", "Lô hàng", "Tổ", "QL kho", "SL tồn", "SL tồn thực", "Chênh lệch", "SL DD", "Loại thiết bị"], detailRows,
+            ["", "TỔNG CỘNG", "", "", "", "", sum(rows, "systemQty"), sum(rows, "physicalQty"), sum(rows, "physicalQty") - sum(rows, "systemQty"), sum(rows, "pendingQty"), ""]);
+          detail.getColumn(1).alignment = { horizontal: "center", vertical: "middle" };
+          detail.getColumn(3).alignment = { vertical: "middle", wrapText: true };
+          var buffer = await workbook.xlsx.writeBuffer();
+          var date = new Date();
+          var stamp = date.getFullYear() + String(date.getMonth() + 1).padStart(2, "0") + String(date.getDate()).padStart(2, "0");
+          downloadBlob(new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), "Bao_cao_ton_kho_" + stamp + ".xlsx");
+          showToast("Đã xuất Excel với bảng tổng hợp và chi tiết theo bộ lọc.");
+        } catch (error) {
+          console.error(error);
+          showToast("Tạo Excel chưa thành công. Hãy tải lại trang và thử lại.");
+        } finally {
+          exportButton.disabled = false;
+          exportButton.innerHTML = oldHtml;
+        }
+      }
+      function openSettings() {
+        var config = getSavedConfig();
+        document.getElementById("endpointInput").value = config.endpoint;
+        document.getElementById("tokenInput").value = config.token;
+        document.getElementById("settingsError").style.display = "none";
+        if (!settingsDialog.open) settingsDialog.showModal();
+      }
+      function closeSettings() { if (settingsDialog.open) settingsDialog.close(); }
+      document.getElementById("settingsForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        var endpoint = document.getElementById("endpointInput").value.trim();
+        var token = document.getElementById("tokenInput").value.trim();
+        var errorBox = document.getElementById("settingsError");
+        if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/.test(endpoint)) {
+          errorBox.textContent = "URL cần có dạng https://script.google.com/macros/s/.../exec.";
+          errorBox.style.display = "block";
+          return;
+        }
+        if (!token) {
+          errorBox.textContent = "Nhập mã truy cập đã lưu trong Script Properties của Apps Script.";
+          errorBox.style.display = "block";
+          return;
+        }
+        localStorage.setItem(storageKeys.endpoint, endpoint);
+        localStorage.setItem(storageKeys.token, token);
+        closeSettings();
+        loadData();
+      });
+      document.getElementById("closeSettingsButton").addEventListener("click", closeSettings);
+      document.getElementById("cancelSettingsButton").addEventListener("click", closeSettings);
+      document.getElementById("settingsButton").addEventListener("click", openSettings);
+      document.getElementById("noticeSettingsButton").addEventListener("click", openSettings);
+      document.getElementById("applyFiltersButton").addEventListener("click", applyFilters);
+      document.getElementById("clearFiltersButton").addEventListener("click", function () {
+        document.getElementById("centerFilter").value = "";
+        document.getElementById("teamFilter").value = "";
+        document.getElementById("managerFilter").value = "";
+        document.getElementById("typeFilter").value = "";
+        document.getElementById("searchFilter").value = "";
+        document.getElementById("positiveOnly").checked = true;
+        applyFilters();
+      });
+      document.getElementById("searchFilter").addEventListener("keydown", function (event) { if (event.key === "Enter") applyFilters(); });
+      refreshButton.addEventListener("click", loadData);
+      exportButton.addEventListener("click", exportExcel);
+      document.getElementById("reportDate").textContent = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
+      var saved = getSavedConfig();
+      if (saved.endpoint && saved.token) loadData();
+      else setConnection("", "Đã gắn Apps Script Web App", "URL triển khai đã được cài sẵn. Nhập mã REPORT_TOKEN đã lưu trong Script Properties để tải dữ liệu hiện hành.", true);
+    }());
+  </script>
+</body>
+</html>
