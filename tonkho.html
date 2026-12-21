@@ -115,6 +115,12 @@
     .chart-track { height: 10px; overflow: hidden; border-radius: 99px; background: #edf2f7; }
     .chart-bar { height: 100%; min-width: 2px; border-radius: inherit; background: linear-gradient(90deg, #2779bd, #22a4a0); transition: width .25s ease; }
     .chart-value { color: var(--navy); font-size: 11px; font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
+    .center-totals { margin-top: 15px; padding-top: 13px; border-top: 1px solid #e4ebf2; }
+    .center-total-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 8px; color: #5c6f83; font-size: 10px; font-weight: 800; letter-spacing: .04em; }
+    .center-total-hint { color: #98a3b0; font-size: 9px; font-weight: 500; letter-spacing: 0; }
+    .center-total-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 9px 11px; border: 1px solid #d8e9e8; border-radius: 9px; background: #f1f9f8; }
+    .center-total-name { color: #25656a; font-size: 11px; font-weight: 700; }
+    .center-total-value { color: #145b66; font-size: 15px; font-weight: 800; font-variant-numeric: tabular-nums; }
     .legend { display: flex; align-items: center; gap: 6px; color: #8190a2; font-size: 10px; }
     .legend-dot { width: 8px; height: 8px; border-radius: 50%; background: linear-gradient(90deg, #2779bd, #22a4a0); }
     .insight { display: flex; gap: 11px; padding: 13px; border: 1px solid #d7ebe8; border-radius: 11px; background: #f3fbfa; }
@@ -133,6 +139,17 @@
     td.primary { color: var(--navy); font-weight: 700; }
     td.muted { color: #77869a; }
     .group-pill { display: inline-block; padding: 3px 8px; color: #236484; border-radius: 999px; background: #eaf4fa; font-size: 10px; font-weight: 700; white-space: nowrap; }
+    .rank-table { min-width: 980px; }
+    .rank-number { display: inline-grid; place-items: center; width: 25px; height: 25px; color: #47637b; border-radius: 8px; background: #edf3f8; font-size: 10px; font-weight: 800; }
+    .rank-number.top { color: #8c5411; background: #fff0d8; }
+    .rank-manager { color: var(--navy); font-weight: 800; }
+    .rank-qty { min-width: 135px; }
+    .rank-qty-value { color: var(--navy); font-weight: 800; font-variant-numeric: tabular-nums; }
+    .rank-meter { height: 5px; overflow: hidden; margin-top: 5px; border-radius: 99px; background: #edf2f7; }
+    .rank-meter-fill { height: 100%; border-radius: inherit; background: linear-gradient(90deg, #df9d37, #dc7044); }
+    .alert-pill { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 9px; font-weight: 800; white-space: nowrap; }
+    .alert-pill.priority { color: #9a4a30; background: #fff0e8; }
+    .alert-pill.watch { color: #51708b; background: #edf4f9; }
     .diff-positive { color: #a46118; font-weight: 700; }
     .diff-negative { color: var(--red); font-weight: 700; }
     .diff-zero { color: #7d8a99; }
@@ -296,6 +313,22 @@
         <div class="metric-note">Bản nguồn hiện không có cột ngày phát sinh. Ngày báo cáo là thời điểm đọc dữ liệu mới nhất từ Google Sheet, không phải lịch sử tồn kho theo ngày.</div>
       </section>
     </div>
+
+    <section class="section-card">
+      <div class="section-heading">
+        <div class="heading-left"><span class="heading-icon" style="color:#b66b31;background:#fff3e9"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 4v9m0 4v.01M5.1 19h13.8a1.6 1.6 0 0 0 1.4-2.4l-6.9-12a1.6 1.6 0 0 0-2.8 0l-6.9 12A1.6 1.6 0 0 0 5.1 19Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg></span><h2>TOP 10 QL KHO CÓ TỒN THỰC CAO NHẤT</h2></div>
+        <span id="top10Share" class="record-count">Đang cập nhật</span>
+      </div>
+      <div class="table-meta"><span class="table-subtitle">Xếp theo tổng SL tồn thực của từng QL kho trong phạm vi lọc đang áp dụng.</span><span id="top10Count" class="record-count">0 QL kho</span></div>
+      <div class="table-wrap">
+        <table class="rank-table">
+          <thead><tr><th>HẠNG</th><th>TRUNG TÂM</th><th>QL KHO</th><th>TỔ</th><th class="number">MÃ VẬT TƯ</th><th>SL TỒN THỰC</th><th class="number">TỶ TRỌNG</th><th>CẢNH BÁO</th></tr></thead>
+          <tbody id="top10Body"><tr><td colspan="8" class="empty">Chưa có dữ liệu.</td></tr></tbody>
+          <tfoot id="top10Foot"></tfoot>
+        </table>
+      </div>
+      <div class="metric-note">Ba vị trí đầu được đánh dấu ưu tiên rà soát theo thứ hạng. Danh sách thay đổi theo bộ lọc; chưa áp ngưỡng tồn định mức.</div>
+    </section>
 
     <section class="section-card">
       <div class="section-heading">
@@ -560,6 +593,7 @@
         renderSummary(groups, rows);
         renderDetails(rows);
         renderChart(rows);
+        renderTop10(rows);
         updateDate();
       }
       function renderSummary(groups, rows) {
@@ -590,17 +624,79 @@
       function renderChart(rows) {
         var container = document.getElementById("teamChart");
         var map = new Map();
-        rows.forEach(function (row) { map.set(row.team, (map.get(row.team) || 0) + (Number(row.physicalQty) || 0)); });
-        var items = Array.from(map.entries()).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 7);
+        var centerMap = new Map();
+        rows.forEach(function (row) {
+          map.set(row.team, (map.get(row.team) || 0) + (Number(row.physicalQty) || 0));
+          centerMap.set(row.center, (centerMap.get(row.center) || 0) + (Number(row.physicalQty) || 0));
+        });
+        var items = Array.from(map.entries()).sort(function (a, b) { return b[1] - a[1]; }).slice(0, 10);
         var max = items.reduce(function (value, item) { return Math.max(value, item[1]); }, 0);
         if (!items.length) {
           container.innerHTML = '<div class="empty">Chưa có dữ liệu để hiển thị biểu đồ.</div>';
           return;
         }
-        container.innerHTML = items.map(function (item) {
+        var teamRows = items.map(function (item) {
           var percent = max > 0 ? Math.max(1, item[1] / max * 100) : 0;
           return '<div class="chart-row"><div class="chart-label" title="' + escapeHtml(item[0]) + '">' + escapeHtml(item[0]) + '</div><div class="chart-track"><div class="chart-bar" style="width:' + percent + '%"></div></div><div class="chart-value">' + fmt(item[1]) + '</div></div>';
         }).join("");
+        var centers = Array.from(centerMap.entries()).sort(function (a, b) { return a[0].localeCompare(b[0], "vi"); });
+        var centerRows = centers.map(function (entry) {
+          return '<div class="center-total-row"><span class="center-total-name">' + escapeHtml(entry[0]) + '</span><strong class="center-total-value">' + fmt(entry[1]) + '</strong></div>';
+        }).join("");
+        container.innerHTML = teamRows + '<div class="center-totals"><div class="center-total-heading"><span>TỔNG TỒN THỰC TRUNG TÂM</span><span class="center-total-hint">theo bộ lọc đang áp dụng</span></div>' + centerRows + '</div>';
+      }
+      function makeTopManagerGroups(rows) {
+        var map = new Map();
+        rows.forEach(function (row) {
+          var key = [row.center, row.manager].join("\u001f");
+          if (!map.has(key)) map.set(key, {
+            center: row.center,
+            manager: row.manager,
+            teams: new Set(),
+            itemCodes: new Set(),
+            physicalQty: 0,
+            systemQty: 0
+          });
+          var group = map.get(key);
+          group.teams.add(row.team);
+          group.itemCodes.add(row.itemCode || row.itemName);
+          group.physicalQty += Number(row.physicalQty) || 0;
+          group.systemQty += Number(row.systemQty) || 0;
+        });
+        return Array.from(map.values()).map(function (group) {
+          group.teams = Array.from(group.teams).sort(function (a, b) { return a.localeCompare(b, "vi"); });
+          group.itemCount = group.itemCodes.size;
+          delete group.itemCodes;
+          return group;
+        }).sort(function (a, b) {
+          return b.physicalQty - a.physicalQty || a.manager.localeCompare(b.manager, "vi");
+        });
+      }
+      function renderTop10(rows) {
+        var body = document.getElementById("top10Body");
+        var foot = document.getElementById("top10Foot");
+        var allManagers = makeTopManagerGroups(rows);
+        var top = allManagers.slice(0, 10);
+        var totalPhysical = sum(rows, "physicalQty");
+        var topPhysical = top.reduce(function (total, item) { return total + item.physicalQty; }, 0);
+        var share = totalPhysical !== 0 ? topPhysical / totalPhysical * 100 : 0;
+        document.getElementById("top10Share").textContent = "TOP 10 chiếm " + numberFormat.format(share) + "%";
+        document.getElementById("top10Count").textContent = top.length + " / " + allManagers.length + " QL kho";
+        foot.innerHTML = "";
+        if (!top.length) {
+          body.innerHTML = '<tr><td colspan="8" class="empty">Không có QL kho trong phạm vi lọc.</td></tr>';
+          return;
+        }
+        var max = top.reduce(function (value, item) { return Math.max(value, item.physicalQty); }, 0);
+        body.innerHTML = top.map(function (item, index) {
+          var ratio = totalPhysical !== 0 ? item.physicalQty / totalPhysical * 100 : 0;
+          var barWidth = max > 0 ? Math.max(2, item.physicalQty / max * 100) : 0;
+          var status = index < 3
+            ? '<span class="alert-pill priority">Ưu tiên rà soát</span>'
+            : '<span class="alert-pill watch">Theo dõi</span>';
+          return '<tr><td><span class="rank-number ' + (index < 3 ? "top" : "") + '">' + (index + 1) + '</span></td><td>' + escapeHtml(item.center) + '</td><td class="rank-manager">' + escapeHtml(item.manager) + '</td><td>' + escapeHtml(item.teams.join(", ")) + '</td><td class="number">' + fmt(item.itemCount) + '</td><td><div class="rank-qty"><div class="rank-qty-value">' + fmt(item.physicalQty) + '</div><div class="rank-meter"><div class="rank-meter-fill" style="width:' + barWidth + '%"></div></div></div></td><td class="number">' + numberFormat.format(ratio) + '%</td><td>' + status + '</td></tr>';
+        }).join("");
+        foot.innerHTML = '<tr><td colspan="5">TỔNG SL TỒN THỰC TOP 10</td><td class="number">' + fmt(topPhysical) + '</td><td class="number">' + numberFormat.format(share) + '%</td><td></td></tr>';
       }
       function updateDate() {
         var value = state.asOf ? new Date(state.asOf) : new Date();
@@ -732,6 +828,26 @@
           summary.getColumn(1).alignment = { horizontal: "center", vertical: "middle" };
           summary.getColumn(5).alignment = { horizontal: "right", vertical: "middle" };
 
+          var ranking = workbook.addWorksheet("Top 10 QL kho", { properties: { defaultRowHeight: 21 } });
+          addReportHeader(ranking, "TOP 10 QL KHO CÓ TỒN THỰC CAO NHẤT", 8);
+          ranking.columns = [
+            { width: 8 }, { width: 25 }, { width: 28 }, { width: 22 },
+            { width: 16 }, { width: 19 }, { width: 16 }, { width: 23 }
+          ];
+          var rankingGroups = makeTopManagerGroups(rows).slice(0, 10);
+          var filteredPhysicalTotal = sum(rows, "physicalQty");
+          var rankingPhysicalTotal = rankingGroups.reduce(function (total, item) { return total + item.physicalQty; }, 0);
+          var rankingRows = rankingGroups.map(function (item, index) {
+            return [
+              index + 1, item.center, item.manager, item.teams.join(", "), item.itemCount,
+              item.physicalQty, filteredPhysicalTotal !== 0 ? item.physicalQty / filteredPhysicalTotal : 0,
+              index < 3 ? "Ưu tiên rà soát" : "Theo dõi"
+            ];
+          });
+          addExcelBody(ranking, ["Hạng", "Trung tâm", "QL kho", "Tổ", "Mã vật tư", "SL tồn thực", "Tỷ trọng", "Cảnh báo"], rankingRows,
+            ["", "TỔNG SL TỒN THỰC TOP 10", "", "", "", rankingPhysicalTotal, filteredPhysicalTotal !== 0 ? rankingPhysicalTotal / filteredPhysicalTotal : 0, ""]);
+          for (var rankRow = 6; rankRow <= ranking.rowCount; rankRow++) ranking.getCell(rankRow, 7).numFmt = "0.0%";
+
           var detail = workbook.addWorksheet("Chi tiet", { properties: { defaultRowHeight: 21 } });
           addReportHeader(detail, "CHI TIẾT VẬT TƯ TỒN KHO", 12);
           detail.columns = [
@@ -749,7 +865,7 @@
           var date = new Date();
           var stamp = date.getFullYear() + String(date.getMonth() + 1).padStart(2, "0") + String(date.getDate()).padStart(2, "0");
           downloadBlob(new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), "Bao_cao_ton_kho_" + stamp + ".xlsx");
-          showToast("Đã xuất Excel với bảng tổng hợp và chi tiết theo bộ lọc.");
+          showToast("Đã xuất Excel gồm tổng hợp, Top 10 QL kho và chi tiết theo bộ lọc.");
         } catch (error) {
           console.error(error);
           showToast("Tạo Excel chưa thành công. Hãy tải lại trang và thử lại.");
