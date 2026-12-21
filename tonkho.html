@@ -150,6 +150,17 @@
     .alert-pill { display: inline-block; padding: 4px 8px; border-radius: 999px; font-size: 9px; font-weight: 800; white-space: nowrap; }
     .alert-pill.priority { color: #9a4a30; background: #fff0e8; }
     .alert-pill.watch { color: #51708b; background: #edf4f9; }
+    .report-tabs { display: flex; gap: 6px; margin-top: 17px; padding: 5px; border: 1px solid #e1e8f0; border-radius: 12px; background: #eaf0f6; }
+    .report-tab { min-height: 39px; padding: 0 15px; color: #5e7085; border: 1px solid transparent; border-radius: 8px; background: transparent; font-size: 11px; font-weight: 800; }
+    .report-tab:hover { color: var(--navy); background: #ffffff8a; }
+    .report-tab.active { color: var(--navy); border-color: #e0e8f0; background: #fff; box-shadow: 0 2px 7px #193b5a13; }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+    .material-table { min-width: 1080px; }
+    .material-table th { white-space: normal; }
+    .material-total-row td { color: #22546e; background: #eef5fa; border-top: 1px solid #d6e2ec; font-weight: 800; }
+    .material-grand-row td { color: var(--navy); background: #e3eef6; border-top: 2px solid #aabfd0; font-weight: 800; }
+    .material-number { text-align: right; font-variant-numeric: tabular-nums; }
     .diff-positive { color: #a46118; font-weight: 700; }
     .diff-negative { color: var(--red); font-weight: 700; }
     .diff-zero { color: #7d8a99; }
@@ -275,6 +286,12 @@
       </div>
     </section>
 
+    <div class="report-tabs" role="tablist" aria-label="Các trang báo cáo">
+      <button id="overviewTab" class="report-tab active" type="button" role="tab" aria-selected="true" aria-controls="overviewPanel">Tổng quan tồn kho</button>
+      <button id="materialTab" class="report-tab" type="button" role="tab" aria-selected="false" aria-controls="materialPanel">Báo cáo nhóm vật tư</button>
+    </div>
+
+    <div id="overviewPanel" class="tab-panel active" role="tabpanel" aria-labelledby="overviewTab">
     <section class="kpis" aria-label="Tổng quan tồn kho">
       <article class="kpi" style="--accent:#168c86;--wash:#e8f7f4">
         <div class="kpi-top"><span>TỔNG TỒN THỰC TẾ</span><span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9ZM4.5 7.7 12 12l7.5-4.3M12 12v8" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span></div>
@@ -356,7 +373,42 @@
         </div>
       </div>
     </details>
+    </div>
 
+    <div id="materialPanel" class="tab-panel" role="tabpanel" aria-labelledby="materialTab">
+      <section class="section-card">
+        <div class="section-heading">
+          <div class="heading-left"><span class="heading-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v14H4zM4 9h16M9 9v10" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 12h5m-5 3h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><h2>Tồn thực tế theo QL kho</h2></div>
+          <button id="exportMaterialButton" class="button button-accent" type="button">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 16v4h16v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            Xuất Excel
+          </button>
+        </div>
+        <div class="table-meta"><span class="table-subtitle">QL kho được xếp theo trung tâm và tổ; cuối mỗi tổ có dòng cộng tổ, cuối bảng có tổng cộng.</span><span id="materialManagerCount" class="record-count">0 QL kho</span></div>
+        <div class="table-wrap">
+          <table class="material-table">
+            <thead><tr><th>STT</th><th>TRUNG TÂM</th><th>TỔ</th><th>QL KHO</th><th>040-NS CÓ GIÁ<br>(WIFI 6)</th><th>CAM IN</th><th>CAM OUT</th><th>MESH CÓ GIÁ</th><th>THẺ NHỚ</th><th>TỔNG CỘNG</th></tr></thead>
+            <tbody id="materialManagerBody"><tr><td colspan="10" class="empty">Chưa có dữ liệu.</td></tr></tbody>
+            <tfoot id="materialManagerFoot"></tfoot>
+          </table>
+        </div>
+      </section>
+
+      <section class="section-card">
+        <div class="section-heading">
+          <div class="heading-left"><span class="heading-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 4h16v16H4zM4 9h16M9 9v11" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 13h5m-5 3h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><h2>Tồn thực tế theo tổ và trung tâm</h2></div>
+          <span id="materialTeamCount" class="record-count">0 tổ</span>
+        </div>
+        <div class="table-meta"><span class="table-subtitle">Sau các dòng theo tổ là dòng tổng tồn thực tế của từng trung tâm.</span><span class="section-hint">Theo bộ lọc đang áp dụng</span></div>
+        <div class="table-wrap">
+          <table class="material-table">
+            <thead><tr><th>STT</th><th>TRUNG TÂM</th><th>TỔ</th><th>040-NS CÓ GIÁ<br>(WIFI 6)</th><th>CAM IN</th><th>CAM OUT</th><th>MESH CÓ GIÁ</th><th>THẺ NHỚ</th><th>TỔNG CỘNG</th></tr></thead>
+            <tbody id="materialTeamBody"><tr><td colspan="9" class="empty">Chưa có dữ liệu.</td></tr></tbody>
+            <tfoot id="materialTeamFoot"></tfoot>
+          </table>
+        </div>
+      </section>
+    </div>
     <div class="footnote">Nguồn dữ liệu: Google Sheet “THỐNG KÊ TỒN KHO”. Báo cáo chỉ đọc dữ liệu và không chỉnh sửa sheet nguồn. Xuất Excel bao gồm bảng tổng hợp, chi tiết vật tư, thời điểm cập nhật và điều kiện lọc.</div>
   </main>
 
@@ -368,6 +420,13 @@
       var state = { rows: [], filtered: [], asOf: null, applied: null, loading: false, availableItemNames: [], selectedItemNames: [] };
       var numberFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
       var defaultEndpoint = "https://script.google.com/macros/s/AKfycbylRogKQDslFq6hDr6oD-3i0QR11Ekk2R9wkDi5maIwrIHVONlSnUm3kfoh-wxZZWmw7w/exec";
+      var materialCategoryColumns = [
+        { key: "ont040ns", label: "040-NS có giá (WiFi 6)" },
+        { key: "camIn", label: "Cam in" },
+        { key: "camOut", label: "Cam out" },
+        { key: "meshPaid", label: "Mesh có giá" },
+        { key: "memory", label: "Thẻ nhớ" }
+      ];
       var refreshButton = document.getElementById("refreshButton");
       var exportButton = document.getElementById("exportButton");
       var connectionNotice = document.getElementById("connectionNotice");
@@ -594,6 +653,7 @@
         renderDetails(rows);
         renderChart(rows);
         renderTop10(rows);
+        renderMaterialReports(rows);
         updateDate();
       }
       function renderSummary(groups, rows) {
@@ -697,6 +757,121 @@
           return '<tr><td><span class="rank-number ' + (index < 3 ? "top" : "") + '">' + (index + 1) + '</span></td><td>' + escapeHtml(item.center) + '</td><td class="rank-manager">' + escapeHtml(item.manager) + '</td><td>' + escapeHtml(item.teams.join(", ")) + '</td><td class="number">' + fmt(item.itemCount) + '</td><td><div class="rank-qty"><div class="rank-qty-value">' + fmt(item.physicalQty) + '</div><div class="rank-meter"><div class="rank-meter-fill" style="width:' + barWidth + '%"></div></div></div></td><td class="number">' + numberFormat.format(ratio) + '%</td><td>' + status + '</td></tr>';
         }).join("");
         foot.innerHTML = '<tr><td colspan="5">TỔNG SL TỒN THỰC TOP 10</td><td class="number">' + fmt(topPhysical) + '</td><td class="number">' + numberFormat.format(share) + '%</td><td></td></tr>';
+      }
+      function classifyMaterial(row) {
+        var name = normalizeText(row.itemName);
+        var compactName = name.replace(/[^a-z0-9]/g, "");
+        var type = normalizeText(row.itemType);
+        var hasPrice = normalizeText(row.priceFlag).indexOf("co gia") >= 0;
+        if (hasPrice && type.indexOf("wifi 6") >= 0 && compactName.indexOf("040ns") >= 0) return "ont040ns";
+        if (type.indexOf("camera indoor") >= 0 || name.indexOf("camera indoor") >= 0) return "camIn";
+        if (type.indexOf("camera outdoor") >= 0 || name.indexOf("camera outdoor") >= 0) return "camOut";
+        if (hasPrice && (type.indexOf("mesh") >= 0 || name.indexOf("mesh") >= 0)) return "meshPaid";
+        if (name.indexOf("the nho") >= 0 || type.indexOf("the nho") >= 0) return "memory";
+        return "";
+      }
+      function newMaterialBucket(center, team, manager) {
+        var quantities = {};
+        materialCategoryColumns.forEach(function (column) { quantities[column.key] = 0; });
+        return { center: center || "", team: team || "", manager: manager || "", quantities: quantities, total: 0, itemCodes: new Set() };
+      }
+      function mergeMaterialBucket(target, source) {
+        materialCategoryColumns.forEach(function (column) {
+          target.quantities[column.key] += source.quantities[column.key];
+        });
+        target.total += source.total;
+        source.itemCodes.forEach(function (code) { target.itemCodes.add(code); });
+        return target;
+      }
+      function makeMaterialBreakdown(rows) {
+        var managerMap = new Map();
+        rows.forEach(function (row) {
+          var category = classifyMaterial(row);
+          if (!category) return;
+          var key = [row.center, row.team, row.manager].join("\u001f");
+          if (!managerMap.has(key)) managerMap.set(key, newMaterialBucket(row.center, row.team, row.manager));
+          var bucket = managerMap.get(key);
+          var quantity = Number(row.physicalQty) || 0;
+          bucket.quantities[category] += quantity;
+          bucket.total += quantity;
+          bucket.itemCodes.add(row.itemCode || row.itemName);
+        });
+        var managerRows = Array.from(managerMap.values()).sort(function (a, b) {
+          return a.center.localeCompare(b.center, "vi") || a.team.localeCompare(b.team, "vi") || a.manager.localeCompare(b.manager, "vi");
+        });
+        var teamMap = new Map();
+        managerRows.forEach(function (manager) {
+          var key = [manager.center, manager.team].join("\u001f");
+          if (!teamMap.has(key)) teamMap.set(key, newMaterialBucket(manager.center, manager.team, ""));
+          mergeMaterialBucket(teamMap.get(key), manager);
+        });
+        var teamRows = Array.from(teamMap.values()).sort(function (a, b) {
+          return a.center.localeCompare(b.center, "vi") || a.team.localeCompare(b.team, "vi");
+        });
+        var centerMap = new Map();
+        teamRows.forEach(function (team) {
+          if (!centerMap.has(team.center)) centerMap.set(team.center, newMaterialBucket(team.center, "", ""));
+          mergeMaterialBucket(centerMap.get(team.center), team);
+        });
+        var centerRows = Array.from(centerMap.values()).sort(function (a, b) { return a.center.localeCompare(b.center, "vi"); });
+        var grand = newMaterialBucket("", "", "");
+        centerRows.forEach(function (center) { mergeMaterialBucket(grand, center); });
+
+        var managerEntries = [];
+        teamRows.forEach(function (team) {
+          managerRows.filter(function (manager) { return manager.center === team.center && manager.team === team.team; }).forEach(function (manager) {
+            managerEntries.push({ kind: "manager", bucket: manager });
+          });
+          managerEntries.push({ kind: "teamTotal", bucket: team });
+        });
+        var teamEntries = [];
+        centerRows.forEach(function (center) {
+          teamRows.filter(function (team) { return team.center === center.center; }).forEach(function (team) {
+            teamEntries.push({ kind: "team", bucket: team });
+          });
+          teamEntries.push({ kind: "centerTotal", bucket: center });
+        });
+        return { managerRows: managerRows, teamRows: teamRows, centerRows: centerRows, managerEntries: managerEntries, teamEntries: teamEntries, grand: grand };
+      }
+      function materialQuantityCells(bucket) {
+        return materialCategoryColumns.map(function (column) {
+          return '<td class="material-number">' + fmt(bucket.quantities[column.key]) + '</td>';
+        }).join("") + '<td class="material-number">' + fmt(bucket.total) + '</td>';
+      }
+      function renderMaterialReports(rows) {
+        var data = makeMaterialBreakdown(rows);
+        var managerBody = document.getElementById("materialManagerBody");
+        var managerFoot = document.getElementById("materialManagerFoot");
+        var teamBody = document.getElementById("materialTeamBody");
+        var teamFoot = document.getElementById("materialTeamFoot");
+        document.getElementById("materialManagerCount").textContent = data.managerRows.length + " QL kho";
+        document.getElementById("materialTeamCount").textContent = data.teamRows.length + " tổ";
+        managerFoot.innerHTML = "";
+        teamFoot.innerHTML = "";
+        if (!data.managerRows.length) {
+          managerBody.innerHTML = '<tr><td colspan="10" class="empty">Không có mặt hàng thuộc 5 nhóm báo cáo trong phạm vi lọc.</td></tr>';
+          teamBody.innerHTML = '<tr><td colspan="9" class="empty">Không có mặt hàng thuộc 5 nhóm báo cáo trong phạm vi lọc.</td></tr>';
+          return;
+        }
+        var managerIndex = 0;
+        managerBody.innerHTML = data.managerEntries.map(function (entry) {
+          var bucket = entry.bucket;
+          if (entry.kind === "manager") {
+            managerIndex += 1;
+            return '<tr><td class="muted">' + managerIndex + '</td><td>' + escapeHtml(bucket.center) + '</td><td><span class="group-pill">' + escapeHtml(bucket.team) + '</span></td><td class="primary">' + escapeHtml(bucket.manager) + '</td>' + materialQuantityCells(bucket) + '</tr>';
+          }
+          return '<tr class="material-total-row"><td></td><td>' + escapeHtml(bucket.center) + '</td><td>' + escapeHtml(bucket.team) + '</td><td>TỔNG TỔ</td>' + materialQuantityCells(bucket) + '</tr>';
+        }).join("");
+        managerFoot.innerHTML = '<tr class="material-grand-row"><td colspan="4">TỔNG CỘNG</td>' + materialQuantityCells(data.grand) + '</tr>';
+        var teamIndex = 0;
+        teamBody.innerHTML = data.teamEntries.map(function (entry) {
+          var bucket = entry.bucket;
+          if (entry.kind === "team") {
+            teamIndex += 1;
+            return '<tr><td class="muted">' + teamIndex + '</td><td>' + escapeHtml(bucket.center) + '</td><td><span class="group-pill">' + escapeHtml(bucket.team) + '</span></td>' + materialQuantityCells(bucket) + '</tr>';
+          }
+          return '<tr class="material-total-row"><td colspan="3">TỔNG TỒN TRUNG TÂM · ' + escapeHtml(bucket.center) + '</td>' + materialQuantityCells(bucket) + '</tr>';
+        }).join("");
       }
       function updateDate() {
         var value = state.asOf ? new Date(state.asOf) : new Date();
@@ -879,6 +1054,115 @@
           exportButton.innerHTML = oldHtml;
         }
       }
+      function materialExcelQuantities(bucket) {
+        return materialCategoryColumns.map(function (column) { return bucket.quantities[column.key]; }).concat([bucket.total]);
+      }
+      function addMaterialExcelSheet(workbook, sheetName, title, headers, records, widths) {
+        var sheet = workbook.addWorksheet(sheetName, { properties: { defaultRowHeight: 21 } });
+        addReportHeader(sheet, title, headers.length);
+        sheet.columns = widths.map(function (width) { return { width: width }; });
+        styleHeader(sheet.addRow(headers));
+        records.forEach(function (record, index) {
+          var row = sheet.addRow(record.values);
+          row.height = record.kind === "detail" ? 21 : 25;
+          row.eachCell(function (cell, column) {
+            cell.font = { name: "Aptos", size: 10, color: { argb: "FF26384A" } };
+            cell.alignment = { vertical: "middle", horizontal: column >= 5 ? "right" : "left", wrapText: column <= 4 };
+            cell.border = { top: { style: "thin", color: { argb: "FFD7E0E8" } }, left: { style: "thin", color: { argb: "FFD7E0E8" } }, bottom: { style: "thin", color: { argb: "FFD7E0E8" } }, right: { style: "thin", color: { argb: "FFD7E0E8" } } };
+            if (typeof cell.value === "number") cell.numFmt = Number.isInteger(cell.value) ? "#,##0" : "#,##0.##";
+            if (record.kind === "teamTotal") {
+              cell.font = { name: "Aptos", size: 10, bold: true, color: { argb: "FF22546E" } };
+              cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFEEF5FA" } };
+            } else if (record.kind === "centerTotal" || record.kind === "grandTotal") {
+              cell.font = { name: "Aptos", size: 10, bold: true, color: { argb: "FF14365D" } };
+              cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: record.kind === "grandTotal" ? "FFE3EEF6" : "FFEAF2F7" } };
+            } else if (index % 2 === 1) {
+              cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF7FAFC" } };
+            }
+          });
+        });
+        sheet.views = [{ state: "frozen", ySplit: 5 }];
+        sheet.pageSetup = { orientation: "landscape", fitToPage: true, fitToWidth: 1, fitToHeight: 0, paperSize: 9, horizontalDpi: 300, verticalDpi: 300 };
+        sheet.pageSetup.margins = { left: 0.3, right: 0.3, top: 0.5, bottom: 0.5, header: 0.2, footer: 0.2 };
+        return sheet;
+      }
+      async function exportMaterialExcel() {
+        var exportMaterialButton = document.getElementById("exportMaterialButton");
+        if (!state.rows.length) return showToast("Chưa tải dữ liệu tồn kho.");
+        if (!window.ExcelJS) return showToast("Chưa tải được bộ tạo Excel. Kiểm tra kết nối mạng rồi thử lại.");
+        var report = makeMaterialBreakdown(state.filtered);
+        if (!report.managerRows.length) return showToast("Không có mặt hàng thuộc 5 nhóm vật tư trong phạm vi lọc.");
+        var oldHtml = exportMaterialButton.innerHTML;
+        exportMaterialButton.disabled = true;
+        exportMaterialButton.textContent = "Đang tạo Excel…";
+        try {
+          var workbook = new ExcelJS.Workbook();
+          workbook.creator = "Báo cáo tồn kho";
+          workbook.subject = "Báo cáo SL tồn thực theo QL kho và tổ";
+          workbook.created = new Date();
+          workbook.modified = new Date();
+
+          var managerIndex = 0;
+          var managerRecords = report.managerEntries.map(function (entry) {
+            var bucket = entry.bucket;
+            if (entry.kind === "manager") {
+              managerIndex += 1;
+              return { kind: "detail", values: [managerIndex, bucket.center, bucket.team, bucket.manager].concat(materialExcelQuantities(bucket)) };
+            }
+            return { kind: "teamTotal", values: ["", bucket.center, bucket.team, "TỔNG TỔ"].concat(materialExcelQuantities(bucket)) };
+          });
+          managerRecords.push({ kind: "grandTotal", values: ["", "TỔNG CỘNG", "", ""].concat(materialExcelQuantities(report.grand)) });
+          addMaterialExcelSheet(
+            workbook,
+            "Theo QL kho",
+            "BÁO CÁO TỒN THỰC TẾ THEO QL KHO",
+            ["STT", "Trung tâm", "Tổ", "QL kho", "040-NS có giá (WiFi 6)", "Cam in", "Cam out", "Mesh có giá", "Thẻ nhớ", "Tổng cộng"],
+            managerRecords,
+            [7, 25, 14, 28, 20, 14, 14, 18, 14, 16]
+          );
+
+          var teamIndex = 0;
+          var teamRecords = report.teamEntries.map(function (entry) {
+            var bucket = entry.bucket;
+            if (entry.kind === "team") {
+              teamIndex += 1;
+              return { kind: "detail", values: [teamIndex, bucket.center, bucket.team].concat(materialExcelQuantities(bucket)) };
+            }
+            return { kind: "centerTotal", values: ["", bucket.center, "TỔNG TRUNG TÂM"].concat(materialExcelQuantities(bucket)) };
+          });
+          addMaterialExcelSheet(
+            workbook,
+            "Theo tổ",
+            "BÁO CÁO TỒN THỰC TẾ THEO TỔ VÀ TRUNG TÂM",
+            ["STT", "Trung tâm", "Tổ", "040-NS có giá (WiFi 6)", "Cam in", "Cam out", "Mesh có giá", "Thẻ nhớ", "Tổng cộng"],
+            teamRecords,
+            [7, 26, 20, 20, 14, 14, 18, 14, 16]
+          );
+          var buffer = await workbook.xlsx.writeBuffer();
+          var date = new Date();
+          var stamp = date.getFullYear() + String(date.getMonth() + 1).padStart(2, "0") + String(date.getDate()).padStart(2, "0");
+          downloadBlob(new Blob([buffer], { type: "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet" }), "Bao_cao_ton_theo_QL_kho_va_to_" + stamp + ".xlsx");
+          showToast("Đã xuất Excel gồm bảng QL kho và bảng tổ/trung tâm.");
+        } catch (error) {
+          console.error(error);
+          showToast("Tạo báo cáo Excel chưa thành công. Hãy thử lại.");
+        } finally {
+          exportMaterialButton.disabled = false;
+          exportMaterialButton.innerHTML = oldHtml;
+        }
+      }
+      function activateReportTab(tabName) {
+        var showMaterials = tabName === "materials";
+        document.getElementById("overviewPanel").classList.toggle("active", !showMaterials);
+        document.getElementById("materialPanel").classList.toggle("active", showMaterials);
+        document.getElementById("overviewTab").classList.toggle("active", !showMaterials);
+        document.getElementById("materialTab").classList.toggle("active", showMaterials);
+        document.getElementById("overviewTab").setAttribute("aria-selected", showMaterials ? "false" : "true");
+        document.getElementById("materialTab").setAttribute("aria-selected", showMaterials ? "true" : "false");
+      }
+      document.getElementById("overviewTab").addEventListener("click", function () { activateReportTab("overview"); });
+      document.getElementById("materialTab").addEventListener("click", function () { activateReportTab("materials"); });
+      document.getElementById("exportMaterialButton").addEventListener("click", exportMaterialExcel);
       document.getElementById("itemNameToggle").addEventListener("click", function (event) {
         event.stopPropagation();
         var wrapper = document.getElementById("itemNameMulti");
