@@ -156,11 +156,22 @@
     .report-tab.active { color: var(--navy); border-color: #e0e8f0; background: #fff; box-shadow: 0 2px 7px #193b5a13; }
     .tab-panel { display: none; }
     .tab-panel.active { display: block; }
-    .material-table { min-width: 1080px; }
+    .material-table { min-width: 900px; table-layout: fixed; }
     .material-table th { white-space: normal; }
+    .material-table th, .material-table td { padding-left: 8px; padding-right: 8px; }
+    .material-table th:nth-child(n+4), .material-table td.material-number { text-align: center; }
     .material-total-row td { color: #22546e; background: #eef5fa; border-top: 1px solid #d6e2ec; font-weight: 800; }
     .material-grand-row td { color: var(--navy); background: #e3eef6; border-top: 2px solid #aabfd0; font-weight: 800; }
     .material-number { text-align: right; font-variant-numeric: tabular-nums; }
+    .material-alert-1, tbody tr:hover td.material-alert-1 { color: #842029; background: #f8d7da; font-weight: 800; }
+    .material-alert-2, tbody tr:hover td.material-alert-2 { color: #8a4b08; background: #ffe6c7; font-weight: 800; }
+    .material-alert-3, tbody tr:hover td.material-alert-3 { color: #765c00; background: #fff2c6; font-weight: 800; }
+    .material-alert-legend { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin: 14px 0 0; padding: 10px 12px; color: #607186; border: 1px solid #e1e8f0; border-radius: 10px; background: #fff; font-size: 10px; }
+    .material-alert-key { display: inline-flex; align-items: center; gap: 5px; font-weight: 700; }
+    .material-alert-swatch { width: 12px; height: 12px; border: 1px solid #0000000d; border-radius: 3px; }
+    .material-alert-swatch.rank-1 { background: #f8d7da; }
+    .material-alert-swatch.rank-2 { background: #ffe6c7; }
+    .material-alert-swatch.rank-3 { background: #fff2c6; }
     .diff-positive { color: #a46118; font-weight: 700; }
     .diff-negative { color: var(--red); font-weight: 700; }
     .diff-zero { color: #7d8a99; }
@@ -246,6 +257,11 @@
       <div class="connection-body"><div id="connectionTitle" class="connection-title">Đang kết nối Apps Script</div><div id="connectionCopy" class="connection-copy">Trang sẽ tự tải dữ liệu mới nhất từ Google Sheet khi mở.</div></div>
     </section>
 
+    <div class="report-tabs" role="tablist" aria-label="Các trang báo cáo">
+      <button id="materialTab" class="report-tab active" type="button" role="tab" aria-selected="true" aria-controls="materialPanel">Báo cáo nhóm vật tư</button>
+      <button id="overviewTab" class="report-tab" type="button" role="tab" aria-selected="false" aria-controls="overviewPanel">Tổng quan tồn kho</button>
+    </div>
+
     <section class="section-card">
       <div class="section-heading">
         <div class="heading-left">
@@ -286,12 +302,7 @@
       </div>
     </section>
 
-    <div class="report-tabs" role="tablist" aria-label="Các trang báo cáo">
-      <button id="overviewTab" class="report-tab active" type="button" role="tab" aria-selected="true" aria-controls="overviewPanel">Tổng quan tồn kho</button>
-      <button id="materialTab" class="report-tab" type="button" role="tab" aria-selected="false" aria-controls="materialPanel">Báo cáo nhóm vật tư</button>
-    </div>
-
-    <div id="overviewPanel" class="tab-panel active" role="tabpanel" aria-labelledby="overviewTab">
+    <div id="overviewPanel" class="tab-panel" role="tabpanel" aria-labelledby="overviewTab">
     <section class="kpis" aria-label="Tổng quan tồn kho">
       <article class="kpi" style="--accent:#168c86;--wash:#e8f7f4">
         <div class="kpi-top"><span>TỔNG TỒN THỰC TẾ</span><span class="kpi-icon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 7.5 12 3l8 4.5v9L12 21l-8-4.5v-9ZM4.5 7.7 12 12l7.5-4.3M12 12v8" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/></svg></span></div>
@@ -375,7 +386,14 @@
     </details>
     </div>
 
-    <div id="materialPanel" class="tab-panel" role="tabpanel" aria-labelledby="materialTab">
+    <div id="materialPanel" class="tab-panel active" role="tabpanel" aria-labelledby="materialTab">
+      <div class="material-alert-legend" aria-label="Chú giải mức tồn cao">
+        <strong>Cảnh báo theo từng vật tư:</strong>
+        <span class="material-alert-key"><span class="material-alert-swatch rank-1"></span>Top 1 cao nhất</span>
+        <span class="material-alert-key"><span class="material-alert-swatch rank-2"></span>Top 2</span>
+        <span class="material-alert-key"><span class="material-alert-swatch rank-3"></span>Top 3</span>
+        <span>Áp dụng riêng cho QL kho và tổ theo bộ lọc hiện tại; các mức bằng nhau cùng màu.</span>
+      </div>
       <section class="section-card">
         <div class="section-heading">
           <div class="heading-left"><span class="heading-icon"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 5h16v14H4zM4 9h16M9 9v10" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round"/><path d="M12 12h5m-5 3h5" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/></svg></span><h2>Tồn thực tế theo QL kho</h2></div>
@@ -387,6 +405,7 @@
         <div class="table-meta"><span class="table-subtitle">QL kho được xếp theo trung tâm và tổ; cuối mỗi tổ có dòng cộng tổ, cuối bảng có tổng cộng.</span><span id="materialManagerCount" class="record-count">0 QL kho</span></div>
         <div class="table-wrap">
           <table class="material-table">
+            <colgroup><col style="width:5%"><col style="width:13%"><col style="width:7%"><col style="width:17%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:9%"><col style="width:13%"></colgroup>
             <thead><tr><th>STT</th><th>TRUNG TÂM</th><th>TỔ</th><th>QL KHO</th><th>040-NS CÓ GIÁ<br>(WIFI 6)</th><th>CAM IN</th><th>CAM OUT</th><th>MESH CÓ GIÁ</th><th>THẺ NHỚ</th><th>TỔNG CỘNG</th></tr></thead>
             <tbody id="materialManagerBody"><tr><td colspan="10" class="empty">Chưa có dữ liệu.</td></tr></tbody>
             <tfoot id="materialManagerFoot"></tfoot>
@@ -402,6 +421,7 @@
         <div class="table-meta"><span class="table-subtitle">Sau các dòng theo tổ là dòng tổng tồn thực tế của từng trung tâm.</span><span class="section-hint">Theo bộ lọc đang áp dụng</span></div>
         <div class="table-wrap">
           <table class="material-table">
+            <colgroup><col style="width:5%"><col style="width:15%"><col style="width:10%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:12%"><col style="width:10%"></colgroup>
             <thead><tr><th>STT</th><th>TRUNG TÂM</th><th>TỔ</th><th>040-NS CÓ GIÁ<br>(WIFI 6)</th><th>CAM IN</th><th>CAM OUT</th><th>MESH CÓ GIÁ</th><th>THẺ NHỚ</th><th>TỔNG CỘNG</th></tr></thead>
             <tbody id="materialTeamBody"><tr><td colspan="9" class="empty">Chưa có dữ liệu.</td></tr></tbody>
             <tfoot id="materialTeamFoot"></tfoot>
@@ -833,13 +853,35 @@
         });
         return { managerRows: managerRows, teamRows: teamRows, centerRows: centerRows, managerEntries: managerEntries, teamEntries: teamEntries, grand: grand };
       }
-      function materialQuantityCells(bucket) {
+      function buildMaterialAlertRanks(buckets) {
+        var ranks = new Map();
+        materialCategoryColumns.forEach(function (column) {
+          var topLevels = Array.from(new Set(buckets.map(function (bucket) {
+            return Number(bucket.quantities[column.key]) || 0;
+          }).filter(function (quantity) { return quantity > 0; }))).sort(function (a, b) { return b - a; }).slice(0, 3);
+          buckets.forEach(function (bucket) {
+            var rank = topLevels.indexOf(Number(bucket.quantities[column.key]) || 0) + 1;
+            if (rank > 0) {
+              if (!ranks.has(bucket)) ranks.set(bucket, {});
+              ranks.get(bucket)[column.key] = rank;
+            }
+          });
+        });
+        return ranks;
+      }
+      function materialQuantityCells(bucket, alertRanks) {
+        var bucketRanks = alertRanks && alertRanks.get(bucket);
         return materialCategoryColumns.map(function (column) {
-          return '<td class="material-number">' + fmt(bucket.quantities[column.key]) + '</td>';
+          var rank = bucketRanks && bucketRanks[column.key];
+          var alertClass = rank ? ' material-alert-' + rank : '';
+          var title = rank ? ' title="Top ' + rank + ' tồn cao nhất trong nhóm vật tư theo bộ lọc hiện tại"' : '';
+          return '<td class="material-number' + alertClass + '"' + title + '>' + fmt(bucket.quantities[column.key]) + '</td>';
         }).join("") + '<td class="material-number">' + fmt(bucket.total) + '</td>';
       }
       function renderMaterialReports(rows) {
         var data = makeMaterialBreakdown(rows);
+        var managerAlertRanks = buildMaterialAlertRanks(data.managerRows);
+        var teamAlertRanks = buildMaterialAlertRanks(data.teamRows);
         var managerBody = document.getElementById("materialManagerBody");
         var managerFoot = document.getElementById("materialManagerFoot");
         var teamBody = document.getElementById("materialTeamBody");
@@ -858,7 +900,7 @@
           var bucket = entry.bucket;
           if (entry.kind === "manager") {
             managerIndex += 1;
-            return '<tr><td class="muted">' + managerIndex + '</td><td>' + escapeHtml(bucket.center) + '</td><td><span class="group-pill">' + escapeHtml(bucket.team) + '</span></td><td class="primary">' + escapeHtml(bucket.manager) + '</td>' + materialQuantityCells(bucket) + '</tr>';
+            return '<tr><td class="muted">' + managerIndex + '</td><td>' + escapeHtml(bucket.center) + '</td><td><span class="group-pill">' + escapeHtml(bucket.team) + '</span></td><td class="primary">' + escapeHtml(bucket.manager) + '</td>' + materialQuantityCells(bucket, managerAlertRanks) + '</tr>';
           }
           return '<tr class="material-total-row"><td></td><td>' + escapeHtml(bucket.center) + '</td><td>' + escapeHtml(bucket.team) + '</td><td>TỔNG TỔ</td>' + materialQuantityCells(bucket) + '</tr>';
         }).join("");
@@ -868,7 +910,7 @@
           var bucket = entry.bucket;
           if (entry.kind === "team") {
             teamIndex += 1;
-            return '<tr><td class="muted">' + teamIndex + '</td><td>' + escapeHtml(bucket.center) + '</td><td><span class="group-pill">' + escapeHtml(bucket.team) + '</span></td>' + materialQuantityCells(bucket) + '</tr>';
+            return '<tr><td class="muted">' + teamIndex + '</td><td>' + escapeHtml(bucket.center) + '</td><td><span class="group-pill">' + escapeHtml(bucket.team) + '</span></td>' + materialQuantityCells(bucket, teamAlertRanks) + '</tr>';
           }
           return '<tr class="material-total-row"><td colspan="3">TỔNG TỒN TRUNG TÂM · ' + escapeHtml(bucket.center) + '</td>' + materialQuantityCells(bucket) + '</tr>';
         }).join("");
