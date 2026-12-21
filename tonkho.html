@@ -63,7 +63,6 @@
     .connection-body { flex: 1; min-width: 0; }
     .connection-title { font-weight: 800; margin-bottom: 3px; }
     .connection-copy { font-size: 12px; line-height: 1.6; opacity: .9; }
-    .connection-action { margin-left: auto; white-space: nowrap; }
     .section-card { margin-top: 18px; padding: 20px; border: 1px solid #e7edf4; border-radius: 15px; background: var(--surface); box-shadow: var(--shadow); }
     .section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 15px; }
     .heading-left { display: flex; align-items: center; gap: 10px; }
@@ -135,17 +134,6 @@
     .spinner { width: 14px; height: 14px; border: 2px solid #9bb5c8; border-top-color: #fff; border-radius: 50%; animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
     .footnote { margin-top: 15px; padding: 0 3px; color: #8793a2; font-size: 10px; line-height: 1.6; }
-    dialog { width: min(510px, calc(100vw - 28px)); padding: 0; border: 0; border-radius: 16px; color: var(--ink); box-shadow: 0 26px 80px #102b4b38; }
-    dialog::backdrop { background: #10243b91; backdrop-filter: blur(2px); }
-    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 18px; padding: 21px 22px 15px; border-bottom: 1px solid #ecf0f4; }
-    .modal-title { color: var(--navy); font-weight: 800; font-size: 17px; }
-    .modal-copy { margin-top: 5px; color: var(--muted); font-size: 11px; line-height: 1.6; }
-    .modal-close { display: grid; place-items: center; width: 31px; height: 31px; border: 0; border-radius: 8px; color: #64758a; background: #f0f4f7; font-size: 19px; }
-    .modal-body { display: grid; gap: 14px; padding: 20px 22px 22px; }
-    .modal-body .field label { font-size: 11px; }
-    .modal-note { padding: 11px 12px; border-radius: 9px; color: #64748b; background: #f5f8fb; font-size: 10px; line-height: 1.6; }
-    .modal-actions { display: flex; justify-content: flex-end; gap: 8px; margin-top: 2px; }
-    .modal-actions .button { min-height: 38px; font-size: 12px; }
     .toast { position: fixed; z-index: 20; right: 24px; bottom: 24px; max-width: min(420px, calc(100vw - 32px)); padding: 12px 15px; color: #fff; border-radius: 10px; background: #173a5e; box-shadow: 0 10px 30px #112b4640; opacity: 0; transform: translateY(10px); pointer-events: none; transition: .2s ease; font-size: 12px; }
     .toast.show { opacity: 1; transform: translateY(0); }
     @media (max-width: 1100px) {
@@ -168,7 +156,6 @@
       .kpi-value { font-size: 19px; }
       .section-card { padding: 15px; }
       .connection { flex-wrap: wrap; }
-      .connection-action { margin-left: 30px; }
       .section-heading { align-items: flex-start; }
       .section-hint { text-align: right; }
     }
@@ -192,10 +179,6 @@
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3v11m0 0 4-4m-4 4-4-4M4 16v4h16v-4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>
           Xuất Excel
         </button>
-        <button id="settingsButton" class="button button-secondary" type="button" title="Cấu hình kết nối">
-          <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15.2a3.2 3.2 0 1 0 0-6.4 3.2 3.2 0 0 0 0 6.4Z" stroke="currentColor" stroke-width="1.7"/><path d="m19.4 13.5 1.1.9-1.2 2.1-1.4-.4a7.7 7.7 0 0 1-1.7 1l-.3 1.4h-2.4l-.4-1.4a7.5 7.5 0 0 1-1.8-.7l-1.2.7-1.8-1.7.7-1.3a7.3 7.3 0 0 1-.5-1.8L7 11.5l.2-2.4 1.4-.3a7.5 7.5 0 0 1 .8-1.7l-.5-1.3L11 4.4l1.3.7a7.2 7.2 0 0 1 1.8-.3l.7-1.3 2.3.7v1.5a7.4 7.4 0 0 1 1.4 1.3l1.4-.1.8 2.3-1.1.9a7.5 7.5 0 0 1-.2 1.9Z" stroke="currentColor" stroke-width="1.3" stroke-linejoin="round"/></svg>
-          Kết nối
-        </button>
       </div>
     </div>
 
@@ -213,8 +196,7 @@
 
     <section id="connectionNotice" class="connection" role="status">
       <svg class="connection-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8v5m0 3h.01M10.3 3.8 2.7 17a2 2 0 0 0 1.7 3h15.2a2 2 0 0 0 1.7-3l-7.6-13.2a2 2 0 0 0-3.4 0Z" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <div class="connection-body"><div id="connectionTitle" class="connection-title">Chưa kết nối Google Sheet</div><div id="connectionCopy" class="connection-copy">Thiết lập URL triển khai Apps Script và mã truy cập để tải dữ liệu hiện hành.</div></div>
-      <button id="noticeSettingsButton" class="button button-secondary connection-action" type="button">Thiết lập kết nối</button>
+      <div class="connection-body"><div id="connectionTitle" class="connection-title">Đang kết nối Apps Script</div><div id="connectionCopy" class="connection-copy">Trang sẽ tự tải dữ liệu mới nhất từ Google Sheet khi mở.</div></div>
     </section>
 
     <section class="section-card">
@@ -311,21 +293,6 @@
     <div class="footnote">Nguồn dữ liệu: Google Sheet “THỐNG KÊ TỒN KHO”. Báo cáo chỉ đọc dữ liệu và không chỉnh sửa sheet nguồn. Xuất Excel bao gồm bảng tổng hợp, chi tiết vật tư, thời điểm cập nhật và điều kiện lọc.</div>
   </main>
 
-  <dialog id="settingsDialog">
-    <form id="settingsForm">
-      <div class="modal-head">
-        <div><div class="modal-title">Kết nối Google Sheet</div><div class="modal-copy">Nhập URL Web App và mã truy cập đã cấu hình trong Apps Script.</div></div>
-        <button id="closeSettingsButton" class="modal-close" type="button" aria-label="Đóng">×</button>
-      </div>
-      <div class="modal-body">
-        <div class="field"><label for="endpointInput">URL triển khai Apps Script</label><input id="endpointInput" type="url" placeholder="https://script.google.com/macros/s/.../exec" required></div>
-        <div class="field"><label for="tokenInput">Mã truy cập</label><input id="tokenInput" type="password" autocomplete="new-password" placeholder="Mã đã nhập trong Script Properties" required></div>
-        <div class="modal-note">URL và mã truy cập chỉ được lưu trong bộ nhớ trình duyệt trên thiết bị này. Không thêm mã truy cập vào mã nguồn hoặc kho GitHub.</div>
-        <div id="settingsError" class="connection-copy" style="display:none;color:#a33"></div>
-        <div class="modal-actions"><button id="cancelSettingsButton" class="button button-secondary" type="button">Hủy</button><button class="button button-primary" type="submit">Lưu và tải dữ liệu</button></div>
-      </div>
-    </form>
-  </dialog>
   <div id="toast" class="toast" role="status" aria-live="polite"></div>
 
   <script>
@@ -334,19 +301,11 @@
       var state = { rows: [], filtered: [], asOf: null, applied: null, loading: false };
       var numberFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
       var defaultEndpoint = "https://script.google.com/macros/s/AKfycbylRogKQDslFq6hDr6oD-3i0QR11Ekk2R9wkDi5maIwrIHVONlSnUm3kfoh-wxZZWmw7w/exec";
-      var storageKeys = { endpoint: "inventoryReport.endpoint", token: "inventoryReport.token" };
       var refreshButton = document.getElementById("refreshButton");
       var exportButton = document.getElementById("exportButton");
-      var settingsDialog = document.getElementById("settingsDialog");
       var connectionNotice = document.getElementById("connectionNotice");
       var toastTimer = null;
 
-      function getSavedConfig() {
-        return {
-          endpoint: localStorage.getItem(storageKeys.endpoint) || defaultEndpoint,
-          token: localStorage.getItem(storageKeys.token) || ""
-        };
-      }
       function showToast(message) {
         var toast = document.getElementById("toast");
         toast.textContent = message;
@@ -354,11 +313,10 @@
         clearTimeout(toastTimer);
         toastTimer = setTimeout(function () { toast.classList.remove("show"); }, 3400);
       }
-      function setConnection(kind, title, copy, showAction) {
+      function setConnection(kind, title, copy) {
         connectionNotice.className = "connection" + (kind ? " " + kind : "");
         document.getElementById("connectionTitle").textContent = title;
         document.getElementById("connectionCopy").textContent = copy;
-        document.getElementById("noticeSettingsButton").style.display = showAction ? "" : "none";
       }
       function setLoading(isLoading) {
         state.loading = isLoading;
@@ -367,7 +325,7 @@
           ? '<span class="spinner"></span> Đang tải…'
           : '<svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M20 7v5h-5M4 17v-5h5" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/><path d="M6.1 9a7 7 0 0 1 11.5-2L20 9M4 15l2.4 2A7 7 0 0 0 18 15" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg> Tải dữ liệu';
       }
-      function requestData(endpoint, token) {
+      function requestData(endpoint) {
         return new Promise(function (resolve, reject) {
           var callbackName = "inventoryReport_" + Date.now() + "_" + Math.random().toString(36).slice(2);
           var script = document.createElement("script");
@@ -384,28 +342,23 @@
           };
           script.onerror = function () { cleanup(); reject(new Error("Không kết nối được Apps Script. Kiểm tra URL triển khai và quyền truy cập.")); };
           var separator = endpoint.indexOf("?") >= 0 ? "&" : "?";
-          script.src = endpoint + separator + "callback=" + encodeURIComponent(callbackName) + "&key=" + encodeURIComponent(token) + "&_=" + Date.now();
+          script.src = endpoint + separator + "callback=" + encodeURIComponent(callbackName) + "&_=" + Date.now();
           timer = setTimeout(function () { cleanup(); reject(new Error("Kết nối quá thời gian chờ. Hãy kiểm tra lại Apps Script Web App.")); }, 25000);
           document.head.appendChild(script);
         });
       }
       function loadData() {
-        var config = getSavedConfig();
-        if (!config.endpoint || !config.token) {
-          setConnection("", "Đã gắn Apps Script Web App", "Nhập mã REPORT_TOKEN đã lưu trong Script Properties để tải dữ liệu hiện hành.", true);
-          return;
-        }
         setLoading(true);
-        setConnection("", "Đang kết nối Google Sheet", "Đang đọc dữ liệu mới nhất. Vui lòng chờ trong giây lát.", false);
-        requestData(config.endpoint, config.token).then(function (payload) {
+        setConnection("", "Đang kết nối Google Sheet", "Đang đọc dữ liệu mới nhất từ Apps Script. Vui lòng chờ trong giây lát.");
+        requestData(defaultEndpoint).then(function (payload) {
           state.rows = Array.isArray(payload.rows) ? payload.rows : [];
           state.asOf = payload.asOf || new Date().toISOString();
           populateFilters();
           applyFilters();
-          setConnection("success", "Đã kết nối dữ liệu", "Đã tải " + numberFormat.format(state.rows.length) + " dòng vật tư từ Google Sheet.", false);
+          setConnection("success", "Đã kết nối dữ liệu", "Đã tải " + numberFormat.format(state.rows.length) + " dòng vật tư từ Google Sheet.");
           showToast("Đã cập nhật dữ liệu tồn kho.");
         }).catch(function (error) {
-          setConnection("error", "Chưa tải được dữ liệu", error.message + " Mở Kết nối để kiểm tra cấu hình.", true);
+          setConnection("error", "Chưa tải được dữ liệu", error.message + " Kiểm tra Apps Script đã triển khai phiên bản mới nhất và cho phép truy cập Web App.");
         }).finally(function () {
           setLoading(false);
         });
@@ -710,38 +663,6 @@
           exportButton.innerHTML = oldHtml;
         }
       }
-      function openSettings() {
-        var config = getSavedConfig();
-        document.getElementById("endpointInput").value = config.endpoint;
-        document.getElementById("tokenInput").value = config.token;
-        document.getElementById("settingsError").style.display = "none";
-        if (!settingsDialog.open) settingsDialog.showModal();
-      }
-      function closeSettings() { if (settingsDialog.open) settingsDialog.close(); }
-      document.getElementById("settingsForm").addEventListener("submit", function (event) {
-        event.preventDefault();
-        var endpoint = document.getElementById("endpointInput").value.trim();
-        var token = document.getElementById("tokenInput").value.trim();
-        var errorBox = document.getElementById("settingsError");
-        if (!/^https:\/\/script\.google\.com\/macros\/s\/[^/]+\/exec(?:\?.*)?$/.test(endpoint)) {
-          errorBox.textContent = "URL cần có dạng https://script.google.com/macros/s/.../exec.";
-          errorBox.style.display = "block";
-          return;
-        }
-        if (!token) {
-          errorBox.textContent = "Nhập mã truy cập đã lưu trong Script Properties của Apps Script.";
-          errorBox.style.display = "block";
-          return;
-        }
-        localStorage.setItem(storageKeys.endpoint, endpoint);
-        localStorage.setItem(storageKeys.token, token);
-        closeSettings();
-        loadData();
-      });
-      document.getElementById("closeSettingsButton").addEventListener("click", closeSettings);
-      document.getElementById("cancelSettingsButton").addEventListener("click", closeSettings);
-      document.getElementById("settingsButton").addEventListener("click", openSettings);
-      document.getElementById("noticeSettingsButton").addEventListener("click", openSettings);
       document.getElementById("applyFiltersButton").addEventListener("click", applyFilters);
       document.getElementById("clearFiltersButton").addEventListener("click", function () {
         document.getElementById("centerFilter").value = "";
@@ -756,9 +677,7 @@
       refreshButton.addEventListener("click", loadData);
       exportButton.addEventListener("click", exportExcel);
       document.getElementById("reportDate").textContent = new Intl.DateTimeFormat("vi-VN", { day: "2-digit", month: "2-digit", year: "numeric", timeZone: "Asia/Ho_Chi_Minh" }).format(new Date());
-      var saved = getSavedConfig();
-      if (saved.endpoint && saved.token) loadData();
-      else setConnection("", "Đã gắn Apps Script Web App", "URL triển khai đã được cài sẵn. Nhập mã REPORT_TOKEN đã lưu trong Script Properties để tải dữ liệu hiện hành.", true);
+      loadData();
     }());
   </script>
 </body>
