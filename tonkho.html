@@ -70,12 +70,31 @@
     .heading-icon svg { width: 17px; height: 17px; }
     h2 { margin: 0; color: var(--navy); font-size: 15px; font-weight: 800; }
     .section-hint { color: var(--muted); font-size: 11px; }
-    .filter-grid { display: grid; grid-template-columns: repeat(6, minmax(130px, 1fr)); gap: 12px; align-items: end; }
+    .filter-grid { display: grid; grid-template-columns: repeat(4, minmax(150px, 1fr)); gap: 12px; align-items: end; }
+    .field-search { grid-column: span 2; }
     .field { min-width: 0; }
     .field label { display: block; margin-bottom: 6px; color: #54657b; font-size: 11px; font-weight: 700; }
     .field select, .field input { display: block; width: 100%; height: 39px; padding: 0 11px; color: var(--ink); border: 1px solid #d9e2ec; border-radius: 8px; outline: none; background: #fff; }
     .field input::placeholder { color: #9aa6b5; }
     .field select:focus, .field input:focus { border-color: #6aa6d5; box-shadow: 0 0 0 3px #2878c71a; }
+    .multi-select { position: relative; }
+    .multi-trigger { width: 100%; height: 39px; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 0 11px; color: var(--ink); border: 1px solid #d9e2ec; border-radius: 8px; background: #fff; text-align: left; }
+    .multi-trigger:hover, .multi-select.open .multi-trigger { border-color: #6aa6d5; }
+    .multi-trigger-label { overflow: hidden; color: #64748b; text-overflow: ellipsis; white-space: nowrap; }
+    .multi-trigger-label.selected { color: var(--navy); font-weight: 700; }
+    .multi-chevron { flex: 0 0 auto; color: #73849a; font-size: 12px; }
+    .multi-menu { display: none; position: absolute; z-index: 8; top: calc(100% + 6px); left: 0; width: max(310px, 100%); max-width: min(430px, calc(100vw - 30px)); padding: 10px; border: 1px solid #d8e2ed; border-radius: 11px; background: #fff; box-shadow: 0 16px 38px #173a5e24; }
+    .multi-select.open .multi-menu { display: block; }
+    .multi-menu-search { height: 36px !important; margin-bottom: 8px; }
+    .multi-menu-actions { display: flex; justify-content: space-between; gap: 8px; margin-bottom: 6px; }
+    .multi-menu-actions button { padding: 4px 2px; color: #2878a4; border: 0; background: transparent; font-size: 10px; font-weight: 700; }
+    .multi-options { max-height: 235px; overflow: auto; border-top: 1px solid #edf1f5; border-bottom: 1px solid #edf1f5; }
+    .multi-option { display: flex; align-items: flex-start; gap: 8px; padding: 7px 5px; color: #35465a; border-bottom: 1px solid #f1f4f7; font-size: 11px; line-height: 1.45; cursor: pointer; }
+    .multi-option:last-child { border-bottom: 0; }
+    .multi-option:hover { background: #f6fafe; }
+    .multi-option input { flex: 0 0 auto; width: 15px; height: 15px; margin: 1px 0 0; accent-color: var(--teal); }
+    .multi-empty { padding: 13px 5px; color: #8a97a7; font-size: 10px; text-align: center; }
+    .multi-menu-foot { padding: 7px 2px 0; color: #8491a1; font-size: 10px; }
     .filter-actions { display: flex; align-items: center; gap: 8px; }
     .filter-actions .button { height: 39px; min-height: 39px; padding: 0 12px; font-size: 12px; }
     .toggle-wrap { display: flex; align-items: center; gap: 8px; min-height: 39px; padding: 0 2px; color: #42566c; font-size: 11px; font-weight: 600; }
@@ -212,7 +231,22 @@
         <div class="field"><label for="teamFilter">TỔ</label><select id="teamFilter"><option value="">Tất cả tổ</option></select></div>
         <div class="field"><label for="managerFilter">QL KHO</label><select id="managerFilter"><option value="">Tất cả quản lý kho</option></select></div>
         <div class="field"><label for="typeFilter">LOẠI THIẾT BỊ</label><select id="typeFilter"><option value="">Tất cả loại thiết bị</option></select></div>
-        <div class="field field-search"><label for="searchFilter">TÌM VẬT TƯ / MÃ / LÔ</label><input id="searchFilter" type="search" placeholder="Nhập tên, mã vật tư hoặc lô hàng"></div>
+        <div class="field"><label for="priceFilter">TÌNH TRẠNG GIÁ</label><select id="priceFilter"><option value="">Tất cả trạng thái giá</option></select></div>
+        <div class="field">
+          <label for="itemNameToggle">TÊN VẬT TƯ · CHỌN NHIỀU</label>
+          <div id="itemNameMulti" class="multi-select">
+            <button id="itemNameToggle" class="multi-trigger" type="button" aria-expanded="false" aria-haspopup="listbox">
+              <span id="itemNameSummary" class="multi-trigger-label">Tất cả tên vật tư</span><span class="multi-chevron" aria-hidden="true">▾</span>
+            </button>
+            <div id="itemNameMenu" class="multi-menu">
+              <input id="itemNameSearch" class="multi-menu-search" type="search" placeholder="Tìm tên vật tư…">
+              <div class="multi-menu-actions"><button id="selectVisibleNames" type="button">Chọn tất cả kết quả</button><button id="clearSelectedNames" type="button">Bỏ chọn</button></div>
+              <div id="itemNameOptions" class="multi-options" role="listbox" aria-multiselectable="true"></div>
+              <div id="itemNameCount" class="multi-menu-foot">Đang tải tên vật tư…</div>
+            </div>
+          </div>
+        </div>
+        <div class="field field-search"><label for="searchFilter">TÌM MÃ / LÔ HÀNG</label><input id="searchFilter" type="search" placeholder="Nhập mã vật tư hoặc lô hàng"></div>
         <div class="field">
           <label>&nbsp;</label>
           <div class="filter-actions">
@@ -283,8 +317,8 @@
       <div class="detail-panel">
         <div class="table-wrap">
           <table class="detail-table">
-            <thead><tr><th>STT</th><th>MÃ VẬT TƯ</th><th>TÊN VẬT TƯ</th><th>LÔ HÀNG</th><th>TỔ</th><th>QL KHO</th><th class="number">SL TỒN</th><th class="number">SL TỒN THỰC</th><th class="number">CHÊNH LỆCH</th><th class="number">SL ĐD</th><th>LOẠI THIẾT BỊ</th></tr></thead>
-            <tbody id="detailBody"><tr><td colspan="11" class="empty">Chưa có dữ liệu.</td></tr></tbody>
+            <thead><tr><th>STT</th><th>MÃ VẬT TƯ</th><th>TÊN VẬT TƯ</th><th>LÔ HÀNG</th><th>TỔ</th><th>QL KHO</th><th class="number">SL TỒN</th><th class="number">SL TỒN THỰC</th><th class="number">CHÊNH LỆCH</th><th class="number">SL ĐD</th><th>LOẠI THIẾT BỊ</th><th>CÓ / KHÔNG GIÁ</th></tr></thead>
+            <tbody id="detailBody"><tr><td colspan="12" class="empty">Chưa có dữ liệu.</td></tr></tbody>
           </table>
         </div>
       </div>
@@ -298,7 +332,7 @@
   <script>
     (function () {
       "use strict";
-      var state = { rows: [], filtered: [], asOf: null, applied: null, loading: false };
+      var state = { rows: [], filtered: [], asOf: null, applied: null, loading: false, availableItemNames: [], selectedItemNames: [] };
       var numberFormat = new Intl.NumberFormat("vi-VN", { maximumFractionDigits: 2 });
       var defaultEndpoint = "https://script.google.com/macros/s/AKfycbylRogKQDslFq6hDr6oD-3i0QR11Ekk2R9wkDi5maIwrIHVONlSnUm3kfoh-wxZZWmw7w/exec";
       var refreshButton = document.getElementById("refreshButton");
@@ -392,6 +426,60 @@
         populateSelect("teamFilter", "team", "Tất cả tổ");
         populateSelect("managerFilter", "manager", "Tất cả quản lý kho");
         populateSelect("typeFilter", "itemType", "Tất cả loại thiết bị");
+        populateSelect("priceFilter", "priceFlag", "Tất cả trạng thái giá");
+        populateItemNameOptions();
+      }
+      function updateItemNameSummary() {
+        var label = document.getElementById("itemNameSummary");
+        var selected = state.selectedItemNames;
+        label.classList.toggle("selected", selected.length > 0);
+        label.textContent = selected.length ? selected.length + " tên vật tư đã chọn" : "Tất cả tên vật tư";
+        label.title = selected.length ? selected.join(" • ") : "Tất cả tên vật tư";
+        document.getElementById("itemNameCount").textContent = selected.length
+          ? selected.length + " mục được chọn / " + state.availableItemNames.length + " tên vật tư"
+          : state.availableItemNames.length + " tên vật tư • chưa giới hạn theo tên";
+      }
+      function renderItemNameOptions() {
+        var container = document.getElementById("itemNameOptions");
+        var search = normalizeText(document.getElementById("itemNameSearch").value);
+        var visibleNames = state.availableItemNames.filter(function (name) {
+          return !search || normalizeText(name).indexOf(search) >= 0;
+        });
+        container.innerHTML = "";
+        if (!visibleNames.length) {
+          container.innerHTML = '<div class="multi-empty">Không tìm thấy tên vật tư phù hợp.</div>';
+          updateItemNameSummary();
+          return visibleNames;
+        }
+        var selected = new Set(state.selectedItemNames);
+        visibleNames.forEach(function (name) {
+          var option = document.createElement("label");
+          option.className = "multi-option";
+          var checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = selected.has(name);
+          checkbox.setAttribute("aria-label", name);
+          checkbox.addEventListener("change", function () {
+            var values = new Set(state.selectedItemNames);
+            if (checkbox.checked) values.add(name);
+            else values.delete(name);
+            state.selectedItemNames = Array.from(values);
+            updateItemNameSummary();
+          });
+          var text = document.createElement("span");
+          text.textContent = name;
+          option.appendChild(checkbox);
+          option.appendChild(text);
+          container.appendChild(option);
+        });
+        updateItemNameSummary();
+        return visibleNames;
+      }
+      function populateItemNameOptions() {
+        var prior = new Set(state.selectedItemNames);
+        state.availableItemNames = uniqueValues("itemName");
+        state.selectedItemNames = state.availableItemNames.filter(function (name) { return prior.has(name); });
+        renderItemNameOptions();
       }
       function applyFilters() {
         state.applied = {
@@ -399,15 +487,20 @@
           team: document.getElementById("teamFilter").value,
           manager: document.getElementById("managerFilter").value,
           itemType: document.getElementById("typeFilter").value,
+          priceFlag: document.getElementById("priceFilter").value,
+          itemNames: state.selectedItemNames.slice(),
           query: document.getElementById("searchFilter").value.trim(),
           positiveOnly: document.getElementById("positiveOnly").checked
         };
         var query = normalizeText(state.applied.query);
+        var selectedNames = new Set(state.applied.itemNames);
         state.filtered = state.rows.filter(function (row) {
           if (state.applied.center && row.center !== state.applied.center) return false;
           if (state.applied.team && row.team !== state.applied.team) return false;
           if (state.applied.manager && row.manager !== state.applied.manager) return false;
           if (state.applied.itemType && row.itemType !== state.applied.itemType) return false;
+          if (state.applied.priceFlag && row.priceFlag !== state.applied.priceFlag) return false;
+          if (selectedNames.size && !selectedNames.has(row.itemName)) return false;
           if (state.applied.positiveOnly && !(Number(row.physicalQty) > 0)) return false;
           if (query) {
             var searchable = normalizeText([row.itemName, row.itemCode, row.lot, row.warehouse].join(" "));
@@ -486,12 +579,12 @@
       function renderDetails(rows) {
         var body = document.getElementById("detailBody");
         if (!rows.length) {
-          body.innerHTML = '<tr><td colspan="11" class="empty">Không có dòng vật tư trong phạm vi lọc.</td></tr>';
+          body.innerHTML = '<tr><td colspan="12" class="empty">Không có dòng vật tư trong phạm vi lọc.</td></tr>';
           return;
         }
         body.innerHTML = rows.map(function (row, index) {
           var difference = (Number(row.physicalQty) || 0) - (Number(row.systemQty) || 0);
-          return "<tr><td class=\"muted\">" + (index + 1) + "</td><td class=\"primary\">" + escapeHtml(row.itemCode) + "</td><td>" + escapeHtml(row.itemName) + "</td><td class=\"muted\">" + escapeHtml(row.lot) + "</td><td>" + escapeHtml(row.team) + "</td><td>" + escapeHtml(row.manager) + "</td><td class=\"number\">" + fmt(row.systemQty) + "</td><td class=\"number primary\">" + fmt(row.physicalQty) + "</td><td class=\"number " + diffClass(difference) + "\">" + fmt(difference) + "</td><td class=\"number\">" + fmt(row.pendingQty) + "</td><td>" + escapeHtml(row.itemType) + "</td></tr>";
+          return "<tr><td class=\"muted\">" + (index + 1) + "</td><td class=\"primary\">" + escapeHtml(row.itemCode) + "</td><td>" + escapeHtml(row.itemName) + "</td><td class=\"muted\">" + escapeHtml(row.lot) + "</td><td>" + escapeHtml(row.team) + "</td><td>" + escapeHtml(row.manager) + "</td><td class=\"number\">" + fmt(row.systemQty) + "</td><td class=\"number primary\">" + fmt(row.physicalQty) + "</td><td class=\"number " + diffClass(difference) + "\">" + fmt(difference) + "</td><td class=\"number\">" + fmt(row.pendingQty) + "</td><td>" + escapeHtml(row.itemType) + "</td><td>" + escapeHtml(row.priceFlag) + "</td></tr>";
         }).join("");
       }
       function renderChart(rows) {
@@ -521,7 +614,9 @@
           "Trung tâm: " + (filters.center || "Tất cả"),
           "Tổ: " + (filters.team || "Tất cả"),
           "QL kho: " + (filters.manager || "Tất cả"),
-          "Loại thiết bị: " + (filters.itemType || "Tất cả")
+          "Loại thiết bị: " + (filters.itemType || "Tất cả"),
+          "Tình trạng giá: " + (filters.priceFlag || "Tất cả"),
+          "Tên vật tư: " + (filters.itemNames && filters.itemNames.length ? filters.itemNames.join("; ") : "Tất cả")
         ];
         if (filters.query) parts.push("Tìm: " + filters.query);
         parts.push(filters.positiveOnly ? "Chỉ mặt hàng còn tồn thực tế" : "Có cả mặt hàng hết tồn");
@@ -638,16 +733,16 @@
           summary.getColumn(5).alignment = { horizontal: "right", vertical: "middle" };
 
           var detail = workbook.addWorksheet("Chi tiet", { properties: { defaultRowHeight: 21 } });
-          addReportHeader(detail, "CHI TIẾT VẬT TƯ TỒN KHO", 11);
+          addReportHeader(detail, "CHI TIẾT VẬT TƯ TỒN KHO", 12);
           detail.columns = [
             { width: 7 }, { width: 20 }, { width: 62 }, { width: 35 }, { width: 15 },
-            { width: 27 }, { width: 15 }, { width: 18 }, { width: 17 }, { width: 13 }, { width: 24 }
+            { width: 27 }, { width: 15 }, { width: 18 }, { width: 17 }, { width: 13 }, { width: 24 }, { width: 19 }
           ];
           var detailRows = rows.map(function (row, index) {
-            return [index + 1, row.itemCode, row.itemName, row.lot, row.team, row.manager, Number(row.systemQty) || 0, Number(row.physicalQty) || 0, (Number(row.physicalQty) || 0) - (Number(row.systemQty) || 0), Number(row.pendingQty) || 0, row.itemType];
+            return [index + 1, row.itemCode, row.itemName, row.lot, row.team, row.manager, Number(row.systemQty) || 0, Number(row.physicalQty) || 0, (Number(row.physicalQty) || 0) - (Number(row.systemQty) || 0), Number(row.pendingQty) || 0, row.itemType, row.priceFlag];
           });
-          addExcelBody(detail, ["STT", "Mã vật tư", "Tên vật tư", "Lô hàng", "Tổ", "QL kho", "SL tồn", "SL tồn thực", "Chênh lệch", "SL DD", "Loại thiết bị"], detailRows,
-            ["", "TỔNG CỘNG", "", "", "", "", sum(rows, "systemQty"), sum(rows, "physicalQty"), sum(rows, "physicalQty") - sum(rows, "systemQty"), sum(rows, "pendingQty"), ""]);
+          addExcelBody(detail, ["STT", "Mã vật tư", "Tên vật tư", "Lô hàng", "Tổ", "QL kho", "SL tồn", "SL tồn thực", "Chênh lệch", "SL DD", "Loại thiết bị", "Có / không giá"], detailRows,
+            ["", "TỔNG CỘNG", "", "", "", "", sum(rows, "systemQty"), sum(rows, "physicalQty"), sum(rows, "physicalQty") - sum(rows, "systemQty"), sum(rows, "pendingQty"), "", ""]);
           detail.getColumn(1).alignment = { horizontal: "center", vertical: "middle" };
           detail.getColumn(3).alignment = { vertical: "middle", wrapText: true };
           var buffer = await workbook.xlsx.writeBuffer();
@@ -663,12 +758,50 @@
           exportButton.innerHTML = oldHtml;
         }
       }
+      document.getElementById("itemNameToggle").addEventListener("click", function (event) {
+        event.stopPropagation();
+        var wrapper = document.getElementById("itemNameMulti");
+        var isOpen = wrapper.classList.toggle("open");
+        this.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        if (isOpen) document.getElementById("itemNameSearch").focus();
+      });
+      document.getElementById("itemNameSearch").addEventListener("input", renderItemNameOptions);
+      document.getElementById("selectVisibleNames").addEventListener("click", function () {
+        var query = normalizeText(document.getElementById("itemNameSearch").value);
+        var selected = new Set(state.selectedItemNames);
+        state.availableItemNames.forEach(function (name) {
+          if (!query || normalizeText(name).indexOf(query) >= 0) selected.add(name);
+        });
+        state.selectedItemNames = state.availableItemNames.filter(function (name) { return selected.has(name); });
+        renderItemNameOptions();
+      });
+      document.getElementById("clearSelectedNames").addEventListener("click", function () {
+        state.selectedItemNames = [];
+        renderItemNameOptions();
+      });
+      document.addEventListener("click", function (event) {
+        var wrapper = document.getElementById("itemNameMulti");
+        if (!wrapper.contains(event.target)) {
+          wrapper.classList.remove("open");
+          document.getElementById("itemNameToggle").setAttribute("aria-expanded", "false");
+        }
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape") {
+          document.getElementById("itemNameMulti").classList.remove("open");
+          document.getElementById("itemNameToggle").setAttribute("aria-expanded", "false");
+        }
+      });
       document.getElementById("applyFiltersButton").addEventListener("click", applyFilters);
       document.getElementById("clearFiltersButton").addEventListener("click", function () {
         document.getElementById("centerFilter").value = "";
         document.getElementById("teamFilter").value = "";
         document.getElementById("managerFilter").value = "";
         document.getElementById("typeFilter").value = "";
+        document.getElementById("priceFilter").value = "";
+        document.getElementById("itemNameSearch").value = "";
+        state.selectedItemNames = [];
+        renderItemNameOptions();
         document.getElementById("searchFilter").value = "";
         document.getElementById("positiveOnly").checked = true;
         applyFilters();
