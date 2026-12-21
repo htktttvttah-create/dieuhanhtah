@@ -1099,10 +1099,28 @@
       function materialExcelQuantities(bucket) {
         return materialCategoryColumns.map(function (column) { return bucket.quantities[column.key]; }).concat([bucket.total]);
       }
-      function addMaterialExcelSheet(workbook, sheetName, title, headers, records, widths) {
+      function addMaterialExcelSheet(workbook, sheetName, title, headers, records, widths, materialStartColumn) {
         var sheet = workbook.addWorksheet(sheetName, { properties: { defaultRowHeight: 21 } });
         addReportHeader(sheet, title, headers.length);
         sheet.columns = widths.map(function (width) { return { width: width }; });
+        sheet.getRow(4).height = 21;
+        sheet.getCell(4, 1).value = "Cảnh báo:";
+        sheet.getCell(4, 1).font = { name: "Aptos", size: 9, bold: true, color: { argb: "FF42566D" } };
+        [
+          { column: 2, label: "Top 1 cao nhất", fill: "FFF8D7DA", color: "FF842029" },
+          { column: 3, label: "Top 2", fill: "FFFFE6C7", color: "FF8A4B08" },
+          { column: 4, label: "Top 3", fill: "FFFFF2C6", color: "FF765C00" }
+        ].forEach(function (legend) {
+          var cell = sheet.getCell(4, legend.column);
+          cell.value = legend.label;
+          cell.font = { name: "Aptos", size: 9, bold: true, color: { argb: legend.color } };
+          cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: legend.fill } };
+          cell.alignment = { vertical: "middle", horizontal: "center" };
+        });
+        sheet.mergeCells(4, 5, 4, headers.length);
+        sheet.getCell(4, 5).value = "Xếp hạng riêng theo từng vật tư trong dữ liệu đã lọc; số lượng bằng nhau cùng màu.";
+        sheet.getCell(4, 5).font = { name: "Aptos", size: 9, italic: true, color: { argb: "FF64748B" } };
+        sheet.getCell(4, 5).alignment = { vertical: "middle", horizontal: "left" };
         styleHeader(sheet.addRow(headers));
         records.forEach(function (record, index) {
           var row = sheet.addRow(record.values);
@@ -1120,6 +1138,19 @@
               cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: record.kind === "grandTotal" ? "FFE3EEF6" : "FFEAF2F7" } };
             } else if (index % 2 === 1) {
               cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: "FFF7FAFC" } };
+            }
+            if (record.kind === "detail" && record.alertRanks && column >= materialStartColumn && column < materialStartColumn + materialCategoryColumns.length) {
+              var category = materialCategoryColumns[column - materialStartColumn];
+              var alertRank = record.alertRanks[category.key];
+              var alertStyles = {
+                1: { fill: "FFF8D7DA", color: "FF842029" },
+                2: { fill: "FFFFE6C7", color: "FF8A4B08" },
+                3: { fill: "FFFFF2C6", color: "FF765C00" }
+              };
+              if (alertStyles[alertRank]) {
+                cell.fill = { type: "pattern", pattern: "solid", fgColor: { argb: alertStyles[alertRank].fill } };
+                cell.font = { name: "Aptos", size: 10, bold: true, color: { argb: alertStyles[alertRank].color } };
+              }
             }
           });
         });
@@ -1144,12 +1175,13 @@
           workbook.created = new Date();
           workbook.modified = new Date();
 
+          var managerAlertRanks = buildMaterialAlertRanks(report.managerRows);
           var managerIndex = 0;
           var managerRecords = report.managerEntries.map(function (entry) {
             var bucket = entry.bucket;
             if (entry.kind === "manager") {
               managerIndex += 1;
-              return { kind: "detail", values: [managerIndex, bucket.center, bucket.team, bucket.manager].concat(materialExcelQuantities(bucket)) };
+              return { kind: "detail", alertRanks: managerAlertRanks.get(bucket), values: [managerIndex, bucket.center, bucket.team, bucket.manager].concat(materialExcelQuantities(bucket)) };
             }
             return { kind: "teamTotal", values: ["", bucket.center, bucket.team, "TỔNG TỔ"].concat(materialExcelQuantities(bucket)) };
           });
@@ -1160,15 +1192,17 @@
             "BÁO CÁO TỒN THỰC TẾ THEO QL KHO",
             ["STT", "Trung tâm", "Tổ", "QL kho", "040-NS có giá (WiFi 6)", "Cam in", "Cam out", "Mesh có giá", "Thẻ nhớ", "Tổng cộng"],
             managerRecords,
-            [7, 25, 14, 28, 20, 14, 14, 18, 14, 16]
+            [7, 25, 14, 28, 20, 14, 14, 18, 14, 16],
+            5
           );
 
+          var teamAlertRanks = buildMaterialAlertRanks(report.teamRows);
           var teamIndex = 0;
           var teamRecords = report.teamEntries.map(function (entry) {
             var bucket = entry.bucket;
             if (entry.kind === "team") {
               teamIndex += 1;
-              return { kind: "detail", values: [teamIndex, bucket.center, bucket.team].concat(materialExcelQuantities(bucket)) };
+              return { kind: "detail", alertRanks: teamAlertRanks.get(bucket), values: [teamIndex, bucket.center, bucket.team].concat(materialExcelQuantities(bucket)) };
             }
             return { kind: "centerTotal", values: ["", bucket.center, "TỔNG TRUNG TÂM"].concat(materialExcelQuantities(bucket)) };
           });
@@ -1178,7 +1212,8 @@
             "BÁO CÁO TỒN THỰC TẾ THEO TỔ VÀ TRUNG TÂM",
             ["STT", "Trung tâm", "Tổ", "040-NS có giá (WiFi 6)", "Cam in", "Cam out", "Mesh có giá", "Thẻ nhớ", "Tổng cộng"],
             teamRecords,
-            [7, 26, 20, 20, 14, 14, 18, 14, 16]
+            [7, 26, 20, 20, 14, 14, 18, 14, 16],
+            4
           );
           var buffer = await workbook.xlsx.writeBuffer();
           var date = new Date();
