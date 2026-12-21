@@ -5035,26 +5035,110 @@ const fallbackMockData = {
         /* ======================================================== */
         /* LOGIC FILE 2: GIAO DIỆN CHẠM VÀ BÁO CÁO CŨ               */
         /* ======================================================== */
+        let dpscLoadTimeout = null;
+        let dpscScriptElement = null;
+
+        function clearDpscRequest() {
+            if (dpscLoadTimeout !== null) {
+                clearTimeout(dpscLoadTimeout);
+                dpscLoadTimeout = null;
+            }
+            if (dpscScriptElement) {
+                dpscScriptElement.remove();
+                dpscScriptElement = null;
+            }
+            const globalLoading = document.getElementById('global-loading');
+            if (globalLoading) globalLoading.classList.add('hidden');
+        }
+
+        function showDpscLoadError(message) {
+            clearDpscRequest();
+            console.error('Lỗi tải dữ liệu Chạm DPSC:', message);
+            const status = document.getElementById('total-records');
+            if (status) {
+                status.innerHTML = '<span class="font-semibold text-rose-600">Không tải được dữ liệu.</span> Bấm “Làm mới” để thử lại.';
+            }
+            const tbody = document.getElementById('table-body');
+            if (tbody && allFetchedData.length === 0) {
+                tbody.innerHTML = '<tr><td colspan="4" class="p-12 text-center text-rose-500">Không thể kết nối hoặc dữ liệu trả về không hợp lệ. Vui lòng bấm “Làm mới”.</td></tr>';
+            }
+        }
+
         function fetchData() {
-            document.getElementById('global-loading').classList.remove('hidden');
+            const status = document.getElementById('total-records');
+            if (status) {
+                status.innerHTML = '<i class="fa-solid fa-circle-notch fa-spin text-blue-500 mr-2"></i>Đang tải dữ liệu...';
+            }
+            const globalLoading = document.getElementById('global-loading');
+            if (globalLoading) globalLoading.classList.remove('hidden');
+
+            if (dpscLoadTimeout !== null) clearTimeout(dpscLoadTimeout);
+            if (dpscScriptElement) dpscScriptElement.remove();
+
             const script = document.createElement('script');
-            script.src = `${API_URL}?callback=handleData&t=${new Date().getTime()}`; 
+            script.id = 'dpsc-api-script';
+            dpscScriptElement = script;
+            const requestTimer = setTimeout(() => {
+                if (dpscLoadTimeout === requestTimer) showDpscLoadError('quá thời gian chờ');
+            }, 20000);
+            dpscLoadTimeout = requestTimer;
+            script.onerror = () => {
+                if (dpscLoadTimeout === requestTimer) showDpscLoadError('không kết nối được Google Apps Script');
+            };
+            script.onload = () => {
+                // JSONP phải gọi handleData trước khi tải xong; nếu không thì báo lỗi thay vì quay mãi.
+                setTimeout(() => {
+                    if (dpscLoadTimeout === requestTimer) showDpscLoadError('API không trả dữ liệu đúng định dạng');
+                }, 0);
+            };
+            script.src = `${API_URL}?callback=handleData&t=${Date.now()}`;
             document.body.appendChild(script);
         }
 
         function handleData(data) {
-            document.getElementById('global-loading').classList.add('hidden');
-            if (!Array.isArray(data) || data.length === 0) return;
-            allFetchedData = data; 
-            allFetchedData.forEach(row => {
-                row._LyDo = (row['LÝ DO'] || row['LY DO'] || row['LY_DO'] || '').trim(); row._MaKV = (row['MA_KV'] || '').trim(); row._MaTB = (row['MA_TB'] || '').trim(); row._NhanVien = (row['TEN_NV'] || 'Chưa XĐ').trim();
-                let tenDoi = ''; for (let key in row) { let k = key.toUpperCase().trim().replace(/_/g, '').replace(/\s/g, ''); if (k === 'DOIVT' || k === 'ĐỘIVT' || k === 'TO' || k === 'TỔ') { if (row[key]) { tenDoi = row[key]; break; } } }
-                row._Doi = tenDoi ? String(tenDoi).trim() : 'Chưa phân Đội';
-            });
-            populateMaKvDropdown(); applyFilters(); 
-            if(!document.getElementById('view-bao-cao').classList.contains('hidden')) calculateReport();
-        }
+            if (!Array.isArray(data)) {
+                showDpscLoadError('dữ liệu trả về không phải danh sách');
+                return;
+            }
+            try {
+                const textValue = value => value === null || value === undefined ? '' : String(value).trim();
+                const normalized = data.filter(row => row && typeof row === 'object').map(row => {
+                    row._LyDo = textValue(row['LÝ DO'] ?? row['LY DO'] ?? row['LY_DO']);
+                    row._MaKV = textValue(row['MA_KV']);
+                    row._MaTB = textValue(row['MA_TB']);
+                    row._NhanVien = textValue(row['TEN_NV']) || 'Chưa XĐ';
+                    let tenDoi = '';
+                    for (const key of Object.keys(row)) {
+                        const normalizedKey = key.toUpperCase().trim().replace(/_/g, '').replace(/\s/g, '');
+                        if (['DOIVT', 'ĐỘIVT', 'TO', 'TỔ'].includes(normalizedKey) && textValue(row[key])) {
+                            tenDoi = textValue(row[key]);
+                            break;
+                        }
+                    }
+                    row._Doi = tenDoi || 'Chưa phân Đội';
+                    return row;
+                });
 
+                if (normalized.length === 0) {
+                    allFetchedData = [];
+                    const tbody = document.getElementById('table-body');
+                    if (tbody) tbody.innerHTML = '<tr><td colspan="4" class="p-12 text-center text-gray-400">Nguồn dữ liệu hiện chưa có thuê bao.</td></tr>';
+                    const status = document.getElementById('total-records');
+                    if (status) status.textContent = 'Nguồn dữ liệu hiện chưa có thuê bao';
+                    clearDpscRequest();
+                    return;
+                }
+
+                allFetchedData = normalized;
+                populateMaKvDropdown();
+                applyFilters();
+                const reportView = document.getElementById('view-bao-cao');
+                if (reportView && !reportView.classList.contains('hidden')) calculateReport();
+                clearDpscRequest();
+            } catch (error) {
+                showDpscLoadError(error && error.message ? error.message : error);
+            }
+        }
         function populateMaKvDropdown() {
             const select = document.getElementById('filter-makv'), currentSelected = select.value;
             const uniqueMaKv = [...new Set(allFetchedData.filter(r => r._LyDo === '').map(i => i._MaKV).filter(Boolean))].sort();
