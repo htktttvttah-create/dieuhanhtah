@@ -780,8 +780,13 @@
           sheet.getCell(5, c).alignment = { vertical: "middle", horizontal: "center", wrapText: true };
           sheet.getCell(sheet.rowCount, c).border = { top: { style: "medium", color: { argb: "FF8DA9C0" } }, bottom: { style: "thin", color: { argb: "FF8DA9C0" } }, left: { style: "thin", color: { argb: "FFD7E0E8" } }, right: { style: "thin", color: { argb: "FFD7E0E8" } } };
         }
-        for (var r = 6; r < sheet.rowCount; r++) {
-          for (var n = 5; n <= headers.length; n++) sheet.getCell(r, n).numFmt = "#,##0.##";
+        for (var r = 6; r <= sheet.rowCount; r++) {
+          for (var n = 1; n <= headers.length; n++) {
+            var cell = sheet.getCell(r, n);
+            if (typeof cell.value === "number") {
+              cell.numFmt = Number.isInteger(cell.value) ? "#,##0" : "#,##0.##";
+            }
+          }
         }
         sheet.autoFilter = { from: { row: 5, column: 1 }, to: { row: Math.max(5, sheet.rowCount - 1), column: headers.length } };
         sheet.views = [{ state: "frozen", ySplit: 5 }];
